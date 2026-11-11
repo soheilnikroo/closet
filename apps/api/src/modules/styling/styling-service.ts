@@ -320,6 +320,7 @@ export function createStylingService(deps: {
     userId: string,
     input: CreateRecommendationRequest,
     recommendationType: Recommendation["recommendationType"],
+    requestedStyles: StyleProfile["preferredStyles"] = [],
   ): Promise<{ primary: Recommendation; alternatives: Recommendation[] }> {
     const [items, styleProfile, profile] = await Promise.all([
       wardrobeService.listItems(userId),
@@ -334,7 +335,7 @@ export function createStylingService(deps: {
     const disliked = await dislikedItemIds(userId);
 
     const preferredStyles = [
-      ...styleProfile.preferredStyles,
+      ...(requestedStyles.length ? requestedStyles : styleProfile.preferredStyles),
       ...(input.notes?.toLowerCase().includes("minimal") ? (["minimal"] as const) : []),
     ];
 
@@ -598,6 +599,10 @@ export function createStylingService(deps: {
             notes: intent.notes ?? input.message,
           },
           "chat",
+          intent.preferredStyles.flatMap((style) => {
+            const parsed = styleTagSchema.safeParse(style);
+            return parsed.success ? [parsed.data] : [];
+          }),
         );
         recommendations = [built.primary, ...built.alternatives].slice(0, 2);
       } catch {

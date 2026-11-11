@@ -1,5 +1,6 @@
 import type { Recommendation } from "@closet/shared";
 
-export type ChatRecommendationsProps = {
+import type { OutfitCardProps } from "@/features/outfit-card/outfit-card.types.js";
+export type ChatRecommendationsProps = Omit<OutfitCardProps, "recommendation"> & {
   recommendations: Recommendation[];
 };

@@ -1,13 +1,22 @@
-import { preferencesSchema, fitPreferenceSchema } from "@closet/shared";
+import {
+  preferencesSchema,
+  fitPreferenceSchema,
+  userProfileResponseSchema,
+  styleProfileResponseSchema,
+  preferencesResponseSchema,
+  citySchema,
+} from "@closet/shared";
 import type { City, Preferences, StyleProfile, UserProfile, StyleTag } from "@closet/shared";
 import { useEffect, useState, useTransition } from "react";
 import { useTranslation } from "react-i18next";
+import { z } from "zod";
 
 import { UserAuthControls } from "@/features/user-auth-controls";
 import { isClerkEnabled } from "@/shared/config";
 import { useApiClient } from "@/shared/hooks";
 import { changeLocale } from "@/shared/i18n";
 import { Button } from "@/shared/ui";
+import { SelectField } from "@/shared/ui/select-field/select-field.js";
 import { PageSkeleton } from "@/shared/ui/skeleton.js";
 import { AppShell } from "@/widgets/app-shell";
 
@@ -23,10 +32,26 @@ const styles: StyleTag[] = [
 export function SettingsPage() {
   const { t, i18n } = useTranslation();
   const api = useApiClient();
-  const [profile, setProfile] = useState<UserProfile | null>(null);
-  const [style, setStyle] = useState<StyleProfile | null>(null);
-  const [preferences, setPreferences] = useState<Preferences | null>(null);
-  const [cities, setCities] = useState<City[]>([]);
+  const [profile, setProfile] = useState<UserProfile | null>(
+    () =>
+      api.cached("/v1/users/me/profile", (data) => userProfileResponseSchema.parse(data))
+        ?.profile ?? null,
+  );
+  const [style, setStyle] = useState<StyleProfile | null>(
+    () =>
+      api.cached("/v1/users/me/style-profile", (data) => styleProfileResponseSchema.parse(data))
+        ?.styleProfile ?? null,
+  );
+  const [preferences, setPreferences] = useState<Preferences | null>(
+    () =>
+      api.cached("/v1/users/me/preferences", (data) => preferencesResponseSchema.parse(data))
+        ?.preferences ?? null,
+  );
+  const [cities, setCities] = useState<City[]>(
+    () =>
+      api.cached("/v1/cities", (data) => z.object({ cities: z.array(citySchema) }).parse(data))
+        ?.cities ?? [],
+  );
   const [error, setError] = useState("");
   const [message, setMessage] = useState("");
   const [pending, startTransition] = useTransition();
@@ -86,8 +111,6 @@ export function SettingsPage() {
       }
     });
   }
-  const selectClass =
-    "mt-2 min-h-12 w-full rounded-2xl border border-outline-variant bg-surface px-3 text-base";
   return (
     <AppShell title={t("experience.settings")}>
       <div className="space-y-5">
@@ -113,54 +136,47 @@ export function SettingsPage() {
                 <span>{t("refine.everydayHint")}</span>
               </summary>
               <div className="space-y-5 pt-4">
-                <label className="block text-sm font-semibold">
-                  {t("experience.city")}
-                  <select
-                    className={selectClass}
-                    value={profile.cityId ?? ""}
-                    onChange={(e) => setProfile({ ...profile, cityId: e.target.value || null })}
-                  >
-                    <option value="">{t("experience.noCity")}</option>
-                    {cities.map((city) => (
-                      <option key={city.id} value={city.id}>
-                        {i18n.language.startsWith("fa") ? city.nameFa : city.name}
-                      </option>
-                    ))}
-                  </select>
-                </label>
-                <label className="block text-sm font-semibold">
-                  {t("experience.units")}
-                  <select
-                    className={selectClass}
-                    value={profile.temperaturePreference}
-                    onChange={(e) =>
-                      setProfile({
-                        ...profile,
-                        temperaturePreference:
-                          e.target.value === "fahrenheit" ? "fahrenheit" : "celsius",
-                      })
-                    }
-                  >
-                    <option value="celsius">°C</option>
-                    <option value="fahrenheit">°F</option>
-                  </select>
-                </label>
-                <label className="block text-sm font-semibold">
-                  {t("experience.language")}
-                  <select
-                    className={selectClass}
-                    value={preferences.locale}
-                    onChange={(e) =>
-                      setPreferences({
-                        ...preferences,
-                        locale: preferencesSchema.shape.locale.parse(e.target.value),
-                      })
-                    }
-                  >
-                    <option value="en-GB">English</option>
-                    <option value="fa-IR">فارسی</option>
-                  </select>
-                </label>
+                <SelectField
+                  label={t("experience.city")}
+                  value={profile.cityId ?? ""}
+                  onValueChange={(selectedValue) =>
+                    setProfile({ ...profile, cityId: selectedValue || null })
+                  }
+                >
+                  <option value="">{t("experience.noCity")}</option>
+                  {cities.map((city) => (
+                    <option key={city.id} value={city.id}>
+                      {i18n.language.startsWith("fa") ? city.nameFa : city.name}
+                    </option>
+                  ))}
+                </SelectField>
+                <SelectField
+                  label={t("experience.units")}
+                  value={profile.temperaturePreference}
+                  onValueChange={(selectedValue) =>
+                    setProfile({
+                      ...profile,
+                      temperaturePreference:
+                        selectedValue === "fahrenheit" ? "fahrenheit" : "celsius",
+                    })
+                  }
+                >
+                  <option value="celsius">°C</option>
+                  <option value="fahrenheit">°F</option>
+                </SelectField>
+                <SelectField
+                  label={t("experience.language")}
+                  value={preferences.locale}
+                  onValueChange={(selectedValue) =>
+                    setPreferences({
+                      ...preferences,
+                      locale: preferencesSchema.shape.locale.parse(selectedValue),
+                    })
+                  }
+                >
+                  <option value="en-GB">English</option>
+                  <option value="fa-IR">فارسی</option>
+                </SelectField>
               </div>
             </details>
             <details className="settings-group">
@@ -189,25 +205,22 @@ export function SettingsPage() {
                     </Button>
                   ))}
                 </div>
-                <label className="block text-sm font-semibold">
-                  {t("experience.fit")}
-                  <select
-                    className={selectClass}
-                    value={style.preferredFits[0] ?? "regular"}
-                    onChange={(e) =>
-                      setStyle({
-                        ...style,
-                        preferredFits: [fitPreferenceSchema.parse(e.target.value)],
-                      })
-                    }
-                  >
-                    {["regular", "oversized", "fitted"].map((fit) => (
-                      <option key={fit} value={fit}>
-                        {t(`experience.${fit}`)}
-                      </option>
-                    ))}
-                  </select>
-                </label>
+                <SelectField
+                  label={t("experience.fit")}
+                  value={style.preferredFits[0] ?? "regular"}
+                  onValueChange={(selectedValue) =>
+                    setStyle({
+                      ...style,
+                      preferredFits: [fitPreferenceSchema.parse(selectedValue)],
+                    })
+                  }
+                >
+                  {["regular", "oversized", "fitted"].map((fit) => (
+                    <option key={fit} value={fit}>
+                      {t(`experience.${fit}`)}
+                    </option>
+                  ))}
+                </SelectField>
                 <label className="flex min-h-12 items-center gap-3 text-sm">
                   <input
                     type="checkbox"
@@ -226,41 +239,35 @@ export function SettingsPage() {
               </summary>
               <div className="space-y-4 pt-4">
                 <p className="text-sm text-on-surface-variant">{t("experience.bodyHint")}</p>
-                <label className="block text-sm font-semibold">
-                  {t("experience.height")}
-                  <select
-                    className={selectClass}
-                    value={preferences.heightBand}
-                    onChange={(e) =>
-                      setPreferences({
-                        ...preferences,
-                        heightBand: preferencesSchema.shape.heightBand.parse(e.target.value),
-                      })
-                    }
-                  >
-                    {["unspecified", "petite", "average", "tall"].map((height) => (
-                      <option key={height} value={height}>
-                        {t(`experience.${height}`)}
-                      </option>
-                    ))}
-                  </select>
-                </label>
-                <label className="block text-sm font-semibold">
-                  {t("experience.silhouette")}
-                  <select
-                    className={selectClass}
-                    value={preferences.silhouette}
-                    onChange={(e) =>
-                      setPreferences({
-                        ...preferences,
-                        silhouette: preferencesSchema.shape.silhouette.parse(e.target.value),
-                      })
-                    }
-                  >
-                    <option value="straight">{t("experience.straight")}</option>
-                    <option value="relaxed">{t("experience.relaxed")}</option>
-                  </select>
-                </label>
+                <SelectField
+                  label={t("experience.height")}
+                  value={preferences.heightBand}
+                  onValueChange={(selectedValue) =>
+                    setPreferences({
+                      ...preferences,
+                      heightBand: preferencesSchema.shape.heightBand.parse(selectedValue),
+                    })
+                  }
+                >
+                  {["unspecified", "petite", "average", "tall"].map((height) => (
+                    <option key={height} value={height}>
+                      {t(`experience.${height}`)}
+                    </option>
+                  ))}
+                </SelectField>
+                <SelectField
+                  label={t("experience.silhouette")}
+                  value={preferences.silhouette}
+                  onValueChange={(selectedValue) =>
+                    setPreferences({
+                      ...preferences,
+                      silhouette: preferencesSchema.shape.silhouette.parse(selectedValue),
+                    })
+                  }
+                >
+                  <option value="straight">{t("experience.straight")}</option>
+                  <option value="relaxed">{t("experience.relaxed")}</option>
+                </SelectField>
               </div>
             </details>
             <Button fullWidth size="lg" disabled={pending} onClick={save}>

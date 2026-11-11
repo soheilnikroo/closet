@@ -3,6 +3,7 @@ import { useNavigate } from "react-router";
 
 import { useDiscoverPage } from "@/pages/discover-page/model/use-discover-page.js";
 import { GapList } from "@/pages/discover-page/ui/gap-list.js";
+import { InspirationLooks } from "@/pages/discover-page/ui/inspiration-looks.js";
 import { ProductIdeas } from "@/pages/discover-page/ui/product-ideas.js";
 import { fadeUp, Match } from "@/shared/lib";
 import { Card, EmptyState } from "@/shared/ui";
@@ -24,6 +25,7 @@ export function DiscoverPage() {
 
         <Card className="text-sm text-error empty:hidden">{page.error}</Card>
 
+        <InspirationLooks products={page.products} />
         <Match
           value={page.viewMode}
           cases={{
@@ -36,21 +38,33 @@ export function DiscoverPage() {
                 />
               ),
             gaps: (
-              <GapList
-                gaps={page.gaps}
-                language={page.i18n.language}
-                gapLabel={page.t("discover.gapLabel")}
-                addLabel={page.t("discover.addGap")}
-                onAdd={(gap) => {
-                  const slug = gap.categorySlug === "basics" ? "new" : gap.categorySlug;
-                  void navigate(`/closet?add=${slug}`);
-                }}
-              />
+              <details>
+                <summary className="min-h-12 cursor-pointer content-center text-sm">
+                  {page.t("inspiration.gaps")}
+                </summary>
+                <GapList
+                  gaps={page.gaps}
+                  language={page.i18n.language}
+                  gapLabel={page.t("discover.gapLabel")}
+                  addLabel={page.t("discover.addGap")}
+                  onAdd={(gap) => {
+                    const slug = gap.categorySlug === "basics" ? "new" : gap.categorySlug;
+                    void navigate(`/closet?add=${slug}`);
+                  }}
+                />
+              </details>
             ),
             loading: <PageSkeleton variant="list" label={page.t("experience.loading")} />,
           }}
         />
-        <ProductIdeas products={page.products} />
+        {page.products.length ? (
+          <details>
+            <summary className="min-h-12 cursor-pointer content-center text-sm">
+              {page.t("inspiration.individual")}
+            </summary>
+            <ProductIdeas products={page.products} />
+          </details>
+        ) : null}
       </motion.div>
     </AppShell>
   );

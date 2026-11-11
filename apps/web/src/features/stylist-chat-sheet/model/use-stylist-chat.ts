@@ -16,14 +16,15 @@ export function useStylistChat() {
 
   const canSend = message.trim().length > 0 && !isPending;
 
-  function send() {
-    const trimmed = message.trim();
+  function send(prompt?: string) {
+    const trimmed = (prompt ?? message).trim();
     if (!trimmed || isPending) {
       return;
     }
 
     startTransition(async () => {
       setError(null);
+      setRecommendations([]);
       try {
         const result = await api.chat({
           message: trimmed,

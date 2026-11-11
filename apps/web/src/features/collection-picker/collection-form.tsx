@@ -3,6 +3,7 @@ import { useState } from "react";
 import { useTranslation } from "react-i18next";
 
 import { Button, TextField } from "@/shared/ui";
+import { SelectField } from "@/shared/ui/select-field/select-field.js";
 
 export function CollectionForm({
   initial,
@@ -44,7 +45,7 @@ export function CollectionForm({
         errorText={error || undefined}
       />
       <p className="md-body-medium text-on-surface-variant">{t("collections.onlyName")}</p>
-      <details className="rounded-xl bg-surface-container-low px-4">
+      <details className="collection-form-options">
         <summary className="md-state-layer md-label-large min-h-12 cursor-pointer py-3 text-primary">
           {t("collections.customize")}
         </summary>
@@ -52,7 +53,7 @@ export function CollectionForm({
           <label className="md-body-medium block text-on-surface-variant">
             {t("collections.description")}
             <textarea
-              className="mt-2 min-h-24 w-full rounded-md border border-outline bg-surface p-3 text-on-surface"
+              className="field-control mt-2 min-h-28 w-full resize-y py-3"
               maxLength={500}
               value={value.description ?? ""}
               onChange={(event) => setValue({ ...value, description: event.target.value })}
@@ -64,25 +65,22 @@ export function CollectionForm({
             value={value.occasion ?? ""}
             onChange={(event) => setValue({ ...value, occasion: event.target.value })}
           />
-          <label className="md-body-medium block">
-            {t("collections.season")}
-            <select
-              className="mt-2 min-h-12 w-full rounded-md border border-outline bg-surface px-3"
-              value={value.season ?? "any"}
-              onChange={(event) =>
-                setValue({
-                  ...value,
-                  season: collectionInputSchema.shape.season.parse(event.target.value),
-                })
-              }
-            >
-              {["any", "spring", "summer", "autumn", "winter"].map((season) => (
-                <option key={season} value={season}>
-                  {t(`collections.seasons.${season}`)}
-                </option>
-              ))}
-            </select>
-          </label>
+          <SelectField
+            label={t("collections.season")}
+            value={value.season ?? "any"}
+            onValueChange={(selectedValue) =>
+              setValue({
+                ...value,
+                season: collectionInputSchema.shape.season.parse(selectedValue),
+              })
+            }
+          >
+            {["any", "spring", "summer", "autumn", "winter"].map((season) => (
+              <option key={season} value={season}>
+                {t(`collections.seasons.${season}`)}
+              </option>
+            ))}
+          </SelectField>
           <fieldset>
             <legend className="md-body-medium mb-2">{t("collections.color")}</legend>
             <div className="flex flex-wrap gap-2">

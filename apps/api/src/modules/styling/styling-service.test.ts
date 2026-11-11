@@ -2,13 +2,14 @@ import { mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
 
-import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 
 import { createMockAiProviders } from "@/infrastructure/ai/index.js";
 import type { Database } from "@/infrastructure/database/index.js";
 import { createInProcessJobQueue } from "@/infrastructure/queue/index.js";
 import { createLocalObjectStorage } from "@/infrastructure/storage/index.js";
 import { createMockWeatherClient } from "@/infrastructure/weather/index.js";
+import * as outfitGenerator from "@/modules/styling/outfit-generator/index.js";
 import { createStylingService } from "@/modules/styling/styling-service.js";
 import { createProfileService } from "@/modules/users/profile-service.js";
 import { createWardrobeService } from "@/modules/wardrobe/wardrobe-service.js";
@@ -100,10 +101,13 @@ describe("createStylingService", () => {
     });
     expect(replaced.id).toBeTruthy();
 
+    const ranking = vi.spyOn(outfitGenerator, "generateOutfitCandidates");
     const chat = await stylingService.chat(userId, {
-      message: "What should I wear to university?",
+      message: "What sporty outfit should I wear to university?",
       locale: "en-GB",
     });
+    expect(ranking).toHaveBeenCalledWith(expect.objectContaining({ preferredStyles: ["sporty"] }));
+    ranking.mockRestore();
     expect(chat.reply.length).toBeGreaterThan(0);
     expect(chat.recommendations.length).toBeGreaterThan(0);
   });

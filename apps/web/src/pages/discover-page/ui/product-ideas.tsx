@@ -38,7 +38,9 @@ export function ProductIdeas({ products }: { products: Product[] }) {
     startTransition(async () => {
       setError("");
       try {
-        const ids = saved.includes(id) ? saved.filter((value) => value !== id) : [...saved, id];
+        const { preferences } = await api.fresh().getPreferences();
+        const latest = preferences.savedDiscoverIds;
+        const ids = latest.includes(id) ? latest.filter((value) => value !== id) : [...latest, id];
         const result = await api.updatePreferences({ savedDiscoverIds: ids });
         setSaved(result.preferences.savedDiscoverIds);
       } catch (err) {

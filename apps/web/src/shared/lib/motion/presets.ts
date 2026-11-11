@@ -53,7 +53,7 @@ export const pressableCard = {
 } as const;
 
 export const staggerContainer = {
-  initial: "hidden",
+  initial: false,
   animate: "show",
   variants: {
     hidden: { opacity: 1 },

@@ -92,8 +92,8 @@ describe("page error states", () => {
         <StylistChatSheet open onClose={vi.fn()} />
       </I18nextProvider>,
     );
-    await user.type(screen.getByRole("textbox"), "Hello stylist");
-    await user.click(screen.getByRole("button", { name: /^ask$/i }));
+    await user.click(screen.getByRole("button", { name: "Work" }));
+    await user.click(screen.getByRole("button", { name: "Minimal" }));
     expect(await screen.findByText(/chat failed/i)).toBeInTheDocument();
   });
 });

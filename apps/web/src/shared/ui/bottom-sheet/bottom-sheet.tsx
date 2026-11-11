@@ -39,6 +39,15 @@ export function BottomSheet({ open, title, onClose, children }: BottomSheetProps
       if (panels[panels.length - 1] !== dialog.current) {
         return;
       }
+      if (event.defaultPrevented) {
+        return;
+      }
+      if (
+        event.key === "Escape" &&
+        dialog.current?.querySelector('[role="combobox"][aria-expanded="true"]')
+      ) {
+        return;
+      }
       if (event.key === "Escape") {
         event.preventDefault();
         close();
@@ -103,7 +112,7 @@ export function BottomSheet({ open, title, onClose, children }: BottomSheetProps
             role="dialog"
             aria-modal="true"
             aria-label={title}
-            className="relative z-10 flex max-h-[90dvh] w-full flex-col overflow-hidden rounded-t-[1.75rem] bg-surface-container-low px-4 pt-3 pb-[calc(1.5rem+env(safe-area-inset-bottom,0px))] shadow-elevation-3"
+            className="relative z-10 flex max-h-[90dvh] w-full flex-col overflow-hidden rounded-t-[1.75rem] bg-surface px-5 pt-3 pb-[calc(1.5rem+env(safe-area-inset-bottom,0px))] shadow-elevation-3"
             initial={{ y: "100%" }}
             animate={{ y: 0 }}
             exit={{ y: "100%" }}
@@ -138,7 +147,9 @@ export function BottomSheet({ open, title, onClose, children }: BottomSheetProps
                 <span className="relative z-10">{t("common.close")}</span>
               </motion.button>
             </div>
-            <div className="min-h-0 overflow-y-auto overscroll-contain">{children}</div>
+            <div className="sheet-scroll min-h-0 overflow-y-auto overscroll-contain px-1">
+              {children}
+            </div>
           </motion.div>
         </div>
       ) : null}

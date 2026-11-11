@@ -1,11 +1,11 @@
-import { InteractiveOutfitCard } from "@/features/outfit-card/interactive-outfit-card.js";
-import type { ChatRecommendationsProps } from "@/features/stylist-chat-sheet/ui/chat-recommendations.types.js";
+import { OutfitCard } from "@/features/outfit-card/outfit-card.js";
 
-export function ChatRecommendations({ recommendations }: ChatRecommendationsProps) {
+import type { ChatRecommendationsProps } from "./chat-recommendations.types.js";
+export function ChatRecommendations({ recommendations, ...props }: ChatRecommendationsProps) {
   return (
     <div className="space-y-4 empty:hidden">
-      {recommendations.map((rec) => (
-        <InteractiveOutfitCard key={rec.id} recommendation={rec} swipeable={false} />
+      {recommendations.map((recommendation) => (
+        <OutfitCard key={recommendation.id} recommendation={recommendation} {...props} />
       ))}
     </div>
   );

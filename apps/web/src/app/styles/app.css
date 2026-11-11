@@ -899,3 +899,195 @@ textarea:focus-visible {
     transform: none;
   }
 }
+
+/* Forms share one scale. Options are rendered inside the sheet, never as tiny OS menus. */
+.field-label {
+  display: block;
+  font-size: 14px;
+  line-height: 20px;
+  font-weight: 500;
+  color: var(--md-sys-color-on-surface-variant);
+}
+.field-control {
+  min-width: 0;
+  width: 100%;
+  min-height: 52px;
+  border: 1px solid var(--md-sys-color-outline-variant);
+  border-radius: 12px;
+  background: var(--md-sys-color-surface-container-lowest);
+  padding-inline: 14px;
+  font-size: 16px;
+  line-height: 24px;
+  font-weight: 400;
+  color: var(--md-sys-color-on-surface);
+  transition:
+    border-color 140ms,
+    box-shadow 140ms;
+}
+.field-control:focus-visible {
+  outline: 2px solid var(--md-sys-color-primary);
+  outline-offset: 2px;
+  box-shadow: none;
+}
+.field-control:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+.select-field {
+  display: grid;
+  gap: 8px;
+  min-width: 0;
+}
+.select-trigger {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  text-align: start;
+  cursor: pointer;
+}
+.select-trigger svg {
+  flex-shrink: 0;
+}
+.select-options:not([hidden]) {
+  display: grid;
+  max-height: 256px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 4px;
+  border: 1px solid var(--md-sys-color-outline-variant);
+  border-radius: 12px;
+  background: var(--md-sys-color-surface-container-lowest);
+}
+.select-option {
+  min-height: 48px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 12px;
+  border-radius: 8px;
+  cursor: pointer;
+  font-size: 16px;
+  line-height: 24px;
+}
+.select-option-active {
+  background: var(--md-sys-color-primary-container);
+  color: var(--md-sys-color-on-primary-container);
+}
+.select-option[aria-disabled="true"] {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+.clothing-details,
+.collection-form-options {
+  padding: 0;
+  background: transparent;
+  border: 0;
+}
+.sheet-scroll {
+  scroll-padding-block: 8px;
+  padding-block: 4px;
+}
+/* Bottom-tab switches are immediate. No second fade of the entire document. */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+
+.garment-category {
+  display: block;
+  font-size: 11px;
+  line-height: 18px;
+  color: var(--md-sys-color-on-surface-variant);
+  margin-bottom: 3px;
+}
+.garment-badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-top: 8px;
+}
+.garment-badges > span {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  border-radius: 6px;
+  padding: 3px 6px;
+  font-size: 11px;
+  line-height: 16px;
+  background: var(--md-sys-color-surface-container);
+  color: var(--md-sys-color-on-surface-variant);
+}
+.garment-badges > .garment-brand {
+  background: transparent;
+  border: 1px solid var(--md-sys-color-outline-variant);
+}
+.guided-choices {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  padding-block: 12px;
+}
+.guided-choices button {
+  min-height: 96px;
+  border-radius: 24px;
+  font-size: 18px;
+}
+.inspiration-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 28px 14px;
+  align-items: start;
+}
+.inspiration-card:nth-child(even) {
+  margin-top: 36px;
+}
+.inspiration-board {
+  width: 100%;
+  aspect-ratio: 3/4;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: center;
+  border-radius: 24px;
+  background: #eeeae0;
+  padding: 8px;
+  overflow: hidden;
+  cursor: pointer;
+}
+.inspiration-card:nth-child(3n + 2) .inspiration-board {
+  background: #e5ebe3;
+}
+.inspiration-board img {
+  width: 100%;
+  height: auto;
+  mix-blend-mode: multiply;
+  transition: transform 180ms ease;
+}
+.look-save {
+  display: grid;
+  place-items: center;
+  min-width: 48px;
+  min-height: 48px;
+  border-radius: 50%;
+  color: var(--md-sys-color-primary);
+}
+.look-save[aria-pressed="true"] {
+  background: var(--md-sys-color-primary-container);
+}
+.look-save:disabled {
+  opacity: 0.45;
+}
+@media (hover: hover) and (pointer: fine) {
+  .inspiration-board:hover img {
+    transform: translateY(-3px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .inspiration-board img {
+    transition: none;
+    transform: none !important;
+  }
+}

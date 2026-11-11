@@ -11,6 +11,7 @@ export default [
     "routes/chrome-devtools-well-known/route.ts",
   ),
   layout("routes/app-shell/route.tsx", [
+    route("suggestions", "routes/suggestions/route.tsx"),
     route("today", "routes/today/route.tsx"),
     route("closet", "routes/closet/route.tsx"),
     route("discover", "routes/discover/route.tsx"),
