@@ -158,7 +158,7 @@ export function CollectionsPage() {
           <>
             {outfits === null && !error ? (
               <PageSkeleton
-                variant={collectionId ? "outfit" : "grid"}
+                variant={collectionId ? "outfit" : "collections"}
                 label={t("experience.loading")}
               />
             ) : null}
@@ -178,7 +178,7 @@ export function CollectionsPage() {
           <>
             {collections === null && !error ? (
               <PageSkeleton
-                variant={collectionId ? "outfit" : "grid"}
+                variant={collectionId ? "outfit" : "collections"}
                 label={t("experience.loading")}
               />
             ) : null}

@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, useTransition } from "react";
 import { useTranslation } from "react-i18next";
 
 import { CollectionPicker } from "@/features/collection-picker/collection-picker.js";
+import { ShopSuggestions } from "@/features/shop-suggestions/shop-suggestions.js";
 import { useStylistChat } from "@/features/stylist-chat-sheet/model/use-stylist-chat.js";
 import { ChatRecommendations } from "@/features/stylist-chat-sheet/ui/chat-recommendations.js";
 import { useApiClient } from "@/shared/hooks";
@@ -13,6 +14,7 @@ const moods = ["casual", "minimal", "classic", "sporty"] as const;
 export function GuidedStylist({ inspiration = "" }: { inspiration?: string }) {
   const { t, i18n } = useTranslation();
   const api = useApiClient();
+  const [showShop, setShowShop] = useState(false);
   const chat = useStylistChat();
   const [step, setStep] = useState<"occasion" | "mood" | "looks">("occasion");
   const [occasion, setOccasion] = useState("everyday");
@@ -138,6 +140,19 @@ export function GuidedStylist({ inspiration = "" }: { inspiration?: string }) {
               </Button>
             </div>
           )}
+          {!chat.busy ? (
+            <Button
+              variant="text"
+              aria-expanded={showShop}
+              onClick={() => {
+                setShowShop(!showShop);
+              }}
+              className="inline-flex min-h-12 items-center text-sm text-primary"
+            >
+              {t("shopping.complete")} ↗
+            </Button>
+          ) : null}
+          {showShop && !chat.busy ? <ShopSuggestions /> : null}
           <Button
             variant="text"
             disabled={chat.busy || pending}

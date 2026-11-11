@@ -1,6 +1,37 @@
 export const resources = {
   "en-GB": {
     translation: {
+      shopping: {
+        title: "A little something extra",
+        hint: "Public shop listings to explore alongside your closet. These pieces are not in your wardrobe.",
+        categories: "Clothing categories",
+        basics: "T-shirts",
+        shirt: "Shirts",
+        jacket: "Jackets",
+        trousers: "Trousers",
+        loafers: "Shoes",
+        looks: "Outfit ideas",
+        shop: "Shop pieces",
+        checked: "Checked {{date}}.",
+        cached: "Saved prices from {{date}}.",
+        priceNote:
+          "Price is for the listed variant. Confirm size, stock and final price at the shop.",
+        unavailable: "Shop listings aren’t available right now. Your closet still works.",
+        visit: "Visit Digikala",
+        merchant: "Digikala",
+        buy: "View at shop",
+        price: "{{amount}} toman",
+        seller: "Seller",
+        brand: "Brand",
+        variant: "Priced variant",
+        complete: "Explore pieces to add to your closet",
+      },
+      profileEdit: {
+        eyebrow: "YOUR CORNER",
+        hint: "A few details. A closet that feels like you.",
+        cancel: "Cancel",
+        save: "Save",
+      },
       guided: {
         title: "Find my outfit",
         eyebrow: "YOUR CLOSET, STYLED FOR YOU",
@@ -383,6 +414,37 @@ export const resources = {
   },
   "fa-IR": {
     translation: {
+      shopping: {
+        title: "یک انتخاب تازه",
+        hint: "محصولات فروشگاه را کنار لباس‌هایت ببین. این‌ها هنوز در کمدت نیستند.",
+        categories: "دسته‌بندی لباس",
+        basics: "تیشرت",
+        shirt: "پیراهن",
+        jacket: "کت",
+        trousers: "شلوار",
+        loafers: "کفش",
+        looks: "ایدهٔ استایل",
+        shop: "خرید لباس",
+        checked: "بررسی‌شده در {{date}}.",
+        cached: "قیمت ذخیره‌شده در {{date}}.",
+        priceNote:
+          "قیمت برای مدل و سایز مشخص‌شده است. سایز، موجودی و قیمت نهایی را در فروشگاه بررسی کن.",
+        unavailable: "الان به محصولات فروشگاه دسترسی نداریم. کمدت همچنان در دسترس است.",
+        visit: "رفتن به دیجی‌کالا",
+        merchant: "دیجی‌کالا",
+        buy: "دیدن در فروشگاه",
+        price: "{{amount}} تومان",
+        seller: "فروشنده",
+        brand: "برند",
+        variant: "مدل و سایز این قیمت",
+        complete: "لباس‌های تازه برای کمدت ببین",
+      },
+      profileEdit: {
+        eyebrow: "گوشهٔ خودت",
+        hint: "چند جزئیات کوچک، کمدی به سلیقهٔ تو.",
+        cancel: "انصراف",
+        save: "ذخیره",
+      },
       guided: {
         title: "استایلم را پیدا کن",
         eyebrow: "از کمد خودتان، به سلیقهٔ خودتان",

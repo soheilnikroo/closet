@@ -41,6 +41,7 @@ export function createMockApiClient(overrides: Partial<ApiClient> = {}): ApiClie
       service: "closet-api",
       timestamp: "2026-11-01T10:00:00.000Z",
     }),
+    getShopOffers: vi.fn().mockResolvedValue({ offers: [], checkedAt: null, stale: true }),
     getMe: vi.fn(),
     updateMe: vi.fn(),
     getProfile: vi.fn().mockResolvedValue({

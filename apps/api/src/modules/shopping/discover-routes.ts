@@ -1,7 +1,9 @@
-import { discoverGapsResponseSchema } from "@closet/shared";
+import { discoverGapsResponseSchema, shopCategorySchema } from "@closet/shared";
 import type { FastifyInstance } from "fastify";
+import { z } from "zod";
 
 import type { DiscoverService } from "@/modules/shopping/discover-service.js";
+import { createPublicShop } from "@/modules/shopping/public-shop.js";
 import { ensureUserFromClerkId } from "@/modules/users/ensure-user.js";
 import type { UsersService } from "@/modules/users/users-service.js";
 import { getAuthFromRequest, type AuthGetter } from "@/shared/auth/index.js";
@@ -20,6 +22,13 @@ export async function registerDiscoverRoutes(
 ): Promise<void> {
   const getAuth = deps.getAuth ?? getAuthFromRequest;
 
+  const shop = createPublicShop();
+  app.get("/v1/discover/offers", async (request, reply) => {
+    const { userId } = getAuth(request);
+    await ensureUserFromClerkId(userId, deps.usersService, deps.env);
+    const query = z.object({ category: shopCategorySchema.default("basics") }).parse(request.query);
+    return reply.send(await shop.list(query.category));
+  });
   app.get("/v1/discover/gaps", async (request, reply) => {
     const { userId } = getAuth(request);
     const user = await ensureUserFromClerkId(userId, deps.usersService, deps.env);

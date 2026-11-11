@@ -9,6 +9,7 @@ import { OutfitCard } from "@/features/outfit-card/outfit-card.js";
 import type { OutfitCardProps } from "@/features/outfit-card/outfit-card.types.js";
 import { useApiClient } from "@/shared/hooks";
 import { BottomSheet, Button } from "@/shared/ui";
+import { Skeleton } from "@/shared/ui/skeleton.js";
 
 export function InteractiveOutfitCard(props: OutfitCardProps) {
   const api = useApiClient();
@@ -151,7 +152,13 @@ export function InteractiveOutfitCard(props: OutfitCardProps) {
               className="mx-auto max-h-[50dvh] w-full rounded-3xl"
             />
           ) : (
-            <p role="status">{pending ? t("experience.loading") : null}</p>
+            <div
+              role="status"
+              aria-busy={pending}
+              aria-label={pending ? t("experience.loading") : undefined}
+            >
+              {pending ? <Skeleton className="mx-auto h-[50dvh] w-full rounded-3xl" /> : null}
+            </div>
           )}
           <p role="alert" className="text-sm text-error empty:hidden">
             {error}

@@ -453,8 +453,8 @@
   position: absolute;
   inset: 0;
   transform: translateX(-100%);
-  background: linear-gradient(90deg, transparent, rgb(255 255 255 / 0.65), transparent);
-  animation: skeleton-sheen 1.6s ease-in-out infinite;
+  background: linear-gradient(90deg, transparent, rgb(255 255 255 / 0.3), transparent);
+  animation: skeleton-sheen 2s ease-in-out infinite;
 }
 @keyframes skeleton-sheen {
   to {
@@ -1090,4 +1090,76 @@ textarea:focus-visible {
     transition: none;
     transform: none !important;
   }
+}
+
+/* A personal overview; edit only one preference at a time. */
+.profile-identity {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  padding-block: 20px 28px;
+}
+.profile-avatar {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 76px;
+  height: 88px;
+  border-radius: 40px 40px 24px 24px;
+  background: var(--md-sys-color-primary-container);
+  color: var(--md-sys-color-primary);
+  font: 600 32px var(--font-display);
+}
+.profile-identity h2 {
+  font-size: 26px;
+  font-weight: 650;
+  overflow-wrap: anywhere;
+}
+.profile-identity .intro-description {
+  margin-top: 6px;
+  font-size: 13px;
+}
+.profile-edit-row {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  width: 100%;
+  padding: 20px 4px;
+  text-align: start;
+  border-bottom: 1px solid var(--md-sys-color-outline-variant);
+  border-radius: 12px;
+}
+.profile-row-icon {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 48px;
+  height: 48px;
+  border-radius: 16px;
+  background: var(--md-sys-color-surface-container);
+  color: var(--md-sys-color-primary);
+  font-size: 24px;
+}
+.profile-edit-row > span:nth-child(2) {
+  flex: 1;
+  min-width: 0;
+}
+.profile-edit-row strong {
+  display: block;
+  font-size: 16px;
+  font-weight: 600;
+}
+.profile-edit-row strong + span {
+  display: block;
+  margin-top: 5px;
+  font-size: 13px;
+  line-height: 1.6;
+  color: var(--md-sys-color-on-surface-variant);
+}
+.profile-row-arrow {
+  font-size: 24px;
+  color: var(--md-sys-color-primary);
+}
+[dir="rtl"] .profile-row-arrow {
+  transform: rotate(180deg);
 }

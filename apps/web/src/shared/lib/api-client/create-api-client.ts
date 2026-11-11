@@ -1,4 +1,7 @@
 import {
+  shopOffersResponseSchema,
+  type ShopCategory,
+  type ShopOffersResponse,
   collectionsResponseSchema,
   collectionResponseSchema,
   collectionDetailSchema,
@@ -137,6 +140,7 @@ export type ApiClient = {
   chat: (input: StylistChatRequest) => Promise<StylistChatResponse>;
   listOccasions: () => Promise<OccasionsResponse>;
   getWeather: (cityId?: string) => Promise<WeatherResponse>;
+  getShopOffers: (category: ShopCategory) => Promise<ShopOffersResponse>;
   getDiscoverGaps: () => Promise<DiscoverGapsResponse>;
 };
 
@@ -666,6 +670,14 @@ export function createApiClient(options: ApiClientOptions): ApiClient {
         `/v1/weather${query}`,
         { method: "GET" },
         (data) => weatherResponseSchema.parse(data),
+        true,
+      );
+    },
+    getShopOffers(category) {
+      return requestJson(
+        `/v1/discover/offers?category=${encodeURIComponent(category)}`,
+        { method: "GET" },
+        (data) => shopOffersResponseSchema.parse(data),
         true,
       );
     },
