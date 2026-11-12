@@ -8,6 +8,7 @@ import type {
   VisionProvider,
 } from "@/infrastructure/ai/types.js";
 import type { Env } from "@/shared/config/index.js";
+import { serviceUnavailable } from "@/shared/errors/index.js";
 
 const detectionsSchema = z.object({
   garments: z.array(detectedGarmentSchema),
@@ -40,33 +41,44 @@ async function openAiJson<T>(
   messages: Array<{ role: string; content: unknown }>,
   parse: (data: unknown) => T,
 ): Promise<T> {
-  const baseUrl = env.OPENAI_BASE_URL ?? "https://api.openai.com/v1";
-  const response = await fetch(`${baseUrl}/chat/completions`, {
-    method: "POST",
-    headers: {
-      Authorization: `Bearer ${env.OPENAI_API_KEY}`,
-      "Content-Type": "application/json",
-    },
-    body: JSON.stringify({
-      model,
-      temperature: 0.2,
-      response_format: { type: "json_object" },
-      messages,
-    }),
-  });
+  const baseUrl =
+    env.AI_PROVIDER === "avalai"
+      ? "https://api.avalai.ir/v1"
+      : (env.OPENAI_BASE_URL ?? "https://api.openai.com/v1");
+  const apiKey = env.AI_PROVIDER === "avalai" ? env.AVALAI_API_KEY : env.OPENAI_API_KEY;
+  try {
+    const response = await fetch(`${baseUrl}/chat/completions`, {
+      method: "POST",
+      signal: AbortSignal.timeout(20_000),
+      headers: {
+        Authorization: `Bearer ${apiKey}`,
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({
+        model,
+        temperature: 0.2,
+        response_format: { type: "json_object" },
+        messages,
+      }),
+    });
 
-  if (!response.ok) {
-    const text = await response.text();
-    throw new Error(`OpenAI request failed: ${response.status} ${text}`);
+    if (!response.ok) {
+      throw new Error("AI provider rejected the request");
+    }
+
+    const payload = openAiChatResponseSchema.parse(await response.json());
+    const content = payload.choices?.[0]?.message?.content;
+    if (!content) {
+      throw new Error("OpenAI response missing content");
+    }
+
+    return parse(JSON.parse(content) as unknown);
+  } catch {
+    // Never expose upstream response bodies, credentials or schema internals to the client.
+    throw serviceUnavailable(
+      "The stylist service is temporarily unavailable. Please try again shortly.",
+    );
   }
-
-  const payload = openAiChatResponseSchema.parse(await response.json());
-  const content = payload.choices?.[0]?.message?.content;
-  if (!content) {
-    throw new Error("OpenAI response missing content");
-  }
-
-  return parse(JSON.parse(content) as unknown);
 }
 
 export function createOpenAiVisionProvider(env: Env): VisionProvider {

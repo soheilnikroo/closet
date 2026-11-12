@@ -2,7 +2,7 @@ import { mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
 
-import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 
 import { createMockAiProviders } from "@/infrastructure/ai/index.js";
 import type { Database } from "@/infrastructure/database/index.js";
@@ -42,6 +42,10 @@ describe("styling service empty wardrobe", () => {
       queue: createInProcessJobQueue(),
       ai: createMockAiProviders(),
     });
+    const ai = createMockAiProviders();
+    const parse = vi
+      .spyOn(ai.llm, "parseStylistIntent")
+      .mockRejectedValue(new Error("upstream unavailable"));
     const stylingService = createStylingService({
       db,
       wardrobeService,
@@ -50,7 +54,7 @@ describe("styling service empty wardrobe", () => {
         db,
         weatherClient: createMockWeatherClient(),
       }),
-      ai: createMockAiProviders(),
+      ai,
     });
 
     const empty = await stylingService.getToday(userId);
@@ -77,6 +81,15 @@ describe("styling service empty wardrobe", () => {
       message: "formal party look",
       locale: "fa-IR",
     });
-    expect(chat.reply).toMatch(/لباس کافی|limited/i);
+    expect(chat.reply).toContain("پایین‌تنه");
+    expect(chat.reply).toContain("کفش");
+    expect(parse).not.toHaveBeenCalled();
+    await expect(
+      stylingService.createRecommendations(userId, { occasionSlug: "work", regenerate: true }),
+    ).rejects.toMatchObject({
+      statusCode: 422,
+      code: "wardrobe_too_limited",
+      message: expect.stringContaining("a bottom"),
+    });
   });
 });

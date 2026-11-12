@@ -13,9 +13,8 @@ Sources checked:
 No frontend keys or SDK change is necessary. Configure the root environment locally or your server secret manager:
 
 ```dotenv
-AI_PROVIDER=openai
-OPENAI_BASE_URL=https://api.avalai.ir/v1
-OPENAI_API_KEY=YOUR_AVALAI_API_KEY
+AI_PROVIDER=avalai
+AVALAI_API_KEY=YOUR_AVALAI_API_KEY
 OPENAI_CHAT_MODEL=gpt-4o-mini
 OPENAI_VISION_MODEL=gpt-4o-mini
 ```
@@ -24,4 +23,4 @@ These are the app's existing starting model defaults, not a claim that this is t
 
 Test on the intended Iranian hosting network with representative Persian/English requests and garment photos. Compare successful structured responses, garment accuracy, p95 latency, rate limits and actual token charges. Review retention terms for wardrobe/body images before production use. Start with approximately 20 varied garment photos and 50 outfit requests; keep a spending limit until quality is measured. Mock try-on is still mock; changing the text/vision gateway does not turn it into a production virtual-try-on service.
 
-No paid service was enabled, no account purchased, and no credentials changed in this update.
+AvalAI has a dedicated server-side key so an inherited `OPENAI_API_KEY` cannot override it. Restart the dev server after changing `.env`. The earlier generic adapter configuration remains supported for other OpenAI-compatible services.

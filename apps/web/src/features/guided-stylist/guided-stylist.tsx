@@ -127,13 +127,15 @@ export function GuidedStylist({ inspiration = "" }: { inspiration?: string }) {
           ) : (
             <div className="space-y-4 py-6">
               <p>
-                {t(
-                  chat.error
-                    ? "guided.retryHint"
-                    : chat.recommendations.length
-                      ? "guided.finished"
-                      : "guided.noLooks",
-                )}
+                {chat.reply && !chat.error && !chat.recommendations.length
+                  ? chat.reply
+                  : t(
+                      chat.error
+                        ? "guided.retryHint"
+                        : chat.recommendations.length
+                          ? "guided.finished"
+                          : "guided.noLooks",
+                    )}
               </p>
               <Button fullWidth disabled={chat.busy} onClick={() => generate(mood)}>
                 {t("guided.more")}

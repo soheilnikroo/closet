@@ -24,6 +24,7 @@ export function useStylistChat() {
 
     startTransition(async () => {
       setError(null);
+      setReply(null);
       setRecommendations([]);
       try {
         const result = await api.chat({

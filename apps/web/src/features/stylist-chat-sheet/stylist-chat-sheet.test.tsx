@@ -48,6 +48,11 @@ describe("StylistChatSheet", () => {
   });
 
   it("asks two simple questions before generating outfits", async () => {
+    vi.mocked(mockApi.chat).mockResolvedValueOnce({
+      reply: "Add a bottom and shoes to your closet.",
+      constraints: { occasionSlug: null, excludeItemIds: [], preferredStyles: [], notes: null },
+      recommendations: [],
+    });
     const user = userEvent.setup();
     render(
       <I18nextProvider i18n={i18n}>
@@ -63,6 +68,6 @@ describe("StylistChatSheet", () => {
       message: expect.stringContaining("for university. My preferred style is minimal"),
       locale: "en-GB",
     });
-    expect(await screen.findByText(/Add a top, a bottom and shoes/)).toBeInTheDocument();
+    expect(await screen.findByText(/Add a bottom and shoes to your closet/)).toBeInTheDocument();
   });
 });

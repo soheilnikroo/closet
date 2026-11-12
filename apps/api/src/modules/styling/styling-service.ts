@@ -1,5 +1,6 @@
 import {
   styleTagSchema,
+  type ClothingItem,
   type CreateRecommendationRequest,
   type FeedbackRequest,
   type Occasion,
@@ -31,7 +32,7 @@ import {
 import type { ProfileService } from "@/modules/users/profile-service.js";
 import type { WardrobeService } from "@/modules/wardrobe/wardrobe-service.js";
 import type { WeatherService } from "@/modules/weather/weather-service.js";
-import { notFound, wardrobeTooLimited } from "@/shared/errors/index.js";
+import { HttpError, notFound, wardrobeTooLimited } from "@/shared/errors/index.js";
 
 export type StylingService = {
   listOccasions: () => Promise<Occasion[]>;
@@ -52,6 +53,31 @@ export type StylingService = {
   ) => Promise<Recommendation>;
   chat: (userId: string, input: StylistChatRequest) => Promise<StylistChatResponse>;
 };
+
+function missingClothesMessage(items: ClothingItem[], locale: "en-GB" | "fa-IR"): string | null {
+  const slots = new Set(items.filter((item) => item.status === "active").map((item) => item.slot));
+  const labels =
+    locale === "fa-IR"
+      ? {
+          top: "یک بالاتنه مثل پیراهن یا تیشرت",
+          bottom: "یک پایین‌تنه مثل شلوار یا دامن",
+          shoes: "یک جفت کفش",
+        }
+      : {
+          top: "a top (shirt or T-shirt)",
+          bottom: "a bottom (trousers, jeans or a skirt)",
+          shoes: "a pair of shoes",
+        };
+  const missing = (["top", "bottom", "shoes"] as const)
+    .filter((slot) => !slots.has(slot))
+    .map((slot) => labels[slot]);
+  if (!missing.length) {
+    return null;
+  }
+  return locale === "fa-IR"
+    ? `برای پیشنهاد یک ست کامل، ${missing.join(" و ")} به کمدت اضافه کن.`
+    : `Add ${missing.join(" and ")} to your closet so we can put together an outfit.`;
+}
 
 function templateExplanation(
   candidate: OutfitCandidate,
@@ -353,7 +379,8 @@ export function createStylingService(deps: {
 
     if (candidates.length === 0) {
       throw wardrobeTooLimited(
-        "Add at least one top, one bottom, and one pair of shoes to get outfit recommendations.",
+        missingClothesMessage(items, profile.preferredLanguage) ??
+          "No outfit matches these choices. Try including more clothes or changing your choices.",
       );
     }
 
@@ -575,9 +602,16 @@ export function createStylingService(deps: {
     async chat(userId, input) {
       const profile = await profileService.getProfile(userId);
       const locale = input.locale ?? profile.preferredLanguage;
-      const intent = await ai.llm.parseStylistIntent(input.message, locale);
-
       const items = await wardrobeService.listItems(userId);
+      const missingMessage = missingClothesMessage(items, locale);
+      if (missingMessage) {
+        return {
+          reply: missingMessage,
+          constraints: { occasionSlug: null, excludeItemIds: [], preferredStyles: [], notes: null },
+          recommendations: [],
+        };
+      }
+      const intent = await ai.llm.parseStylistIntent(input.message, locale);
       const excludeItemIds = items
         .filter((item) =>
           intent.excludeKeywords.some(
@@ -605,7 +639,10 @@ export function createStylingService(deps: {
           }),
         );
         recommendations = [built.primary, ...built.alternatives].slice(0, 2);
-      } catch {
+      } catch (error) {
+        if (!(error instanceof HttpError) || error.code !== "wardrobe_too_limited") {
+          throw error;
+        }
         recommendations = [];
       }
 

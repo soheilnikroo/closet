@@ -8,6 +8,77 @@ describe("openai providers", () => {
     vi.unstubAllGlobals();
   });
 
+  it.each(["authorization", "network", "invalid-json", "invalid-schema"])(
+    "turns %s failures into a safe retryable error",
+    async (failure) => {
+      const secret = "private-upstream-key";
+      const response =
+        failure === "authorization"
+          ? { ok: false, status: 401, text: async () => secret }
+          : {
+              ok: true,
+              json: async () => ({
+                choices: [{ message: { content: failure === "invalid-json" ? "not json" : "{}" } }],
+              }),
+            };
+      const fetcher = vi.fn();
+      if (failure === "network") {
+        fetcher.mockRejectedValue(new Error(secret));
+      } else {
+        fetcher.mockResolvedValue(response);
+      }
+      vi.stubGlobal("fetch", fetcher);
+      const providers = createOpenAiProviders({
+        OPENAI_API_KEY: secret,
+        OPENAI_CHAT_MODEL: "gpt-4o-mini",
+      } as Env);
+      await expect(providers.llm.parseStylistIntent("work", "en-GB")).rejects.toMatchObject({
+        statusCode: 503,
+        code: "service_unavailable",
+        message: "The stylist service is temporarily unavailable. Please try again shortly.",
+      });
+      expect(fetcher).toHaveBeenCalledWith(
+        expect.any(String),
+        expect.objectContaining({ signal: expect.any(AbortSignal) }),
+      );
+    },
+  );
+
+  it("uses the AvalAI credential even when an unrelated OpenAI key is inherited", async () => {
+    const fetcher = vi.fn().mockResolvedValue({
+      ok: true,
+      json: async () => ({
+        choices: [
+          {
+            message: {
+              content: JSON.stringify({
+                occasionSlug: "work",
+                excludeKeywords: [],
+                preferredStyles: ["minimal"],
+                notes: null,
+              }),
+            },
+          },
+        ],
+      }),
+    });
+    vi.stubGlobal("fetch", fetcher);
+    const providers = createOpenAiProviders({
+      AI_PROVIDER: "avalai",
+      AVALAI_API_KEY: "avalai-test-credential",
+      OPENAI_API_KEY: "unrelated-openai-credential",
+      OPENAI_BASE_URL: "https://api.openai.com/v1",
+      OPENAI_CHAT_MODEL: "gpt-4o-mini",
+    } as Env);
+    await providers.llm.parseStylistIntent("work", "en-GB");
+    expect(fetcher).toHaveBeenCalledWith(
+      "https://api.avalai.ir/v1/chat/completions",
+      expect.objectContaining({
+        headers: expect.objectContaining({ Authorization: "Bearer avalai-test-credential" }),
+      }),
+    );
+  });
+
   it("analyzes clothing and explains outfits", async () => {
     vi.stubGlobal(
       "fetch",

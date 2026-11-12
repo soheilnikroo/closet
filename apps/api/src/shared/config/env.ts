@@ -11,7 +11,8 @@ const envSchema = z.object({
   LOCAL_STORAGE_DIR: z.string().default(".data/storage"),
   AUTH_PROVIDER: z.enum(["mock", "clerk"]).optional(),
   TRYON_PROVIDER: z.literal("mock").optional(),
-  AI_PROVIDER: z.enum(["mock", "openai"]).optional(),
+  AI_PROVIDER: z.enum(["mock", "openai", "avalai"]).optional(),
+  AVALAI_API_KEY: z.string().optional(),
   OPENAI_API_KEY: z.string().optional(),
   OPENAI_BASE_URL: z.string().url().optional(),
   OPENAI_VISION_MODEL: z.string().default("gpt-4o-mini"),
@@ -40,7 +41,8 @@ export function loadEnv(source: Record<string, string | undefined> = process.env
 }
 
 export function hasOpenAiKey(env: Env): boolean {
-  return Boolean(env.OPENAI_API_KEY && env.OPENAI_API_KEY.length > 8);
+  const key = env.AI_PROVIDER === "avalai" ? env.AVALAI_API_KEY : env.OPENAI_API_KEY;
+  return Boolean(key && key.length > 8);
 }
 
 export function hasS3Config(env: Env): boolean {
