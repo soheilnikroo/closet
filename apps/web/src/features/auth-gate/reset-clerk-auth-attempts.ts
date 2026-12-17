@@ -1,6 +1,4 @@
-import type { useClerk } from "@clerk/clerk-react";
-
-type ClerkClient = ReturnType<typeof useClerk>;
+import type { ClerkClient } from "./reset-clerk-auth-attempts.types.js";
 
 /** Drop a stuck OAuth sign-up / sign-in so email+password can start clean. */
 export async function resetClerkAuthAttempts(clerk: ClerkClient): Promise<void> {

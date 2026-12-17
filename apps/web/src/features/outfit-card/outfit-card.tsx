@@ -1,140 +1,162 @@
-import { motion, useDragControls } from "motion/react";
+import type { OutfitItem } from "@closet/shared";
+import { AnimatePresence } from "motion/react";
+import * as motion from "motion/react-m";
+import { useState } from "react";
 import { useTranslation } from "react-i18next";
 
 import { useOutfitSwipe } from "@/features/outfit-card/model/use-outfit-swipe.js";
 import type { OutfitCardProps } from "@/features/outfit-card/outfit-card.types.js";
+import { LookReason } from "@/features/outfit-card/ui/look-reason.js";
 import { OutfitActions } from "@/features/outfit-card/ui/outfit-actions.js";
 import { OutfitItemsGrid } from "@/features/outfit-card/ui/outfit-items-grid.js";
+import { PieceDetails } from "@/features/outfit-card/ui/piece-details.js";
 import { SwipeBadges } from "@/features/outfit-card/ui/swipe-badges.js";
-import { softSpring } from "@/shared/lib";
-import { Button, Card } from "@/shared/ui";
 
 export function OutfitCard({
   recommendation,
+  next,
+  onAdvance,
+  onRefill,
+  challenge,
   onReplace,
   onTryOn,
   onLike,
   onDislike,
   onSave,
-  onRegenerate,
   busy,
   swipeable = true,
 }: OutfitCardProps) {
-  const { t } = useTranslation();
-  const dragControls = useDragControls();
+  const { t, i18n } = useTranslation();
+  const [selected, setSelected] = useState<OutfitItem | null>(null);
+  const queued = swipeable && next && next.id !== recommendation.id ? next : undefined;
   const swipe = useOutfitSwipe({
     enabled: swipeable && !busy,
     onLike,
     onDislike,
+    onAdvance,
+    onRefill: queued ? undefined : onRefill,
+    id: recommendation.id,
   });
-
+  const blocked = busy || swipe.leaving;
+  const deck = swipeable && onLike && onDislike;
   return (
-    <motion.div
-      className="relative touch-pan-y"
-      style={swipe.canSwipe ? { x: swipe.x, rotate: swipe.rotate } : undefined}
-      drag={swipe.canSwipe ? "x" : false}
-      dragListener={false}
-      dragControls={dragControls}
-      dragConstraints={{ left: 0, right: 0 }}
-      dragElastic={0.92}
-      onDragEnd={swipe.handleDragEnd}
-      transition={softSpring}
-      whileTap={swipe.canSwipe ? { cursor: "grabbing" } : undefined}
+    <section
+      className={deck ? "look-deck" : "stored-look"}
+      data-leaving={swipe.leaving}
+      aria-busy={blocked}
     >
-      <div className="empty:hidden">
-        {swipe.canSwipe ? (
-          <SwipeBadges
-            likeLabel={t("today.like")}
-            dislikeLabel={t("today.dislike")}
-            likeOpacity={swipe.likeOpacity}
-            dislikeOpacity={swipe.dislikeOpacity}
-          />
-        ) : null}
-      </div>
-
-      <Card elevated className="look-card space-y-4 shadow-none select-none">
-        <div className="flex items-center justify-between gap-3">
-          <div>
-            <p className="eyebrow">{t("refine.pickedForYou")}</p>
-            <h2 className="look-title">{t("today.outfitLabel")}</h2>
-          </div>
-          {recommendation.outfit.style ? (
-            <span className="look-style">
-              {t(
-                `onboarding.styles.${recommendation.outfit.style === "smart_casual" ? "smartCasual" : recommendation.outfit.style}`,
-                { defaultValue: recommendation.outfit.style.replaceAll("_", " ") },
-              )}
-            </span>
+      <div className="deck-stack">
+        {[recommendation, swipe.reduce ? undefined : queued].map((look, index) => {
+          if (!look) {
+            return null;
+          }
+          const active = index === 0;
+          return (
+            <motion.div
+              key={look.id}
+              className="look-surface"
+              data-look={look.id}
+              inert={!active}
+              aria-hidden={!active || undefined}
+              style={
+                active
+                  ? {
+                      x: swipe.x,
+                      rotate: swipe.rotate,
+                      scale: 1,
+                      zIndex: 1,
+                    }
+                  : { scale: swipe.scale, zIndex: 0 }
+              }
+            >
+              <div
+                className={active ? "drag-area" : "look-preview"}
+                {...(active ? swipe.handlers : {})}
+              >
+                <OutfitItemsGrid
+                  items={look.outfit.items}
+                  busy={!active || blocked}
+                  onInspect={setSelected}
+                  showNames={!onReplace}
+                />
+                {onReplace && !deck ? <p className="swap-tip">{t("deck.tap")}</p> : null}
+              </div>
+            </motion.div>
+          );
+        })}
+        {deck ? <SwipeBadges x={swipe.x} threshold={swipe.threshold} /> : null}
+        <div className="look-tools">
+          {onTryOn && (challenge || !deck) ? (
+            <button
+              type="button"
+              disabled={blocked}
+              aria-label={t("experience.preview")}
+              title={t("experience.preview")}
+              onClick={onTryOn}
+            >
+              <svg aria-hidden="true" viewBox="0 0 24 24">
+                <path d="M2 12Q12 -3 22 12Q12 27 2 12Z" />
+                <circle cx="12" cy="12" r="3" />
+              </svg>
+            </button>
+          ) : null}
+          {onSave ? (
+            <button
+              type="button"
+              disabled={blocked}
+              aria-label={t("deck.collect")}
+              title={t("deck.collect")}
+              onClick={onSave}
+            >
+              <svg aria-hidden="true" viewBox="0 0 24 24">
+                <path d="M5 4a1 1 0 0 1 1-1h12a1 1 0 0 1 1 1v17l-7-5-7 5ZM9 9h6m-3-3v6" />
+              </svg>
+            </button>
           ) : null}
         </div>
-
-        <div
-          onPointerDown={(event) => {
-            if (swipe.canSwipe && event.isPrimary) {
-              dragControls.start(event);
-            }
-          }}
-          className="touch-pan-y"
-        >
-          <OutfitItemsGrid items={recommendation.outfit.items} />
+      </div>
+      {deck ? (
+        <>
+          <span className="sr-only">
+            {t("guided.swipe")} {t("deck.tap")}
+          </span>
+          <LookReason key={recommendation.id} look={recommendation} disabled={blocked} />
+          <OutfitActions
+            busy={blocked}
+            recommendation={recommendation}
+            challenge={challenge}
+            onTryOn={onTryOn}
+            onDislike={() => swipe.decide("dislike")}
+            onLike={() => swipe.decide("like")}
+          />
+        </>
+      ) : null}
+      {challenge ? (
+        <div className="weekly-progress" data-worn={challenge.count > 0} role="status">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M7 3h10v6a5 5 0 0 1-10 0ZM7 5H3v2a5 5 0 0 0 5 5m9-7h4v2a5 5 0 0 1-5 5m-4 2v6m-4 1h8" />
+          </svg>
+          <span>
+            {t(challenge.count >= challenge.goal ? "challenge.done" : "challenge.goal", {
+              goal: challenge.goal.toLocaleString(i18n.language),
+            })}
+          </span>
+          <bdi>
+            {Math.min(challenge.count, challenge.goal).toLocaleString(i18n.language)}/
+            {challenge.goal.toLocaleString(i18n.language)}
+          </bdi>
         </div>
-
-        <OutfitActions
-          busy={busy}
-          likeLabel={t("today.like")}
-          dislikeLabel={t("today.dislike")}
-          saveLabel={t("today.save")}
-          regenerateLabel={t("today.regenerate")}
-          onLike={onLike}
-          onDislike={onDislike}
-          onSave={onSave}
-          onRegenerate={onRegenerate}
-        />
-
-        <p className="text-center text-[11px] text-on-surface-variant empty:hidden">
-          {swipe.canSwipe ? t("today.swipeHint") : null}
-        </p>
-        <details className="outfit-details">
-          <summary>{t("refine.outfitDetails")}</summary>
-          <div className="space-y-4 pt-2 pb-2">
-            <h3 className="text-base font-semibold">{recommendation.outfit.name}</h3>
-            <p className="text-sm leading-relaxed text-on-surface-variant">
-              {recommendation.explanation}
-            </p>
-            <div className="flex flex-wrap gap-2">
-              <Button size="sm" variant="tonal" disabled={busy} onClick={onLike}>
-                {t("today.like")}
-              </Button>
-              <Button size="sm" variant="text" disabled={busy} onClick={onRegenerate}>
-                {t("today.regenerate")}
-              </Button>
-              {onTryOn ? (
-                <Button size="sm" variant="text" disabled={busy} onClick={onTryOn}>
-                  {t("experience.preview")}
-                </Button>
-              ) : null}
-            </div>
-            {onReplace ? (
-              <div>
-                <p className="mb-2 text-sm font-semibold">{t("experience.swap")}</p>
-                <div className="flex flex-wrap gap-2">
-                  {recommendation.outfit.items.map((entry) => (
-                    <Button
-                      key={entry.clothingItemId}
-                      variant="tonal"
-                      size="sm"
-                      disabled={busy}
-                      onClick={() => onReplace(entry)}
-                    >
-                      {entry.item?.name ?? entry.role}
-                    </Button>
-                  ))}
-                </div>
-              </div>
-            ) : null}
-          </div>
-        </details>
-      </Card>
-    </motion.div>
+      ) : null}
+      <AnimatePresence>
+        {selected ? (
+          <PieceDetails
+            entry={selected}
+            busy={blocked}
+            onClose={() => setSelected(null)}
+            onReplace={onReplace}
+          />
+        ) : null}
+      </AnimatePresence>
+    </section>
   );
 }

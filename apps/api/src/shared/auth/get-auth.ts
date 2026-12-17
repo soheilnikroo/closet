@@ -1,25 +1,11 @@
-import type { FastifyRequest } from "fastify";
-
-export type AuthGetter = (request: FastifyRequest) => { userId: string | null };
-
-function readUserId(value: unknown): { userId: string | null } | null {
-  if (
-    typeof value === "object" &&
-    value !== null &&
-    "userId" in value &&
-    (typeof value.userId === "string" || value.userId === null)
-  ) {
-    return { userId: value.userId };
-  }
-  return null;
-}
+import { readUserId } from "./get-auth.utils.js";
 
 /**
  * Clerk's Fastify plugin sets `request.auth` to an object (`toAuth()`).
  * Older call sites used a function. Both shapes carry `userId`.
  */
-export function getAuthFromRequest(request: FastifyRequest): { userId: string | null } {
-  const authValue = Reflect.get(request, "auth");
+export function getAuthFromRequest(request: object): { userId: string | null } {
+  const authValue: unknown = "auth" in request ? request.auth : undefined;
 
   if (typeof authValue === "function") {
     return readUserId(authValue.call(request)) ?? { userId: null };
@@ -27,3 +13,5 @@ export function getAuthFromRequest(request: FastifyRequest): { userId: string | 
 
   return readUserId(authValue) ?? { userId: null };
 }
+
+export type { AuthGetter } from "./get-auth.types.js";

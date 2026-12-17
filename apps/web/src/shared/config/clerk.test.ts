@@ -14,6 +14,8 @@ describe("resolvePostAuthRedirect", () => {
     expect(resolvePostAuthRedirect("")).toBe(POST_AUTH_REDIRECT);
     expect(resolvePostAuthRedirect("https://evil.example")).toBe(POST_AUTH_REDIRECT);
     expect(resolvePostAuthRedirect("//evil.example")).toBe(POST_AUTH_REDIRECT);
+    expect(resolvePostAuthRedirect("/\\evil.example")).toBe(POST_AUTH_REDIRECT);
+    expect(resolvePostAuthRedirect("/a/../sign-in#again")).toBe(POST_AUTH_REDIRECT);
   });
 
   it("rejects auth routes to prevent redirect loops", () => {

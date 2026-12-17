@@ -1,4 +1,4 @@
-import { motion } from "motion/react";
+import * as motion from "motion/react-m";
 
 import { cn, scaleTap } from "@/shared/lib";
 import { buttonSizeClass, buttonVariantClass } from "@/shared/ui/button/button.constants.js";

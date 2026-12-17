@@ -15,7 +15,7 @@ describe("open-meteo weather codes", () => {
     [80, "showers"],
     [95, "thunderstorm"],
     [120, "unknown"],
-  ] as const)("maps weather code %s to %s", async (code, expected) => {
+  ])("maps weather code %s to %s", async (code, expected) => {
     vi.stubGlobal(
       "fetch",
       vi.fn().mockResolvedValue({

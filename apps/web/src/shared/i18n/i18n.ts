@@ -46,6 +46,14 @@ export function applyDocumentLocale(locale: SupportedLocale): void {
     return;
   }
 
+  const persian = locale === "fa-IR";
+  document.title = persian ? "کمدمن" : "Closet — your personal wardrobe";
+  document
+    .querySelector('meta[name="apple-mobile-web-app-title"]')
+    ?.setAttribute("content", persian ? "کمدمن" : "Closet");
+  document
+    .querySelector('link[rel="manifest"]')
+    ?.setAttribute("href", persian ? "/manifest-fa.webmanifest" : "/manifest.webmanifest");
   document.documentElement.lang = locale;
   document.documentElement.dir = getTextDirection(locale);
 }

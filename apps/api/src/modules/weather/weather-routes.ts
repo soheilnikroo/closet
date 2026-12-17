@@ -3,21 +3,11 @@ import type { FastifyInstance } from "fastify";
 import { z } from "zod";
 
 import { ensureUserFromClerkId } from "@/modules/users/ensure-user.js";
-import type { ProfileService } from "@/modules/users/profile-service.js";
-import type { UsersService } from "@/modules/users/users-service.js";
-import type { WeatherService } from "@/modules/weather/weather-service.js";
-import { getAuthFromRequest, type AuthGetter } from "@/shared/auth/index.js";
-import type { Env } from "@/shared/config/index.js";
+import { getAuthFromRequest } from "@/shared/auth/index.js";
 import { validationError } from "@/shared/errors/index.js";
 import { parseQuery } from "@/shared/http/index.js";
 
-export type WeatherRoutesDeps = {
-  env: Env;
-  usersService: UsersService;
-  profileService: ProfileService;
-  weatherService: WeatherService;
-  getAuth?: AuthGetter;
-};
+import type { WeatherRoutesDeps } from "./weather-routes.types.js";
 
 const weatherQuerySchema = z.object({
   cityId: z.string().uuid().optional(),
@@ -47,3 +37,5 @@ export async function registerWeatherRoutes(
     }
   });
 }
+
+export type { WeatherRoutesDeps } from "./weather-routes.types.js";

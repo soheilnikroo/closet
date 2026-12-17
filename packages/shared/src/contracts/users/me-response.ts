@@ -6,4 +6,4 @@ export const meResponseSchema = z.object({
   user: userSchema,
 });
 
-export type MeResponse = z.infer<typeof meResponseSchema>;
+export type { MeResponse } from "./me-response.types.js";

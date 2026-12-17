@@ -1,35 +1,25 @@
-import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 
-import { useApiClient } from "@/shared/hooks";
-
 import type { TodayWeatherCardProps } from "./today-weather-card.types.js";
+import { useWeatherDisplay } from "./use-weather-display.js";
 export function TodayWeatherCard({ weather }: TodayWeatherCardProps) {
-  const { t, i18n } = useTranslation();
-  const api = useApiClient();
-  const [unit, setUnit] = useState<"celsius" | "fahrenheit">("celsius");
-  useEffect(() => {
-    let active = true;
-    void api
-      .getProfile()
-      .then(({ profile }) => {
-        if (active) {
-          setUnit(profile.temperaturePreference);
-        }
-      })
-      .catch(() => undefined);
-    return () => {
-      active = false;
-    };
-  }, [api]);
-  const temperature = (value: number) =>
-    `${Math.round(unit === "fahrenheit" ? (value * 9) / 5 + 32 : value).toLocaleString(i18n.language)}°${unit === "fahrenheit" ? "F" : "C"}`;
+  const { t } = useTranslation();
+  const { city, temperature } = useWeatherDisplay(weather);
   return (
     <details className="weather-summary">
       <summary>
-        <span>{weather.cityName}</span>
+        <span>{city}</span>
         <span className="weather-temperature">{temperature(weather.feelsLike)}</span>
-        <span className="truncate">{weather.condition.replaceAll("_", " ")}</span>
+        <svg
+          aria-hidden="true"
+          className="size-4"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="2"
+        >
+          <path d="m6 9 6 6 6-6" />
+        </svg>
       </summary>
       <div className="flex flex-wrap gap-4 px-4 pb-4 text-sm text-on-surface-variant">
         <span>

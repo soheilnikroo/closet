@@ -1,4 +1,4 @@
-import { motion } from "motion/react";
+import * as motion from "motion/react-m";
 
 import { softSpring } from "@/shared/lib";
 import type { CelebrationIconProps } from "@/shared/ui/celebration-burst/celebration-icon.types.js";

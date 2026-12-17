@@ -1,4 +1,5 @@
-import { render, screen, waitFor } from "@testing-library/react";
+import type { DetectedGarment } from "@closet/shared";
+import { screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { I18nextProvider } from "react-i18next";
 import { MemoryRouter } from "react-router";
@@ -7,19 +8,20 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { ClosetPage } from "@/pages/closet-page/closet-page.js";
 import { i18n, initI18n } from "@/shared/i18n/i18n.js";
 import { createMockApiClient } from "@/shared/testing/mock-api.js";
+import { renderWithState as render } from "@/shared/testing/render-with-state.js";
 
-const garment = {
+const garment: DetectedGarment = {
   tempId: "temp-1",
   categorySlug: "shirt",
   name: "Detected shirt",
   primaryColor: "blue",
   colors: ["blue"],
   pattern: "solid",
-  styleTags: ["casual" as const],
-  seasons: ["all_season" as const],
+  styleTags: ["casual"],
+  seasons: ["all_season"],
   material: "cotton",
-  formality: "casual" as const,
-  fit: "regular" as const,
+  formality: "casual",
+  fit: "regular",
   warmthLevel: 2,
   confidence: 0.9,
 };
@@ -78,9 +80,9 @@ describe("ClosetPage upload", () => {
     await user.click(screen.getByRole("button", { name: /from a photo/i }));
     const fileInput = document.querySelector('input[type="file"]');
     expect(fileInput).toBeTruthy();
-    if (fileInput) {
+    if (fileInput instanceof HTMLInputElement) {
       await user.upload(
-        fileInput as HTMLInputElement,
+        fileInput,
         new File([new Uint8Array([1, 2, 3])], "look.jpg", { type: "image/jpeg" }),
       );
     }

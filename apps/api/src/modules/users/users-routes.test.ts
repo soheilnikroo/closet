@@ -1,6 +1,8 @@
 import Fastify from "fastify";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
+import { testEnv } from "@/shared/config/test-env.js";
+
 vi.mock("@clerk/fastify", () => ({
   createClerkClient: () => ({
     users: {
@@ -19,7 +21,6 @@ vi.mock("@clerk/fastify", () => ({
 }));
 
 import { registerUsersRoutes } from "@/modules/users/users-routes.js";
-import type { Env } from "@/shared/config/index.js";
 
 describe("users routes", () => {
   beforeEach(() => {
@@ -46,10 +47,10 @@ describe("users routes", () => {
 
     await registerUsersRoutes(app, {
       usersService,
-      env: {
+      env: testEnv({
         CLERK_SECRET_KEY: "sk_test_x",
         CLERK_PUBLISHABLE_KEY: "pk_test_x",
-      } as Env,
+      }),
       getAuth: () => ({ userId: "user_1" }),
     });
 

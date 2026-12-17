@@ -21,7 +21,8 @@ export default defineConfig({
     reactRouter(),
     // Official RR + React Compiler path: Babel sidecar (do not add @vitejs/plugin-react()).
     babel({
-      include: /\.[jt]sx?$/,
+      // Focus compiler memoization on frequently updated interactive surfaces.
+      include: /src\/(shared\/ui|widgets|features\/outfit-card)\/.*\.tsx$/,
       presets: [reactCompilerPreset()],
     }),
     tsconfigPaths(),
@@ -30,7 +31,7 @@ export default defineConfig({
     VitePWA({
       registerType: "prompt",
       injectRegister: false,
-      outDir: "build/client",
+      outDir: process.env.CLOSET_MOCK_BUILD === "1" ? "build/mock/client" : "build/client",
       includeAssets: [...pwaIncludeAssets],
       manifest: { ...pwaManifest },
       workbox: {

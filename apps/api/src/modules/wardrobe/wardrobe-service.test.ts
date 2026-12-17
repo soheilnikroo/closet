@@ -2,7 +2,7 @@ import { mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
 
-import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 
 import { createMockAiProviders } from "@/infrastructure/ai/index.js";
 import type { Database } from "@/infrastructure/database/index.js";
@@ -34,11 +34,12 @@ describe("createWardrobeService", () => {
 
   it("supports sample catalog, filters, update, and delete", async () => {
     const queue = createInProcessJobQueue();
+    const ai = createMockAiProviders();
     const service = createWardrobeService({
       db,
       storage: createLocalObjectStorage(storageDir),
       queue,
-      ai: createMockAiProviders(),
+      ai,
     });
     service.registerVisionWorker();
 
@@ -63,6 +64,20 @@ describe("createWardrobeService", () => {
       return;
     }
 
+    const other = await createTestUser(db);
+    try {
+      const photo = await service.uploadMedia(other.id, {
+        bytes: new Uint8Array([1]),
+        mimeType: "image/jpeg",
+        filename: "other.jpg",
+      });
+      await expect(
+        service.updateItem(userId, first.id, { mediaId: photo.id, name: "Changed" }),
+      ).rejects.toThrow("Photo not found");
+      expect((await service.getItem(userId, first.id)).name).toBe(first.name);
+    } finally {
+      await deleteTestUser(db, other.id);
+    }
     const updated = await service.updateItem(userId, first.id, { name: "Updated item" });
     expect(updated.name).toBe("Updated item");
 
@@ -73,14 +88,16 @@ describe("createWardrobeService", () => {
 
   it("uploads media, analyzes with mock vision, and confirms garments", async () => {
     const queue = createInProcessJobQueue();
+    const ai = createMockAiProviders();
     const service = createWardrobeService({
       db,
       storage: createLocalObjectStorage(storageDir),
       queue,
-      ai: createMockAiProviders(),
+      ai,
     });
     service.registerVisionWorker();
 
+    const analyze = vi.spyOn(ai.vision, "analyzeClothing");
     const media = await service.uploadMedia(userId, {
       bytes: new Uint8Array([9, 8, 7, 6]),
       mimeType: "image/jpeg",
@@ -88,6 +105,8 @@ describe("createWardrobeService", () => {
     });
 
     const analyzed = await service.analyzeMedia(userId, media.id);
+    await service.analyzeMedia(userId, media.id);
+    expect(analyze).toHaveBeenCalledTimes(1);
     expect(analyzed.processingStatus).toBe("ready");
     expect(analyzed.detections.length).toBeGreaterThan(0);
 

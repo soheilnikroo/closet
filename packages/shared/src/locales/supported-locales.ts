@@ -1,15 +1,14 @@
-export const supportedLocales = ["en-GB", "fa-IR"] as const;
-
-export type SupportedLocale = (typeof supportedLocales)[number];
+import type { SupportedLocale, TextDirection } from "./supported-locales.types.js";
+export const supportedLocales: readonly SupportedLocale[] = ["en-GB", "fa-IR"];
 
 export const defaultLocale: SupportedLocale = "en-GB";
 
-export type TextDirection = "ltr" | "rtl";
-
 export function isSupportedLocale(value: string): value is SupportedLocale {
-  return (supportedLocales as readonly string[]).includes(value);
+  return supportedLocales.some((locale) => locale === value);
 }
 
 export function getTextDirection(locale: SupportedLocale): TextDirection {
   return locale === "fa-IR" ? "rtl" : "ltr";
 }
+
+export type { SupportedLocale, TextDirection } from "./supported-locales.types.js";

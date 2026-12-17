@@ -1,14 +1,20 @@
 import type { Recommendation } from "@closet/shared";
-
 export type OutfitCardProps = {
+  challenge?: {
+    goal: number;
+    count: number;
+    logged: string[];
+    onWear: (rec: Recommendation) => void;
+  };
   recommendation: Recommendation;
+  next?: Recommendation;
+  onRefill?: () => Promise<boolean>;
+  onAdvance?: () => void | Promise<void>;
   onReplace?: (entry: Recommendation["outfit"]["items"][number]) => void;
   onTryOn?: () => void;
-  onLike?: () => void;
-  onDislike?: () => void;
+  onLike?: () => void | Promise<void | boolean>;
+  onDislike?: () => void | Promise<void | boolean>;
   onSave?: () => void;
-  onRegenerate?: () => void;
   busy?: boolean;
-  /** Enable horizontal swipe gestures for like / dislike. Defaults to true. */
   swipeable?: boolean;
 };

@@ -316,7 +316,6 @@ test.describe("product flows", () => {
     await mockProductApis(page);
     await page.goto("/onboarding", { waitUntil: "domcontentloaded" });
 
-    await page.getByRole("button", { name: /Get started|شروع کن/ }).click();
     await page.getByRole("button", { name: /^Casual$|^کژوال$/ }).click();
     await page
       .getByRole("button", { name: /Continue|ادامه/ })
@@ -326,6 +325,7 @@ test.describe("product flows", () => {
     await page.getByRole("button", { name: /sample catalog|کاتالوگ نمونه/i }).click();
 
     await expect(page.getByText(/first outfit|اولین استایل/i)).toBeVisible({ timeout: 15_000 });
+    await page.getByText("Your outfit", { exact: true }).click();
     await expect(page.getByText(/clean everyday combination/i)).toBeVisible();
     await expect(page.getByText(/White shirt|پیراهن/i).first()).toBeVisible();
   });
@@ -335,7 +335,7 @@ test.describe("product flows", () => {
     await page.goto("/today", { waitUntil: "domcontentloaded" });
 
     await expect(page.getByText(/Tehran|تهران/i)).toBeVisible({ timeout: 15_000 });
-    await expect(page.getByRole("heading", { name: /Today look|استایل/i })).toBeVisible();
+    await expect(page.getByRole("heading", { name: /Today’s look|استایل امروز/i })).toBeVisible();
   });
 
   test("closet lists clothing items", async ({ page }) => {
@@ -349,6 +349,7 @@ test.describe("product flows", () => {
     await mockProductApis(page);
     await page.goto("/discover", { waitUntil: "domcontentloaded" });
 
+    await page.getByText("Ideas for your closet").click();
     await expect(page.getByText(/Versatile jacket|کت همه‌کاره/i)).toBeVisible({
       timeout: 15_000,
     });

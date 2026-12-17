@@ -20,5 +20,4 @@ export const weatherResponseSchema = z.object({
   weather: weatherSnapshotSchema.nullable(),
 });
 
-export type WeatherSnapshot = z.infer<typeof weatherSnapshotSchema>;
-export type WeatherResponse = z.infer<typeof weatherResponseSchema>;
+export type { WeatherSnapshot, WeatherResponse } from "./weather-snapshot.types.js";

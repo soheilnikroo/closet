@@ -1,6 +1,6 @@
 import { useTranslation } from "react-i18next";
 
-import { PageSkeleton } from "@/shared/ui/skeleton.js";
+import { PageSkeleton } from "@/shared/ui/page-skeleton.js";
 
 /** Full-viewport session / SSO wait state shared by AuthGate and auth pages. */
 export function AuthLoading() {

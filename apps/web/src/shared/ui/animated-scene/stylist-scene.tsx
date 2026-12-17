@@ -1,4 +1,4 @@
-import { motion } from "motion/react";
+import * as motion from "motion/react-m";
 
 import type { AnimatedSceneMotionProps } from "@/shared/ui/animated-scene/animated-scene-motion.types.js";
 

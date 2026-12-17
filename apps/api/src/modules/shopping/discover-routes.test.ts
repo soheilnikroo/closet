@@ -4,14 +4,14 @@ import { describe, expect, it, vi } from "vitest";
 import { registerDiscoverRoutes } from "@/modules/shopping/discover-routes.js";
 import type { DiscoverService } from "@/modules/shopping/discover-service.js";
 import type { UsersService } from "@/modules/users/users-service.js";
-import type { Env } from "@/shared/config/index.js";
+import { testEnv } from "@/shared/config/test-env.js";
 
 describe("discover routes", () => {
   it("returns gaps", async () => {
     const app = Fastify();
     const discoverService = {
       getGaps: vi.fn().mockResolvedValue({ gaps: [], itemCount: 0 }),
-    } as unknown as DiscoverService;
+    } satisfies DiscoverService;
     const usersService = {
       getByClerkUserId: vi.fn().mockResolvedValue({
         id: "00000000-0000-4000-8000-000000000001",
@@ -25,10 +25,11 @@ describe("discover routes", () => {
         createdAt: "2026-11-01T10:00:00.000Z",
         updatedAt: "2026-11-01T10:00:00.000Z",
       }),
-    } as unknown as UsersService;
+      upsertFromClerk: vi.fn(),
+    } satisfies UsersService;
 
     await registerDiscoverRoutes(app, {
-      env: {} as Env,
+      env: testEnv({}),
       usersService,
       discoverService,
       getAuth: () => ({ userId: "user_1" }),

@@ -1,11 +1,5 @@
-export type OutfitActionsProps = {
-  busy?: boolean;
-  likeLabel: string;
-  dislikeLabel: string;
-  saveLabel: string;
-  regenerateLabel: string;
-  onLike?: () => void;
-  onDislike?: () => void;
-  onSave?: () => void;
-  onRegenerate?: () => void;
-};
+import type { OutfitCardProps } from "@/features/outfit-card/outfit-card.types.js";
+export type OutfitActionsProps = Pick<
+  OutfitCardProps,
+  "busy" | "onLike" | "onDislike" | "challenge" | "recommendation" | "onTryOn"
+>;

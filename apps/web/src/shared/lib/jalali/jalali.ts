@@ -1,13 +1,3 @@
-/**
- * Jalali calendar helper stub.
- * Keep date-conversion logic centralized here; expand in a later milestone.
- */
-export type JalaliDateParts = {
-  year: number;
-  month: number;
-  day: number;
-};
-
 export function formatJalaliPlaceholder(date: Date): string {
   // Placeholder until a dedicated Jalali library is wired.
   return new Intl.DateTimeFormat("fa-IR-u-ca-persian", {
@@ -16,3 +6,5 @@ export function formatJalaliPlaceholder(date: Date): string {
     day: "numeric",
   }).format(date);
 }
+
+export type { JalaliDateParts } from "./jalali.types.js";

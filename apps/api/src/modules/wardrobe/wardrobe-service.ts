@@ -1,19 +1,6 @@
-import {
-  detectedGarmentSchema,
-  mediaAssetSchema,
-  seasonSchema,
-  styleTagSchema,
-  type ClothingCategory,
-  type ClothingItem,
-  type ConfirmMediaRequest,
-  type CreateClothingItemRequest,
-  type MediaAsset,
-  type UpdateClothingItemRequest,
-} from "@closet/shared";
-import { and, eq, ne } from "drizzle-orm";
-import { z } from "zod";
+import { seasonSchema, styleTagSchema, type ClothingItem } from "@closet/shared";
+import { and, eq, ne, sql } from "drizzle-orm";
 
-import type { AiProviders } from "@/infrastructure/ai/index.js";
 import {
   aiProcessingJobsTable,
   clothingCategoriesTable,
@@ -21,10 +8,8 @@ import {
   clothingItemsTable,
   mediaAssetsTable,
   wardrobesTable,
-  type Database,
 } from "@/infrastructure/database/index.js";
-import type { InProcessJobQueue } from "@/infrastructure/queue/index.js";
-import type { LocalObjectStorage } from "@/infrastructure/storage/index.js";
+import { categoryAudience } from "@/infrastructure/database/seeds/clothing-categories.js";
 import { mapClothingItem } from "@/modules/wardrobe/clothing-mapper.js";
 import { SAMPLE_CATALOG_ITEMS } from "@/modules/wardrobe/sample-catalog.js";
 import {
@@ -34,68 +19,11 @@ import {
   validationError,
 } from "@/shared/errors/index.js";
 
-export type WardrobeService = {
-  ensureWardrobe: (userId: string) => Promise<string>;
-  listCategories: () => Promise<ClothingCategory[]>;
-  listItems: (
-    userId: string,
-    filters?: {
-      categorySlug?: string;
-      color?: string;
-      season?: string;
-      style?: string;
-    },
-  ) => Promise<ClothingItem[]>;
-  getItem: (userId: string, itemId: string) => Promise<ClothingItem>;
-  createItem: (userId: string, input: CreateClothingItemRequest) => Promise<ClothingItem>;
-  updateItem: (
-    userId: string,
-    itemId: string,
-    input: UpdateClothingItemRequest,
-  ) => Promise<ClothingItem>;
-  deleteItem: (userId: string, itemId: string) => Promise<void>;
-  uploadMedia: (
-    userId: string,
-    file: { bytes: Uint8Array; mimeType: string; filename: string },
-  ) => Promise<MediaAsset>;
-  getMedia: (userId: string, mediaId: string) => Promise<MediaAsset>;
-  getMediaContent: (
-    userId: string,
-    mediaId: string,
-  ) => Promise<{ bytes: Uint8Array; mimeType: string }>;
-  analyzeMedia: (userId: string, mediaId: string) => Promise<MediaAsset>;
-  confirmMedia: (
-    userId: string,
-    mediaId: string,
-    input: ConfirmMediaRequest,
-  ) => Promise<Array<{ id: string; name: string }>>;
-  seedSampleCatalog: (userId: string) => Promise<Array<{ id: string; name: string }>>;
-  registerVisionWorker: () => void;
-};
+import type { WardrobeService } from "./wardrobe-service.types.js";
+import type { WardrobeServiceDeps } from "./wardrobe-service.types.js";
+import { mapMedia, attachPhoto } from "./wardrobe-service.utils.js";
 
-function mapMedia(row: typeof mediaAssetsTable.$inferSelect): MediaAsset {
-  const detections = z
-    .array(detectedGarmentSchema)
-    .catch([])
-    .parse(row.detections ?? []);
-  return mediaAssetSchema.parse({
-    id: row.id,
-    processingStatus: row.processingStatus,
-    mimeType: row.mimeType,
-    sizeBytes: row.sizeBytes,
-    contentUrl: `/v1/wardrobe/media/${row.id}/content`,
-    detections,
-    error: row.error,
-    createdAt: row.createdAt.toISOString(),
-  });
-}
-
-export function createWardrobeService(deps: {
-  db: Database;
-  storage: LocalObjectStorage;
-  queue: InProcessJobQueue;
-  ai: AiProviders;
-}): WardrobeService {
+export function createWardrobeService(deps: WardrobeServiceDeps): WardrobeService {
   const { db, storage, queue, ai } = deps;
 
   async function ensureWardrobe(userId: string): Promise<string> {
@@ -109,15 +37,26 @@ export function createWardrobeService(deps: {
       return existing[0].id;
     }
 
-    const inserted = await db
-      .insert(wardrobesTable)
-      .values({ userId, name: "My Closet", isDefault: true })
-      .returning();
-    const row = inserted[0];
-    if (!row) {
-      throw new Error("Failed to create wardrobe");
-    }
-    return row.id;
+    return db.transaction(async (tx) => {
+      await tx.execute(sql`select pg_advisory_xact_lock(hashtext(${userId}))`);
+      const [existingDefault] = await tx
+        .select({ id: wardrobesTable.id })
+        .from(wardrobesTable)
+        .where(and(eq(wardrobesTable.userId, userId), eq(wardrobesTable.isDefault, true)))
+        .limit(1);
+      if (existingDefault) {
+        return existingDefault.id;
+      }
+      const inserted = await tx
+        .insert(wardrobesTable)
+        .values({ userId, name: "My Closet", isDefault: true })
+        .returning();
+      const row = inserted[0];
+      if (!row) {
+        throw new Error("Failed to create wardrobe");
+      }
+      return row.id;
+    });
   }
 
   async function resolveItem(userId: string, itemId: string): Promise<ClothingItem> {
@@ -250,6 +189,7 @@ export function createWardrobeService(deps: {
         name: row.name,
         nameFa: row.nameFa,
         slug: row.slug,
+        audience: categoryAudience.get(row.slug) ?? "unisex",
         slot: row.slot,
       }));
     },
@@ -273,7 +213,17 @@ export function createWardrobeService(deps: {
           ),
         );
 
-      const images = await db.select().from(clothingImagesTable);
+      const images = await db
+        .select({
+          clothingItemId: clothingImagesTable.clothingItemId,
+          mediaAssetId: clothingImagesTable.mediaAssetId,
+        })
+        .from(clothingImagesTable)
+        .innerJoin(
+          clothingItemsTable,
+          eq(clothingItemsTable.id, clothingImagesTable.clothingItemId),
+        )
+        .where(eq(clothingItemsTable.wardrobeId, wardrobeId));
       const imageByItem = new Map<string, string>(
         images.map((img) => [img.clothingItemId, img.mediaAssetId]),
       );
@@ -329,63 +279,74 @@ export function createWardrobeService(deps: {
         throw validationError("Invalid category");
       }
 
-      const inserted = await db
-        .insert(clothingItemsTable)
-        .values({
-          wardrobeId,
-          categoryId: input.categoryId,
-          name: input.name,
-          primaryColor: input.primaryColor,
-          colors: input.colors ?? [input.primaryColor],
-          pattern: input.pattern ?? null,
-          styleTags: input.styleTags ?? [],
-          seasons: input.seasons ?? ["all_season"],
-          material: input.material ?? null,
-          formality: input.formality ?? null,
-          fit: input.fit ?? null,
-          warmthLevel: input.warmthLevel ?? null,
-          brand: input.brand ?? null,
-          size: input.size ?? null,
-          labels: input.labels ?? [],
-          sourceType: "manual",
-        })
-        .returning();
+      const createdId = await db.transaction(async (tx) => {
+        const inserted = await tx
+          .insert(clothingItemsTable)
+          .values({
+            wardrobeId,
+            categoryId: input.categoryId,
+            name: input.name,
+            primaryColor: input.primaryColor,
+            colors: input.colors ?? [input.primaryColor],
+            pattern: input.pattern ?? null,
+            styleTags: input.styleTags ?? [],
+            seasons: input.seasons ?? ["all_season"],
+            material: input.material ?? null,
+            formality: input.formality ?? null,
+            fit: input.fit ?? null,
+            warmthLevel: input.warmthLevel ?? null,
+            brand: input.brand ?? null,
+            size: input.size ?? null,
+            labels: input.labels ?? [],
+            sourceType: "manual",
+          })
+          .returning();
 
-      const row = inserted[0];
-      if (!row) {
-        throw new Error("Failed to create item");
-      }
-      return resolveItem(userId, row.id);
+        const row = inserted[0];
+        if (!row) {
+          throw new Error("Failed to create item");
+        }
+        if (input.mediaId) {
+          await attachPhoto(tx, userId, row.id, input.mediaId);
+        }
+        return row.id;
+      });
+      return resolveItem(userId, createdId);
     },
 
     async updateItem(userId, itemId, input) {
       await resolveItem(userId, itemId);
-      const updated = await db
-        .update(clothingItemsTable)
-        .set({
-          ...(input.categoryId !== undefined ? { categoryId: input.categoryId } : {}),
-          ...(input.name !== undefined ? { name: input.name } : {}),
-          ...(input.primaryColor !== undefined ? { primaryColor: input.primaryColor } : {}),
-          ...(input.colors !== undefined ? { colors: input.colors } : {}),
-          ...(input.pattern !== undefined ? { pattern: input.pattern } : {}),
-          ...(input.styleTags !== undefined ? { styleTags: input.styleTags } : {}),
-          ...(input.seasons !== undefined ? { seasons: input.seasons } : {}),
-          ...(input.material !== undefined ? { material: input.material } : {}),
-          ...(input.formality !== undefined ? { formality: input.formality } : {}),
-          ...(input.fit !== undefined ? { fit: input.fit } : {}),
-          ...(input.warmthLevel !== undefined ? { warmthLevel: input.warmthLevel } : {}),
-          ...(input.brand !== undefined ? { brand: input.brand } : {}),
-          ...(input.size !== undefined ? { size: input.size } : {}),
-          ...(input.labels !== undefined ? { labels: input.labels } : {}),
-          ...(input.status !== undefined ? { status: input.status } : {}),
-          updatedAt: new Date(),
-        })
-        .where(eq(clothingItemsTable.id, itemId))
-        .returning();
+      await db.transaction(async (tx) => {
+        const updated = await tx
+          .update(clothingItemsTable)
+          .set({
+            ...(input.categoryId !== undefined ? { categoryId: input.categoryId } : {}),
+            ...(input.name !== undefined ? { name: input.name } : {}),
+            ...(input.primaryColor !== undefined ? { primaryColor: input.primaryColor } : {}),
+            ...(input.colors !== undefined ? { colors: input.colors } : {}),
+            ...(input.pattern !== undefined ? { pattern: input.pattern } : {}),
+            ...(input.styleTags !== undefined ? { styleTags: input.styleTags } : {}),
+            ...(input.seasons !== undefined ? { seasons: input.seasons } : {}),
+            ...(input.material !== undefined ? { material: input.material } : {}),
+            ...(input.formality !== undefined ? { formality: input.formality } : {}),
+            ...(input.fit !== undefined ? { fit: input.fit } : {}),
+            ...(input.warmthLevel !== undefined ? { warmthLevel: input.warmthLevel } : {}),
+            ...(input.brand !== undefined ? { brand: input.brand } : {}),
+            ...(input.size !== undefined ? { size: input.size } : {}),
+            ...(input.labels !== undefined ? { labels: input.labels } : {}),
+            ...(input.status !== undefined ? { status: input.status } : {}),
+            updatedAt: new Date(),
+          })
+          .where(eq(clothingItemsTable.id, itemId))
+          .returning();
 
-      if (!updated[0]) {
-        throw notFound("Clothing item not found");
-      }
+        if (!updated[0]) {
+          throw notFound("Clothing item not found");
+        }
+        if (input.mediaId) {
+          await attachPhoto(tx, userId, itemId, input.mediaId);
+        }
+      });
       return resolveItem(userId, itemId);
     },
 
@@ -425,7 +386,6 @@ export function createWardrobeService(deps: {
         throw new Error("Failed to create media asset");
       }
 
-      await queue.enqueue("clothing_vision", { mediaId: row.id, userId });
       return mapMedia(row);
     },
 
@@ -458,8 +418,10 @@ export function createWardrobeService(deps: {
 
     async analyzeMedia(userId, mediaId) {
       const media = await this.getMedia(userId, mediaId);
-      await queue.enqueue("clothing_vision", { mediaId, userId });
-      // Run immediately for responsiveness in R1
+      // The upload route waits for this result. Enqueuing it as well would bill vision twice.
+      if (media.processingStatus === "ready") {
+        return media;
+      }
       await runVisionJob(mediaId, userId);
       return this.getMedia(userId, mediaId).catch(() => media);
     },
@@ -503,6 +465,9 @@ export function createWardrobeService(deps: {
             styleTags: garment.styleTags,
             seasons: garment.seasons.length > 0 ? garment.seasons : ["all_season"],
             material: garment.material,
+            size: garment.size ?? null,
+            brand: garment.brand ?? null,
+            labels: garment.labels ?? [],
             formality: garment.formality,
             fit: garment.fit,
             warmthLevel: garment.warmthLevel,
@@ -530,60 +495,66 @@ export function createWardrobeService(deps: {
 
     async seedSampleCatalog(userId) {
       const wardrobeId = await ensureWardrobe(userId);
-      const categories = await db.select().from(clothingCategoriesTable);
-      const bySlug = new Map(categories.map((c) => [c.slug, c]));
-      const created: Array<{ id: string; name: string }> = [];
+      return db.transaction(async (tx) => {
+        await tx.execute(sql`select pg_advisory_xact_lock(hashtext(${wardrobeId}))`);
+        const categories = await tx.select().from(clothingCategoriesTable);
+        const bySlug = new Map(categories.map((c) => [c.slug, c]));
+        const created: Array<{ id: string; name: string }> = [];
 
-      for (const sample of SAMPLE_CATALOG_ITEMS) {
-        const category = bySlug.get(sample.categorySlug);
-        if (!category) {
-          continue;
+        for (const sample of SAMPLE_CATALOG_ITEMS) {
+          const category = bySlug.get(sample.categorySlug);
+          if (!category) {
+            continue;
+          }
+
+          const existing = await tx
+            .select()
+            .from(clothingItemsTable)
+            .where(
+              and(
+                eq(clothingItemsTable.wardrobeId, wardrobeId),
+                eq(clothingItemsTable.categoryId, category.id),
+                eq(clothingItemsTable.primaryColor, sample.primaryColor),
+                eq(clothingItemsTable.sourceType, "sample_catalog"),
+                eq(clothingItemsTable.status, "active"),
+              ),
+            )
+            .limit(1);
+
+          if (existing[0]) {
+            created.push({ id: existing[0].id, name: existing[0].name });
+            continue;
+          }
+
+          const inserted = await tx
+            .insert(clothingItemsTable)
+            .values({
+              wardrobeId,
+              categoryId: category.id,
+              name: sample.name,
+              primaryColor: sample.primaryColor,
+              colors: sample.colors,
+              pattern: sample.pattern,
+              styleTags: sample.styleTags,
+              seasons: sample.seasons,
+              material: sample.material,
+              formality: sample.formality,
+              fit: sample.fit,
+              warmthLevel: sample.warmthLevel,
+              sourceType: "sample_catalog",
+            })
+            .returning();
+
+          const item = inserted[0];
+          if (item) {
+            created.push({ id: item.id, name: item.name });
+          }
         }
 
-        const existing = await db
-          .select()
-          .from(clothingItemsTable)
-          .where(
-            and(
-              eq(clothingItemsTable.wardrobeId, wardrobeId),
-              eq(clothingItemsTable.name, sample.name),
-              eq(clothingItemsTable.sourceType, "sample_catalog"),
-              eq(clothingItemsTable.status, "active"),
-            ),
-          )
-          .limit(1);
-
-        if (existing[0]) {
-          created.push({ id: existing[0].id, name: existing[0].name });
-          continue;
-        }
-
-        const inserted = await db
-          .insert(clothingItemsTable)
-          .values({
-            wardrobeId,
-            categoryId: category.id,
-            name: sample.name,
-            primaryColor: sample.primaryColor,
-            colors: sample.colors,
-            pattern: sample.pattern,
-            styleTags: sample.styleTags,
-            seasons: sample.seasons,
-            material: sample.material,
-            formality: sample.formality,
-            fit: sample.fit,
-            warmthLevel: sample.warmthLevel,
-            sourceType: "sample_catalog",
-          })
-          .returning();
-
-        const item = inserted[0];
-        if (item) {
-          created.push({ id: item.id, name: item.name });
-        }
-      }
-
-      return created;
+        return created;
+      });
     },
   };
 }
+
+export type { WardrobeService } from "./wardrobe-service.types.js";

@@ -1,4 +1,4 @@
-import { motion } from "motion/react";
+import * as motion from "motion/react-m";
 
 import { CELEBRATION_SPARK_COUNT } from "@/shared/ui/celebration-burst/celebration-burst.constants.js";
 

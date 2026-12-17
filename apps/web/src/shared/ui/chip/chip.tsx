@@ -1,4 +1,4 @@
-import { motion } from "motion/react";
+import * as motion from "motion/react-m";
 
 import { cn, softSpring } from "@/shared/lib";
 import type { ChipProps } from "@/shared/ui/chip/chip.types.js";

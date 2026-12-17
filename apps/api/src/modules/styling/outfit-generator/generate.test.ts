@@ -82,7 +82,7 @@ describe("generateOutfitCandidates", () => {
     expect(result.length).toBeGreaterThan(0);
     for (const candidate of result) {
       expect(items.map((i) => i.id)).toContain(candidate.top.id);
-      expect(items.map((i) => i.id)).toContain(candidate.bottom.id);
+      expect(items.map((i) => i.id)).toContain(candidate.bottom?.id);
       expect(items.map((i) => i.id)).toContain(candidate.shoes.id);
     }
   });

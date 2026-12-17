@@ -7,6 +7,7 @@ export function createMockApiClient(overrides: Partial<ApiClient> = {}): ApiClie
     fresh: () => client,
     cached: () => undefined,
     listCollections: vi.fn().mockResolvedValue({ collections: [] }),
+    createManualOutfit: vi.fn(),
     createCollection: vi.fn(),
     getCollection: vi.fn(),
     updateCollection: vi.fn().mockResolvedValue({ ok: true }),

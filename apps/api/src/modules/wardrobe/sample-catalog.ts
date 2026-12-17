@@ -1,8 +1,4 @@
-import type { DetectedGarment } from "@closet/shared";
-
-type SampleItem = Omit<DetectedGarment, "tempId" | "confidence"> & {
-  categorySlug: string;
-};
+import type { SampleItem } from "./sample-catalog.types.js";
 
 export const SAMPLE_CATALOG_ITEMS: SampleItem[] = [
   {

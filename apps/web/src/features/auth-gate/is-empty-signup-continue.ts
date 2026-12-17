@@ -1,16 +1,4 @@
-type SignUpVerification = {
-  strategy?: string | null;
-  status?: string | null;
-} | null;
-
-type SignUpLike = {
-  status?: string | null;
-  missingFields?: string[] | null;
-  verifications?: {
-    emailAddress?: SignUpVerification;
-    externalAccount?: SignUpVerification;
-  } | null;
-} | null;
+import type { SignUpLike } from "./is-empty-signup-continue.types.js";
 
 function isOAuthStrategy(strategy: string | null | undefined): boolean {
   return typeof strategy === "string" && strategy.includes("oauth");

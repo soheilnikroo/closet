@@ -1,40 +1,26 @@
-import { shopCategorySchema } from "@closet/shared";
-import { motion } from "motion/react";
-import { useState } from "react";
-import { useSearchParams } from "react-router";
-import { useNavigate } from "react-router";
+import * as motion from "motion/react-m";
 
 import { ShopSuggestions } from "@/features/shop-suggestions/shop-suggestions.js";
-import { useDiscoverPage } from "@/pages/discover-page/model/use-discover-page.js";
 import { GapList } from "@/pages/discover-page/ui/gap-list.js";
 import { InspirationLooks } from "@/pages/discover-page/ui/inspiration-looks.js";
 import { ProductIdeas } from "@/pages/discover-page/ui/product-ideas.js";
 import { fadeUp, Match } from "@/shared/lib";
 import { Button, Card, EmptyState } from "@/shared/ui";
-import { PageSkeleton } from "@/shared/ui/skeleton.js";
+import { PageSkeleton } from "@/shared/ui/page-skeleton.js";
 import { AppShell } from "@/widgets/app-shell";
 
+import { CatalogSearch } from "./ui/catalog-search.js";
+import { useDiscoverPage } from "./use-discover-page.js";
+
 export function DiscoverPage() {
-  const page = useDiscoverPage();
-  const [params] = useSearchParams();
-  const [shop, setShop] = useState(params.get("view") === "shop");
-  const category = shopCategorySchema.safeParse(page.gaps[0]?.categorySlug);
-  const navigate = useNavigate();
+  const { page, query, setQuery, shop, setShop, live, category, navigate } = useDiscoverPage();
 
   return (
     <AppShell onRefresh={page.busy ? undefined : page.reload} title={page.t("discover.title")}>
       <motion.div className="space-y-4" {...fadeUp}>
-        <section className="page-intro">
-          <p className="eyebrow">{page.t("refine.discoverEyebrow")}</p>
-          <h2>{page.t(shop ? "shopping.title" : "refine.discoverTitle")}</h2>
-          <p className="intro-description">
-            {page.t(shop ? "shopping.hint" : "refine.discoverHint")}
-          </p>
-        </section>
-
         <Card className="text-sm text-error empty:hidden">{page.error}</Card>
 
-        <div className="flex gap-2">
+        <div className="discover-switch">
           <Button
             variant={shop ? "tonal" : "filled"}
             aria-pressed={!shop}
@@ -47,14 +33,25 @@ export function DiscoverPage() {
             aria-pressed={shop}
             onClick={() => setShop(true)}
           >
-            {page.t("shopping.shop")}
+            {page.t(live ? "shopping.shop" : "challenge.pieces")}
           </Button>
         </div>
+        {page.products.length || (shop && live) ? (
+          <CatalogSearch query={query} setQuery={setQuery} />
+        ) : null}
         {shop ? (
-          <ShopSuggestions compact initialCategory={category.success ? category.data : "basics"} />
+          live ? (
+            <ShopSuggestions
+              query={query}
+              compact
+              initialCategory={category.success ? category.data : "basics"}
+            />
+          ) : (
+            <ProductIdeas products={page.products} query={query} />
+          )
         ) : (
           <>
-            <InspirationLooks products={page.products} />
+            <InspirationLooks products={page.products} query={query} />
             <Match
               value={page.viewMode}
               cases={{
@@ -86,12 +83,12 @@ export function DiscoverPage() {
                 loading: <PageSkeleton variant="discover" label={page.t("experience.loading")} />,
               }}
             />
-            {page.products.length ? (
+            {live && page.products.length ? (
               <details>
                 <summary className="min-h-12 cursor-pointer content-center text-sm">
                   {page.t("inspiration.individual")}
                 </summary>
-                <ProductIdeas products={page.products} />
+                <ProductIdeas products={page.products} query={query} />
               </details>
             ) : null}
           </>

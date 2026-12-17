@@ -1,9 +1,7 @@
-import { DemoButton } from "@/features/demo-button.js";
 import { useHomePage } from "@/pages/home-page/model/use-home-page.js";
 import { HomeFooterCta } from "@/pages/home-page/ui/home-footer-cta.js";
 import { HomeHeader } from "@/pages/home-page/ui/home-header.js";
 import { HomeHero } from "@/pages/home-page/ui/home-hero.js";
-import { buildSignInHref } from "@/shared/config";
 import { SkipLink } from "@/shared/ui";
 
 /**
@@ -14,7 +12,7 @@ export function HomePage() {
   const page = useHomePage();
 
   return (
-    <div className="mx-auto flex h-dvh w-full max-w-lg flex-col overflow-hidden bg-surface">
+    <div className="home-layout">
       <SkipLink label={page.t("a11y.skipToContent")} />
 
       <HomeHeader brand={page.t("brand")} clerkEnabled={page.clerkEnabled} />
@@ -23,24 +21,11 @@ export function HomePage() {
         tagline={page.t("tagline")}
         title={page.t("home.title")}
         subtitle={page.t("home.subtitle")}
-        brand={page.t("brand")}
       />
 
-      {!page.clerkEnabled ? <DemoButton /> : null}
-      <HomeFooterCta
-        clerkEnabled={page.clerkEnabled}
-        ctaStart={page.t("home.ctaStart")}
-        ctaSignIn={page.t("home.ctaSignIn")}
-        ctaOpenApp={page.t("home.ctaOpenApp")}
-        explore={page.t("home.explore")}
-        onStart={() => page.navigate("/onboarding")}
-        onSignIn={() =>
-          page.navigate(page.clerkEnabled ? buildSignInHref("/onboarding") : "/sign-in")
-        }
-        onOpenApp={() => page.navigate("/today")}
-        onExplore={() => page.navigate("/today")}
-        onExploreSignedOut={() => page.navigate(buildSignInHref("/today"))}
-      />
+      <div className="home-actions">
+        <HomeFooterCta clerkEnabled={page.clerkEnabled} />
+      </div>
     </div>
   );
 }

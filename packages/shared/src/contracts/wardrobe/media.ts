@@ -44,6 +44,9 @@ export const confirmMediaRequestSchema = z.object({
   garments: z.array(
     detectedGarmentSchema.extend({
       accepted: z.boolean(),
+      size: z.string().max(32).nullable().optional(),
+      brand: z.string().max(120).nullable().optional(),
+      labels: z.array(z.string().min(1).max(32)).max(8).optional(),
       categoryId: z.string().uuid().optional(),
     }),
   ),
@@ -68,9 +71,11 @@ export const sampleCatalogResponseSchema = z.object({
   count: z.number().int(),
 });
 
-export type DetectedGarment = z.infer<typeof detectedGarmentSchema>;
-export type MediaAsset = z.infer<typeof mediaAssetSchema>;
-export type MediaAssetResponse = z.infer<typeof mediaAssetResponseSchema>;
-export type ConfirmMediaRequest = z.infer<typeof confirmMediaRequestSchema>;
-export type ConfirmMediaResponse = z.infer<typeof confirmMediaResponseSchema>;
-export type SampleCatalogResponse = z.infer<typeof sampleCatalogResponseSchema>;
+export type {
+  DetectedGarment,
+  MediaAsset,
+  MediaAssetResponse,
+  ConfirmMediaRequest,
+  ConfirmMediaResponse,
+  SampleCatalogResponse,
+} from "./media.types.js";

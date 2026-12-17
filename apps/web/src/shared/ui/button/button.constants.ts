@@ -10,5 +10,5 @@ export const buttonVariantClass: Record<ButtonVariant, string> = {
 export const buttonSizeClass: Record<ButtonSize, string> = {
   sm: "min-h-12 min-w-12 px-4 md-label-large",
   md: "min-h-12 min-w-12 px-6 md-label-large",
-  lg: "h-12 min-w-14 px-7 text-base font-medium",
+  lg: "min-h-12 min-w-14 px-7 text-base font-medium",
 };

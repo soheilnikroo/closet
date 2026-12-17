@@ -13,10 +13,9 @@ export const STYLE_OPTIONS: Array<{ id: StyleTag; labelKey: string }> = [
 ];
 
 export const STEP_PROGRESS: Record<OnboardingStep, number> = {
-  welcome: 10,
   styles: 25,
   city: 40,
   clothing: 55,
   review: 70,
-  first_outfit: 85,
+  first_outfit: 100,
 };

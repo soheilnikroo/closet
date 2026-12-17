@@ -9,16 +9,13 @@ export function isClerkEnabled(): boolean {
   return typeof publishableKey === "string" && !publishableKey.includes("replace_me");
 }
 
-/**
- * Default after sign-in / sign-up when no safe `redirect_url` is present.
- * First-time users still reach onboarding via home "Get started" (AuthGate preserves that path).
- */
+/** Default for returning users. New sign-ups start at /onboarding. */
 export const POST_AUTH_REDIRECT = "/today";
 
 /** Path Clerk OAuth / SSO redirects land on (Dashboard + custom flows). */
 export const SSO_CALLBACK_PATH = "/sso-callback";
 
-const AUTH_ROUTE_PREFIXES = ["/sign-in", "/sign-up", "/sso-callback"] as const;
+const AUTH_ROUTE_PREFIXES = ["/sign-in", "/sign-up", "/sso-callback"];
 
 /** True for Clerk auth UI / callback routes (must not be used as post-auth return targets). */
 export function isAuthRoutePath(pathname: string): boolean {
@@ -31,12 +28,13 @@ export function isAuthRoutePath(pathname: string): boolean {
  * Rejects absolute URLs, protocol-relative URLs, and auth routes (loop prevention).
  */
 export function resolvePostAuthRedirect(raw: string | null | undefined): string {
-  if (!raw || !raw.startsWith("/") || raw.startsWith("//")) {
+  if (!raw || !raw.startsWith("/") || raw.startsWith("//") || /[\\\t\n\r]/.test(raw)) {
     return POST_AUTH_REDIRECT;
   }
 
-  const pathname = raw.split("?")[0] ?? raw;
-  if (isAuthRoutePath(pathname)) {
+  const origin = "https://closet.invalid";
+  const url = new URL(raw, origin);
+  if (url.origin !== origin || url.pathname.startsWith("//") || isAuthRoutePath(url.pathname)) {
     return POST_AUTH_REDIRECT;
   }
 

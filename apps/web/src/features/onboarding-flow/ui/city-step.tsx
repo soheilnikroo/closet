@@ -1,8 +1,8 @@
-import { motion } from "motion/react";
+import * as motion from "motion/react-m";
 
 import type { CityStepProps } from "@/features/onboarding-flow/ui/onboarding-step.types.js";
 import { fadeUp, localeLabel } from "@/shared/lib";
-import { Button, Card, Chip } from "@/shared/ui";
+import { Button, Chip } from "@/shared/ui";
 
 export function CityStep({
   busy,
@@ -16,25 +16,30 @@ export function CityStep({
 }: CityStepProps) {
   return (
     <motion.div key="city" {...fadeUp}>
-      <Card elevated className="space-y-4">
-        <h2 className="font-display text-2xl font-semibold">{t("onboarding.cityTitle")}</h2>
+      <section className="setup-step">
+        <h1>{t("onboarding.cityTitle")}</h1>
         <p className="text-sm text-on-surface-variant">{t("onboarding.cityHint")}</p>
-        <div className="flex flex-wrap gap-2">
+        <div className="city-choices">
           {cities.map((city) => (
-            <Chip key={city.id} selected={cityId === city.id} onClick={() => onSelect(city.id)}>
+            <Chip
+              disabled={busy}
+              key={city.id}
+              selected={cityId === city.id}
+              onClick={() => onSelect(city.id)}
+            >
               {localeLabel(language, city.name, city.nameFa)}
             </Chip>
           ))}
         </div>
-        <div className="flex gap-2">
-          <Button fullWidth disabled={busy} onClick={onContinue}>
+        <div className="setup-buttons">
+          <Button fullWidth size="lg" disabled={busy || !cityId} onClick={onContinue}>
             {t("common.continue")}
           </Button>
-          <Button fullWidth variant="text" disabled={busy} onClick={onSkip}>
+          <Button variant="text" disabled={busy} onClick={onSkip}>
             {t("common.skip")}
           </Button>
         </div>
-      </Card>
+      </section>
     </motion.div>
   );
 }

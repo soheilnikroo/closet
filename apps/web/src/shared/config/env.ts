@@ -1,12 +1,12 @@
 import { z } from "zod";
 
-const webEnvSchema = z.object({
+import type { WebEnv } from "./env.types.js";
+
+export const webEnvSchema = z.object({
   VITE_CLERK_PUBLISHABLE_KEY: z.string().min(1),
   /** Empty string = same-origin (Vite `/v1` proxy in dev). Otherwise absolute API URL. */
   VITE_API_BASE_URL: z.union([z.literal(""), z.string().url()]),
 });
-
-export type WebEnv = z.infer<typeof webEnvSchema>;
 
 export function getWebEnv(source: Record<string, string | undefined> = import.meta.env): WebEnv {
   const parsed = webEnvSchema.safeParse({
@@ -40,3 +40,5 @@ export function getApiBaseUrl(): string {
   }
   return "";
 }
+
+export type { WebEnv } from "./env.types.js";

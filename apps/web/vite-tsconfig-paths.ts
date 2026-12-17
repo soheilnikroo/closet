@@ -3,7 +3,7 @@ import path from "node:path";
 
 import type { Plugin } from "vite";
 
-const EXTENSIONS = [".tsx", ".ts", ".jsx", ".js", ".css"] as const;
+const EXTENSIONS = [".tsx", ".ts", ".jsx", ".js", ".css"];
 
 function resolveFile(candidate: string): string | null {
   const candidates = [candidate];

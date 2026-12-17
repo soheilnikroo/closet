@@ -1,5 +1,6 @@
 import type { DetectedGarment } from "@closet/shared";
 
+import { styleNote } from "@/infrastructure/ai/style-note.js";
 import type { AiProviders, LlmProvider, VisionProvider } from "@/infrastructure/ai/types.js";
 
 const MOCK_DETECTIONS: DetectedGarment[] = [
@@ -134,7 +135,10 @@ export function createMockLlmProvider(): LlmProvider {
       };
     },
 
-    async explainOutfit({ itemNames, weatherSummary, occasion, locale }) {
+    async explainOutfit({ pieces, itemNames, weatherSummary, occasion, locale }) {
+      if (pieces?.length) {
+        return styleNote(pieces, locale);
+      }
       const items = itemNames.join(locale === "fa-IR" ? "، " : ", ");
       if (locale === "fa-IR") {
         const weather = weatherSummary ? ` مناسب برای ${weatherSummary}.` : "";

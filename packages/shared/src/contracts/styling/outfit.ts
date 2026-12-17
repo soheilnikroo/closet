@@ -38,6 +38,7 @@ export const recommendationSchema = z.object({
 });
 
 export const todayResponseSchema = z.object({
+  recentPieceIds: z.array(z.string().uuid()).optional(),
   primary: recommendationSchema.nullable(),
   alternatives: z.array(recommendationSchema),
   weather: weatherSnapshotSchema.nullable(),
@@ -91,15 +92,17 @@ export const occasionsResponseSchema = z.object({
   occasions: z.array(occasionSchema),
 });
 
-export type OutfitItem = z.infer<typeof outfitItemSchema>;
-export type Outfit = z.infer<typeof outfitSchema>;
-export type Recommendation = z.infer<typeof recommendationSchema>;
-export type TodayResponse = z.infer<typeof todayResponseSchema>;
-export type CreateRecommendationRequest = z.infer<typeof createRecommendationRequestSchema>;
-export type RecommendationsResponse = z.infer<typeof recommendationsResponseSchema>;
-export type FeedbackRequest = z.infer<typeof feedbackRequestSchema>;
-export type FeedbackResponse = z.infer<typeof feedbackResponseSchema>;
-export type ReplaceItemRequest = z.infer<typeof replaceItemRequestSchema>;
-export type ReplaceItemResponse = z.infer<typeof replaceItemResponseSchema>;
-export type Occasion = z.infer<typeof occasionSchema>;
-export type OccasionsResponse = z.infer<typeof occasionsResponseSchema>;
+export type {
+  OutfitItem,
+  Outfit,
+  Recommendation,
+  TodayResponse,
+  CreateRecommendationRequest,
+  RecommendationsResponse,
+  FeedbackRequest,
+  FeedbackResponse,
+  ReplaceItemRequest,
+  ReplaceItemResponse,
+  Occasion,
+  OccasionsResponse,
+} from "./outfit.types.js";

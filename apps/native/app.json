@@ -1,0 +1,62 @@
+{
+  "expo": {
+    "name": "کمدمن",
+    "slug": "closet-native",
+    "scheme": "closet",
+    "version": "1.0.0",
+    "userInterfaceStyle": "light",
+    "ios": {
+      "bundleIdentifier": "com.closet.wardrobe",
+      "supportsTablet": true,
+      "infoPlist": {
+        "NSAppTransportSecurity": {
+          "NSAllowsLocalNetworking": true
+        }
+      }
+    },
+    "android": {
+      "package": "com.closet.wardrobe",
+      "blockedPermissions": ["android.permission.RECORD_AUDIO"],
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/adaptive-icon.png",
+        "backgroundColor": "#20533d",
+        "monochromeImage": "./assets/adaptive-icon.png"
+      }
+    },
+    "plugins": [
+      "expo-router",
+      [
+        "expo-splash-screen",
+        {
+          "backgroundColor": "#20533d",
+          "image": "./assets/splash.png",
+          "imageWidth": 150,
+          "resizeMode": "contain"
+        }
+      ],
+      "expo-sqlite",
+      "expo-image",
+      "expo-localization",
+      "expo-secure-store",
+      "@clerk/expo",
+      "expo-web-browser",
+      "@clerk/expo-native-components",
+      [
+        "expo-image-picker",
+        {
+          "cameraPermission": "Take a photo of one garment to add it to your closet.",
+          "photosPermission": "Choose a garment photo for your closet.",
+          "microphonePermission": false
+        }
+      ]
+    ],
+    "icon": "./assets/icon.png",
+    "experiments": {
+      "typedRoutes": true
+    },
+    "web": {
+      "bundler": "metro",
+      "output": "single"
+    }
+  }
+}

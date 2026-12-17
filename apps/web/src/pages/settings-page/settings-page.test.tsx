@@ -41,6 +41,7 @@ it("keeps profile edits focused and discards cancelled style changes", async () 
   ).toHaveAttribute("aria-pressed", previous);
   fireEvent.click(within(screen.getByRole("dialog")).getByRole("button", { name: "Save" }));
   await waitFor(() => expect(api.updateStyleProfile).toHaveBeenCalledTimes(1));
+  await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
   expect(api.updateProfile).not.toHaveBeenCalled();
   expect(api.updatePreferences).not.toHaveBeenCalled();
 });

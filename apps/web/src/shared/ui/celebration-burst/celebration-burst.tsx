@@ -1,4 +1,5 @@
-import { AnimatePresence, motion, useReducedMotion } from "motion/react";
+import { AnimatePresence, useReducedMotion } from "motion/react";
+import * as motion from "motion/react-m";
 
 import { softSpring } from "@/shared/lib";
 import { CELEBRATION_DEFAULT_LABELS } from "@/shared/ui/celebration-burst/celebration-burst.constants.js";

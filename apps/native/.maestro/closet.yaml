@@ -1,0 +1,50 @@
+appId: ${APP_ID}
+name: Closet navigation and swipe
+---
+- extendedWaitUntil:
+    visible: "Try a ready-made closet"
+    timeout: 30000
+- tapOn: "Try a ready-made closet"
+- extendedWaitUntil:
+    visible: "Why this works"
+    timeout: 30000
+- tapOn: "Why this works"
+- swipe:
+    start: 20%, 45%
+    end: 80%, 45%
+    duration: 350
+- extendedWaitUntil:
+    visible: "Open menu"
+    timeout: 10000
+- waitForAnimationToEnd
+- swipe:
+    start: 80%, 45%
+    end: 20%, 45%
+    duration: 350
+- waitForAnimationToEnd
+- tapOn: "Open menu"
+- tapOn:
+    id: "tab-closet"
+- assertVisible: "Add clothing"
+- tapOn: "Navy crew tee"
+- assertVisible: "Edit piece"
+- tapOn: "Close"
+- tapOn: "Add clothing"
+- assertVisible: "Add it myself"
+- tapOn: "Close"
+- tapOn:
+    id: "tab-saved"
+- assertVisible: "Create outfit"
+- assertVisible: "Favourites.*"
+- tapOn:
+    id: "tab-discover"
+- tapOn: "Explore look 1"
+- assertVisible: "Use mine"
+- tapOn: "Close"
+- tapOn:
+    id: "tab-profile"
+- scrollUntilVisible:
+    element: "Sign out"
+    direction: DOWN
+- tapOn: "Sign out"
+- assertVisible: "Try a ready-made closet"

@@ -3,7 +3,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { createWeatherClient } from "@/infrastructure/weather/index.js";
 import { createMockWeatherClient } from "@/infrastructure/weather/mock-weather.js";
 import { createOpenMeteoWeatherClient } from "@/infrastructure/weather/open-meteo.js";
-import type { Env } from "@/shared/config/index.js";
+import { testEnv } from "@/shared/config/test-env.js";
 
 describe("weather clients", () => {
   afterEach(() => {
@@ -93,10 +93,10 @@ describe("weather clients", () => {
   });
 
   it("selects mock provider from env", () => {
-    const env = {
+    const env = testEnv({
       WEATHER_PROVIDER: "mock",
       NODE_ENV: "development",
-    } as Env;
+    });
     expect(createWeatherClient(env).name).toBe("mock");
   });
 });

@@ -79,4 +79,4 @@ export const OCCASIONS = [
     formalityLevel: 5,
     description: "Formal occasion",
   },
-] as const;
+];

@@ -1,4 +1,4 @@
-import { motion } from "motion/react";
+import * as motion from "motion/react-m";
 
 import { cn, softSpring } from "@/shared/lib";
 import type { ProgressProps } from "@/shared/ui/progress/progress.types.js";

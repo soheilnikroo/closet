@@ -2,11 +2,7 @@ import { useEffect } from "react";
 
 import { CELEBRATION_DURATION_MS } from "@/shared/ui/celebration-burst/celebration-burst.constants.js";
 
-type UseCelebrationTimeoutOptions = {
-  open: boolean;
-  reduceMotion: boolean | null;
-  onDone?: () => void;
-};
+import type { UseCelebrationTimeoutOptions } from "./celebration-burst.hooks.types.js";
 
 export function useCelebrationTimeout({
   open,

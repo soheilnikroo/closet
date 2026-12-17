@@ -13,19 +13,11 @@ import type { FastifyInstance } from "fastify";
 import { z } from "zod";
 
 import { ensureUserFromClerkId } from "@/modules/users/ensure-user.js";
-import type { UsersService } from "@/modules/users/users-service.js";
-import type { WardrobeService } from "@/modules/wardrobe/wardrobe-service.js";
-import { getAuthFromRequest, type AuthGetter } from "@/shared/auth/index.js";
-import type { Env } from "@/shared/config/index.js";
+import { getAuthFromRequest } from "@/shared/auth/index.js";
 import { validationError } from "@/shared/errors/index.js";
 import { idParamSchema, parseParams, parseQuery } from "@/shared/http/index.js";
 
-export type WardrobeRoutesDeps = {
-  env: Env;
-  usersService: UsersService;
-  wardrobeService: WardrobeService;
-  getAuth?: AuthGetter;
-};
+import type { WardrobeRoutesDeps } from "./wardrobe-routes.types.js";
 
 const itemsQuerySchema = z.object({
   category: z.string().optional(),
@@ -115,17 +107,24 @@ export async function registerWardrobeRoutes(
     if (bytes.byteLength === 0) {
       throw validationError("Empty file");
     }
-    if (bytes.byteLength > 12 * 1024 * 1024) {
+    if (file.file.truncated || bytes.byteLength > 12 * 1024 * 1024) {
       throw validationError("File too large (max 12MB)");
     }
 
+    if (!["image/jpeg", "image/png", "image/webp"].includes(file.mimetype)) {
+      throw validationError("Choose a JPEG, PNG or WebP photo");
+    }
     const media = await deps.wardrobeService.uploadMedia(user.id, {
       bytes,
       mimeType: file.mimetype || "image/jpeg",
       filename: file.filename,
     });
 
-    const analyzed = await deps.wardrobeService.analyzeMedia(user.id, media.id);
+    const analyzed =
+      parseQuery(z.object({ mode: z.literal("attach").optional() }), request.query).mode ===
+      "attach"
+        ? media
+        : await deps.wardrobeService.analyzeMedia(user.id, media.id);
     return reply.status(201).send(mediaAssetResponseSchema.parse({ media: analyzed }));
   });
 
@@ -175,3 +174,5 @@ export async function registerWardrobeRoutes(
     return reply.send(sampleCatalogResponseSchema.parse({ items, count: items.length }));
   });
 }
+
+export type { WardrobeRoutesDeps } from "./wardrobe-routes.types.js";

@@ -1,74 +1,33 @@
-import type { Product } from "@closet/shared";
-import { preferencesResponseSchema } from "@closet/shared";
-import { useEffect, useState } from "react";
-import { useTranslation } from "react-i18next";
-import { useNavigate } from "react-router";
-
-import { buildInspirationLooks } from "@/pages/discover-page/model/inspiration-looks.js";
-import { useApiClient } from "@/shared/hooks";
 import { BottomSheet, Button } from "@/shared/ui";
 
-export function InspirationLooks({ products }: { products: Product[] }) {
-  const { t, i18n } = useTranslation();
-  const api = useApiClient();
-  const navigate = useNavigate();
-  const looks = buildInspirationLooks(products);
-  const cached = api.cached("/v1/users/me/preferences", (data) =>
-    preferencesResponseSchema.parse(data),
-  );
-  const [saved, setSaved] = useState(cached?.preferences.savedDiscoverIds ?? []);
-  const [ready, setReady] = useState(Boolean(cached));
-  const [busy, setBusy] = useState(false);
-  const [error, setError] = useState("");
-  const [onlySaved, setOnlySaved] = useState(false);
-  const [selectedId, setSelectedId] = useState<string | null>(null);
-  const selected = looks.find((look) => look.id === selectedId);
-  useEffect(() => {
-    let active = true;
-    void api
-      .getPreferences()
-      .then(({ preferences }) => {
-        if (active) {
-          setSaved(preferences.savedDiscoverIds);
-          setReady(true);
-        }
-      })
-      .catch(() => {
-        if (active) {
-          setError(t("common.error"));
-        }
-      });
-    return () => {
-      active = false;
-    };
-  }, [api, t]);
-  async function toggle(id: string) {
-    if (busy || !ready) {
-      return;
-    }
-    setBusy(true);
-    setError("");
-    try {
-      const { preferences } = await api.fresh().getPreferences();
-      const latest = preferences.savedDiscoverIds;
-      const result = await api.updatePreferences({
-        savedDiscoverIds: latest.includes(id)
-          ? latest.filter((value) => value !== id)
-          : [...latest, id],
-      });
-      setSaved(result.preferences.savedDiscoverIds);
-    } catch {
-      setError(t("common.error"));
-    } finally {
-      setBusy(false);
-    }
-  }
-  const name = (product: Product) =>
-    i18n.language.startsWith("fa") ? product.nameFa : product.name;
-  const visible = onlySaved ? looks.filter((look) => saved.includes(look.id)) : looks;
-  if (!looks.length) {
+import type { InspirationLooksProps } from "./inspiration-looks.types.js";
+import { LookShop } from "./look-shop.js";
+import { useInspirationLooks } from "./use-inspiration-looks.js";
+
+export function InspirationLooks(props: InspirationLooksProps) {
+  const { query } = props;
+  const state = useInspirationLooks(props);
+  if (!state) {
     return null;
   }
+  const {
+    t,
+    i18n,
+    navigate,
+    looks,
+    saved,
+    ready,
+    busy,
+    error,
+    onlySaved,
+    setOnlySaved,
+    setSelectedId,
+    selected,
+    toggle,
+    name,
+    visible,
+  } = state;
+
   return (
     <section className="space-y-4">
       <div className="flex items-center justify-between gap-3">
@@ -85,10 +44,11 @@ export function InspirationLooks({ products }: { products: Product[] }) {
       <p role="alert" className="text-error empty:hidden">
         {error}
       </p>
-      {onlySaved && !visible.length ? <p>{t("experience.noSaved")}</p> : null}
+      {query && !visible.length ? <p role="status">{t("studio.empty")}</p> : null}
+      {!query && onlySaved && !visible.length ? <p>{t("experience.noSaved")}</p> : null}
       <div className="inspiration-grid">
         {visible.map((look) => (
-          <article className="inspiration-card" key={look.id}>
+          <article className="inspiration-card relative" key={look.id}>
             <button
               type="button"
               className="inspiration-board"
@@ -110,14 +70,7 @@ export function InspirationLooks({ products }: { products: Product[] }) {
                 />
               ))}
             </button>
-            <div className="flex items-center justify-between gap-2 pt-2">
-              <h3 className="text-sm font-semibold">
-                {t("inspiration.look", {
-                  number: (looks.findIndex((entry) => entry.id === look.id) + 1).toLocaleString(
-                    i18n.language,
-                  ),
-                })}
-              </h3>
+            <div className="absolute end-2 top-2 rounded-full bg-surface">
               <button
                 type="button"
                 className="look-save"
@@ -129,7 +82,7 @@ export function InspirationLooks({ products }: { products: Product[] }) {
                   ),
                 })}
                 onClick={() => {
-                  void toggle(look.id);
+                  toggle(look.id);
                 }}
               >
                 <svg
@@ -145,26 +98,12 @@ export function InspirationLooks({ products }: { products: Product[] }) {
                 </svg>
               </button>
             </div>
-            <p className="text-xs text-on-surface-variant">
-              {t("inspiration.pieces", {
-                number: look.pieces.length.toLocaleString(i18n.language),
-              })}{" "}
-              · {t(`onboarding.styles.${look.style}`, { defaultValue: look.style })}
-            </p>
           </article>
         ))}
       </div>
       {selected ? (
         <BottomSheet open title={t("inspiration.details")} onClose={() => setSelectedId(null)}>
-          <p className="mb-4 text-sm text-on-surface-variant">{t("inspiration.sampleHint")}</p>
-          <div className="space-y-3">
-            {selected.pieces.map((product) => (
-              <div key={product.id} className="flex items-center gap-4">
-                <img src={product.imageUrl} alt="" width="72" height="72" className="rounded-xl" />
-                <span>{name(product)}</span>
-              </div>
-            ))}
-          </div>
+          <LookShop pieces={selected.pieces} />
           <Button
             fullWidth
             className="mt-6"

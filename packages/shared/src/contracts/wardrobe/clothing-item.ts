@@ -2,6 +2,7 @@ import { z } from "zod";
 
 import {
   clothingStatusSchema,
+  outfitItemRoleSchema,
   fitPreferenceSchema,
   formalitySchema,
   patternSchema,
@@ -15,7 +16,8 @@ export const clothingCategorySchema = z.object({
   name: z.string().min(1),
   nameFa: z.string().min(1),
   slug: z.string().min(1),
-  slot: z.enum(["top", "bottom", "shoes", "outerwear", "accessory"]),
+  audience: z.enum(["women", "men", "unisex"]).optional(),
+  slot: outfitItemRoleSchema,
 });
 
 export const clothingItemSchema = z.object({
@@ -23,7 +25,7 @@ export const clothingItemSchema = z.object({
   wardrobeId: z.string().uuid(),
   categoryId: z.string().uuid(),
   categorySlug: z.string().min(1),
-  slot: z.enum(["top", "bottom", "shoes", "outerwear", "accessory"]),
+  slot: outfitItemRoleSchema,
   name: z.string().min(1),
   primaryColor: z.string().min(1),
   colors: z.array(z.string()),
@@ -48,6 +50,7 @@ export const clothingItemSchema = z.object({
 });
 
 export const createClothingItemRequestSchema = z.object({
+  mediaId: z.string().uuid().optional(),
   categoryId: z.string().uuid(),
   name: z.string().min(1).max(160),
   primaryColor: z.string().min(1),
@@ -80,10 +83,12 @@ export const clothingCategoriesResponseSchema = z.object({
   categories: z.array(clothingCategorySchema),
 });
 
-export type ClothingCategory = z.infer<typeof clothingCategorySchema>;
-export type ClothingItem = z.infer<typeof clothingItemSchema>;
-export type CreateClothingItemRequest = z.infer<typeof createClothingItemRequestSchema>;
-export type UpdateClothingItemRequest = z.infer<typeof updateClothingItemRequestSchema>;
-export type ClothingItemsResponse = z.infer<typeof clothingItemsResponseSchema>;
-export type ClothingItemResponse = z.infer<typeof clothingItemResponseSchema>;
-export type ClothingCategoriesResponse = z.infer<typeof clothingCategoriesResponseSchema>;
+export type {
+  ClothingCategory,
+  ClothingItem,
+  CreateClothingItemRequest,
+  UpdateClothingItemRequest,
+  ClothingItemsResponse,
+  ClothingItemResponse,
+  ClothingCategoriesResponse,
+} from "./clothing-item.types.js";

@@ -29,6 +29,7 @@
     "**/test-results/**",
     "**/storybook-static/**",
     "**/pnpm-lock.yaml",
-    "apps/api/drizzle/**"
+    "apps/api/drizzle/**",
+    "**/dist-test/**"
   ]
 }

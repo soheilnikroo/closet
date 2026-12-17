@@ -1,30 +1,24 @@
+import { useTranslation } from "react-i18next";
+
+import { DemoButton } from "@/features/demo-button.js";
 import type { HomeGuestActionsProps } from "@/pages/home-page/ui/home-guest-actions.types.js";
+import { useAppNavigate } from "@/shared/hooks";
 import { Button } from "@/shared/ui";
 
-/** Always-visible guest CTAs (also used while Clerk session is still loading). */
-export function HomeGuestActions({
-  ctaStart,
-  ctaSignIn,
-  explore,
-  onStart,
-  onSignIn,
-  onExplore,
-}: HomeGuestActionsProps) {
+export function HomeGuestActions({ demo }: HomeGuestActionsProps) {
+  const { t } = useTranslation();
+  const navigate = useAppNavigate();
   return (
     <>
-      <Button fullWidth size="lg" onClick={onStart}>
-        {ctaStart}
+      <Button fullWidth size="lg" onClick={() => navigate("/sign-up")}>
+        {t("home.ctaStart")}
       </Button>
-      <Button fullWidth variant="text" onClick={onSignIn}>
-        {ctaSignIn}
-      </Button>
-      <button
-        type="button"
-        className="md-state-layer md-label-large touch-manipulation py-2.5 text-center text-on-surface-variant underline-offset-4 hover:text-primary hover:underline"
-        onClick={onExplore}
-      >
-        {explore}
-      </button>
+      <div className="entry-secondary">
+        <Button variant="text" onClick={() => navigate("/sign-in")}>
+          {t("home.ctaSignIn")}
+        </Button>
+        {demo ? <DemoButton /> : null}
+      </div>
     </>
   );
 }

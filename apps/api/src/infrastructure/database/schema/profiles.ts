@@ -50,6 +50,7 @@ export const userStyleProfilesTable = pgTable("user_style_profiles", {
   userId: uuid("user_id")
     .primaryKey()
     .references(() => usersTable.id, { onDelete: "cascade" }),
+  clothingPreference: varchar("clothing_preference", { length: 16 }).notNull().default("all"),
   preferredStyles: jsonb("preferred_styles").$type<string[]>().notNull().default([]),
   preferredFits: jsonb("preferred_fits").$type<string[]>().notNull().default([]),
   dislikedFits: jsonb("disliked_fits").$type<string[]>().notNull().default([]),
@@ -72,5 +73,4 @@ export const userPreferencesTable = pgTable("user_preferences", {
   updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
 });
 
-export type UserProfileRow = typeof userProfilesTable.$inferSelect;
-export type UserStyleProfileRow = typeof userStyleProfilesTable.$inferSelect;
+export type { UserProfileRow, UserStyleProfileRow } from "./profiles.types.js";

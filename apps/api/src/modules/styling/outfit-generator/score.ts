@@ -1,6 +1,9 @@
 import type { ClothingItem, StyleProfile, WeatherSnapshot } from "@closet/shared";
 
-import { SCORE_WEIGHTS, type OutfitCandidate } from "@/modules/styling/outfit-generator/types.js";
+import { SCORE_WEIGHTS } from "@/modules/styling/outfit-generator/candidate.utils.js";
+import { type OutfitCandidate } from "@/modules/styling/outfit-generator/types.js";
+
+import type { ScoreInput } from "./score.types.js";
 
 const NEUTRALS = new Set([
   "black",
@@ -124,20 +127,7 @@ function fitScore(items: ClothingItem[], styleProfile: StyleProfile): number {
   return Math.max(0, Math.min(1, score));
 }
 
-export function scoreOutfit(input: {
-  top: ClothingItem;
-  bottom: ClothingItem;
-  shoes: ClothingItem;
-  outerwear?: ClothingItem;
-  accessory?: ClothingItem;
-  styleProfile: StyleProfile;
-  weather: WeatherSnapshot | null;
-  occasionFormality: number;
-  preferredStyles: string[];
-  signature: string;
-  recentOutfitSignatures: Set<string>;
-  dislikedItemIds: Set<string>;
-}): OutfitCandidate {
+export function scoreOutfit(input: ScoreInput): OutfitCandidate {
   const items = [input.top, input.bottom, input.shoes, input.outerwear, input.accessory].filter(
     (item): item is ClothingItem => Boolean(item),
   );

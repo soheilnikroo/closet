@@ -1,57 +1,31 @@
-import type { Product } from "@closet/shared";
-import { useEffect, useState, useTransition } from "react";
-import { useTranslation } from "react-i18next";
-import { useNavigate } from "react-router";
+import { Button, BottomSheet } from "@/shared/ui";
 
-import { useApiClient } from "@/shared/hooks";
-import { Button, Card } from "@/shared/ui";
+import { Listing, Price } from "./look-shop.js";
+import type { ProductIdeasProps } from "./product-ideas.types.js";
+import { useProductIdeas } from "./use-product-ideas.js";
 
-export function ProductIdeas({ products }: { products: Product[] }) {
-  const { t, i18n } = useTranslation();
-  const api = useApiClient();
-  const navigate = useNavigate();
-  const [saved, setSaved] = useState<string[]>([]);
-  const [onlySaved, setOnlySaved] = useState(false);
-  const [ready, setReady] = useState(false);
-  const [busy, startTransition] = useTransition();
-  const [error, setError] = useState("");
-  useEffect(() => {
-    let active = true;
-    void api
-      .getPreferences()
-      .then(({ preferences }) => {
-        if (active) {
-          setSaved(preferences.savedDiscoverIds);
-          setReady(true);
-        }
-      })
-      .catch((err: unknown) => {
-        if (active) {
-          setError(err instanceof Error ? err.message : t("common.error"));
-        }
-      });
-    return () => {
-      active = false;
-    };
-  }, [api, t]);
-  function toggle(id: string) {
-    startTransition(async () => {
-      setError("");
-      try {
-        const { preferences } = await api.fresh().getPreferences();
-        const latest = preferences.savedDiscoverIds;
-        const ids = latest.includes(id) ? latest.filter((value) => value !== id) : [...latest, id];
-        const result = await api.updatePreferences({ savedDiscoverIds: ids });
-        setSaved(result.preferences.savedDiscoverIds);
-      } catch (err) {
-        setError(err instanceof Error ? err.message : t("common.error"));
-      }
-    });
-  }
-  if (!products.length) {
+export function ProductIdeas(props: ProductIdeasProps) {
+  const { products, query } = props;
+  const state = useProductIdeas(props);
+  if (!state) {
     return null;
   }
-  const visible = onlySaved ? products.filter((product) => saved.includes(product.id)) : products;
+  const {
+    t,
+    i18n,
+    navigate,
+    selected,
+    setSelected,
+    saved,
+    onlySaved,
+    setOnlySaved,
+    ready,
+    busy,
+    error,
+    toggle,
+    visible,
+  } = state;
+
   return (
     <section className="space-y-4">
       <div>
@@ -64,45 +38,89 @@ export function ProductIdeas({ products }: { products: Product[] }) {
       <p role="alert" className="text-sm text-error empty:hidden">
         {error}
       </p>
-      {onlySaved && !visible.length ? <p className="text-sm">{t("experience.noSaved")}</p> : null}
-      <div className="grid grid-cols-2 gap-3">
+      {query && !visible.length ? <p role="status">{t("studio.empty")}</p> : null}
+      {!query && onlySaved && !visible.length ? (
+        <p className="text-sm">{t("experience.noSaved")}</p>
+      ) : null}
+      {products.some((product) => product.demoOffer) ? (
+        <p className="text-sm text-on-surface-variant">{t("studio.example")}</p>
+      ) : null}
+      <div className="grid grid-cols-2 gap-3 md:grid-cols-3">
         {visible.map((product) => (
-          <Card key={product.id} className="discovery-piece space-y-3 !p-0">
-            <img
-              src={product.imageUrl}
-              alt=""
-              loading="lazy"
-              className="aspect-square w-full rounded-[22px] bg-surface-container-low object-contain p-3"
-            />
-            <h3 className="px-1 text-sm font-semibold">
-              {i18n.language.startsWith("fa") ? product.nameFa : product.name}
-            </h3>
-            <Button
-              fullWidth
-              size="sm"
-              variant="tonal"
+          <article className="piece-idea" key={product.id}>
+            <button
+              type="button"
+              className="w-full text-start"
+              onClick={() => setSelected(product)}
+            >
+              <img
+                src={product.imageUrl}
+                alt=""
+                loading="lazy"
+                className="aspect-square w-full rounded-[22px] bg-surface-container-low object-contain p-4"
+              />
+              <span className="block p-2 text-sm font-semibold">
+                {i18n.language.startsWith("fa") ? product.nameFa : product.name}
+              </span>
+              {product.demoOffer ? (
+                <span className="block px-2 pb-3 text-sm text-primary">
+                  <Price rial={product.demoOffer.priceRial} />
+                </span>
+              ) : null}
+            </button>
+            <button
+              type="button"
+              className="look-save"
               disabled={busy || !ready}
               aria-pressed={saved.includes(product.id)}
+              aria-label={
+                saved.includes(product.id) ? t("experience.saved") : t("experience.saveIdea")
+              }
               onClick={() => toggle(product.id)}
             >
-              {saved.includes(product.id) ? t("experience.saved") : t("experience.saveIdea")}
-            </Button>
-            <details className="product-details">
-              <summary>{t("refine.more")}</summary>
-              <Button
-                fullWidth
-                size="sm"
-                variant="text"
-                onClick={() => {
-                  void navigate(`/closet?add=${product.categorySlug}`);
-                }}
+              <svg
+                aria-hidden="true"
+                width="20"
+                height="20"
+                viewBox="0 0 24 24"
+                fill={saved.includes(product.id) ? "currentColor" : "none"}
+                stroke="currentColor"
+                strokeWidth="1.7"
               >
-                {t("experience.ownThis")}
-              </Button>
-            </details>
-          </Card>
+                <path d="M6 3h12v18l-6-4-6 4V3Z" />
+              </svg>
+            </button>
+          </article>
         ))}
       </div>
+      {selected ? (
+        <BottomSheet
+          title={i18n.language.startsWith("fa") ? selected.nameFa : selected.name}
+          open
+          onClose={() => setSelected(null)}
+        >
+          <img
+            alt=""
+            className="mx-auto mb-4 max-h-[34dvh] object-contain mix-blend-multiply"
+            src={selected.imageUrl}
+          />
+          {selected.demoOffer ? (
+            <div className="shop-total">
+              <span>{t("studio.example")}</span>
+              <Price rial={selected.demoOffer.priceRial} />
+            </div>
+          ) : null}
+          <Listing product={selected} />
+          <Button
+            fullWidth
+            onClick={() => {
+              void navigate("/closet?add=" + selected.categorySlug);
+            }}
+          >
+            {t("experience.ownThis")}
+          </Button>
+        </BottomSheet>
+      ) : null}
     </section>
   );
 }

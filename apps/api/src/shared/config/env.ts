@@ -1,6 +1,8 @@
 import { z } from "zod";
 
-const envSchema = z.object({
+import type { Env } from "./env.types.js";
+
+export const envSchema = z.object({
   NODE_ENV: z.enum(["development", "test", "production"]).default("development"),
   API_HOST: z.string().default("0.0.0.0"),
   API_PORT: z.coerce.number().int().positive().default(8080),
@@ -25,8 +27,6 @@ const envSchema = z.object({
   S3_REGION: z.string().default("us-east-1"),
 });
 
-export type Env = z.infer<typeof envSchema>;
-
 export function loadEnv(source: Record<string, string | undefined> = process.env): Env {
   const parsed = envSchema.safeParse(source);
 
@@ -48,3 +48,5 @@ export function hasOpenAiKey(env: Env): boolean {
 export function hasS3Config(env: Env): boolean {
   return Boolean(env.S3_ENDPOINT && env.S3_BUCKET && env.S3_ACCESS_KEY && env.S3_SECRET_KEY);
 }
+
+export type { Env } from "./env.types.js";

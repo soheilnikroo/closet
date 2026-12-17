@@ -1,8 +1,9 @@
 import type { ClothingItem, StyleProfile, WeatherSnapshot } from "@closet/shared";
 
 export type OutfitCandidate = {
+  // A one-piece is the base garment and replaces both separates.
   top: ClothingItem;
-  bottom: ClothingItem;
+  bottom?: ClothingItem;
   shoes: ClothingItem;
   outerwear?: ClothingItem;
   accessory?: ClothingItem;
@@ -21,13 +22,3 @@ export type GeneratorInput = {
   recentOutfitSignatures: Set<string>;
   dislikedItemIds: Set<string>;
 };
-
-export const SCORE_WEIGHTS = {
-  style: 0.2,
-  color: 0.2,
-  occasion: 0.2,
-  weather: 0.15,
-  fit: 0.1,
-  variety: 0.1,
-  feedback: 0.05,
-} as const;

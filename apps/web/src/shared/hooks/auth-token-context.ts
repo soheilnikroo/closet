@@ -1,6 +1,6 @@
 import { createContext, useContext } from "react";
 
-export type GetAuthToken = () => Promise<string | null>;
+import type { GetAuthToken } from "./auth-token-context.types.js";
 
 const defaultGetAuthToken: GetAuthToken = async () => null;
 
@@ -9,3 +9,5 @@ export const AuthTokenContext = createContext<GetAuthToken>(defaultGetAuthToken)
 export function useAuthToken(): GetAuthToken {
   return useContext(AuthTokenContext);
 }
+
+export type { GetAuthToken } from "./auth-token-context.types.js";

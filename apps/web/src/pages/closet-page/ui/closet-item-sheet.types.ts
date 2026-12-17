@@ -1,17 +1,12 @@
-import type { ClothingItem, UpdateClothingItemRequest } from "@closet/shared";
+import type { ClothingCategory, ClothingItem } from "@closet/shared";
 
+import type { ManualClothingDraft } from "@/pages/closet-page/ui/closet-add-sheet.types.js";
 export type ClosetItemSheetProps = {
-  item: ClothingItem | null;
-  title: string;
-  nameLabel: string;
-  saveLabel: string;
-  deleteLabel: string;
-  slotLabel: string;
-  seasonLine: string;
-  labelLine: string;
+  item: ClothingItem;
+  categories: ClothingCategory[];
   busy: boolean;
   error?: string | null;
   onClose: () => void;
-  onSave: (name: string, details?: UpdateClothingItemRequest) => void;
+  onSave: (draft: ManualClothingDraft) => void;
   onDelete: () => void;
 };

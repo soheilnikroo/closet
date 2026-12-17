@@ -1,7 +1,9 @@
-import type { DiscoverGapsResponse, WardrobeGap } from "@closet/shared";
+import type { WardrobeGap } from "@closet/shared";
 
 import { SAMPLE_PRODUCTS } from "@/modules/shopping/sample-products.js";
 import type { WardrobeService } from "@/modules/wardrobe/wardrobe-service.js";
+
+import type { DiscoverService } from "./discover-service.types.js";
 
 const GAP_RULES: Array<{
   slot: "top" | "bottom" | "shoes" | "outerwear" | "accessory";
@@ -50,11 +52,9 @@ const GAP_RULES: Array<{
   },
 ];
 
-export type DiscoverService = {
-  getGaps: (userId: string) => Promise<DiscoverGapsResponse>;
-};
-
-export function createDiscoverService(wardrobeService: WardrobeService): DiscoverService {
+export function createDiscoverService(
+  wardrobeService: Pick<WardrobeService, "listItems">,
+): DiscoverService {
   return {
     async getGaps(userId) {
       const items = await wardrobeService.listItems(userId);
@@ -76,7 +76,9 @@ export function createDiscoverService(wardrobeService: WardrobeService): Discove
         });
       }
 
-      const missingCore = !slots.has("top") || !slots.has("bottom") || !slots.has("shoes");
+      const missingCore =
+        (!slots.has("one_piece") && (!slots.has("top") || !slots.has("bottom"))) ||
+        !slots.has("shoes");
       if (items.length < 5 || missingCore) {
         gaps.unshift({
           categorySlug: "basics",
@@ -103,3 +105,5 @@ export function createDiscoverService(wardrobeService: WardrobeService): Discove
     },
   };
 }
+
+export type { DiscoverService } from "./discover-service.types.js";

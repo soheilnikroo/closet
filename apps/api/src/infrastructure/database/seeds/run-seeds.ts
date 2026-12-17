@@ -1,4 +1,4 @@
-import { eq } from "drizzle-orm";
+import { sql } from "drizzle-orm";
 
 import type { Database } from "@/infrastructure/database/client.js";
 import {
@@ -13,39 +13,23 @@ import {
 } from "@/infrastructure/database/seeds/index.js";
 
 export async function runSeeds(db: Database): Promise<void> {
-  for (const city of IRAN_CITIES) {
-    const existing = await db
-      .select({ id: citiesTable.id })
-      .from(citiesTable)
-      .where(eq(citiesTable.name, city.name))
-      .limit(1);
-
-    if (existing.length === 0) {
-      await db.insert(citiesTable).values(city);
+  await db.transaction(async (tx) => {
+    // Multiple API workers can boot together. Cities have no unique name constraint.
+    await tx.execute(sql`select pg_advisory_xact_lock(hashtext('closet:reference-data'))`);
+    const existing = new Set(
+      (await tx.select({ name: citiesTable.name }).from(citiesTable)).map((row) => row.name),
+    );
+    const missing = IRAN_CITIES.filter((city) => !existing.has(city.name));
+    if (missing.length) {
+      await tx.insert(citiesTable).values(missing);
     }
-  }
-
-  for (const category of CLOTHING_CATEGORIES) {
-    const existing = await db
-      .select({ id: clothingCategoriesTable.id })
-      .from(clothingCategoriesTable)
-      .where(eq(clothingCategoriesTable.slug, category.slug))
-      .limit(1);
-
-    if (existing.length === 0) {
-      await db.insert(clothingCategoriesTable).values(category);
-    }
-  }
-
-  for (const occasion of OCCASIONS) {
-    const existing = await db
-      .select({ id: occasionsTable.id })
-      .from(occasionsTable)
-      .where(eq(occasionsTable.slug, occasion.slug))
-      .limit(1);
-
-    if (existing.length === 0) {
-      await db.insert(occasionsTable).values(occasion);
-    }
-  }
+    await tx
+      .insert(clothingCategoriesTable)
+      .values([...CLOTHING_CATEGORIES])
+      .onConflictDoNothing();
+    await tx
+      .insert(occasionsTable)
+      .values([...OCCASIONS])
+      .onConflictDoNothing();
+  });
 }

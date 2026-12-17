@@ -1,8 +1,5 @@
-import { useLayoutEffect, useRef } from "react";
 import { useTranslation } from "react-i18next";
-import { useLocation, useNavigate } from "react-router";
 
-import { usePullRefresh } from "@/shared/hooks/use-pull-refresh.js";
 import { Button } from "@/shared/ui";
 import {
   ClosetIcon,
@@ -14,46 +11,89 @@ import {
 } from "@/shared/ui";
 import type { AppShellProps } from "@/widgets/app-shell/app-shell.types.js";
 
-/**
- * Compact-window M3 app scaffold: top app bar + scrollable body + navigation bar.
- * Edge-to-edge with safe-area padding; 100dvh shell like a native activity.
- */
-const scrollPositions = new Map<string, number>();
+import { useAppShell } from "./use-app-shell.js";
+import { ViewerMenu } from "./viewer-menu.js";
 
-export function AppShell({ title, children, onRefresh }: AppShellProps) {
+export function AppShell({ title, children, onRefresh, action }: AppShellProps) {
   const { t } = useTranslation();
-  const { pathname } = useLocation();
-  const main = useRef<HTMLElement>(null);
-  const pull = usePullRefresh(main, onRefresh);
-  useLayoutEffect(() => {
-    const node = main.current;
-    if (!node) {
-      return undefined;
-    }
-    node.scrollTop = scrollPositions.get(pathname) ?? 0;
-    return () => {
-      scrollPositions.set(pathname, node.scrollTop);
-    };
-  }, [pathname]);
-  const navigate = useNavigate();
+  const { pathname, main, pull, toggleStylist } = useAppShell(onRefresh);
+  const destinations = [
+    {
+      to: "/today",
+      label: t("nav.today"),
+      icon: <TodayIcon className="size-6" />,
+    },
+    {
+      to: "/closet",
+      label: t("nav.closet"),
+      icon: <ClosetIcon className="size-6" />,
+    },
+    {
+      to: "/discover",
+      label: t("nav.discover"),
+      icon: <DiscoverIcon className="size-6" />,
+    },
+    {
+      to: "/collections",
+      label: t("collections.nav"),
+      icon: (
+        <svg
+          viewBox="0 0 24 24"
+          className="size-6"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="1.6"
+          aria-hidden="true"
+        >
+          <path d="M6 3h12v18l-6-4-6 4V3Z" />
+        </svg>
+      ),
+    },
+    {
+      to: "/settings",
+      label: t("experience.settings"),
+      icon: (
+        <svg
+          viewBox="0 0 24 24"
+          className="size-6"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="1.6"
+          aria-hidden="true"
+        >
+          <circle cx="12" cy="8" r="3.5" />
+          <path d="M5 21v-3a7 7 0 0 1 14 0v3" />
+        </svg>
+      ),
+    },
+  ];
 
   return (
-    <div className="mx-auto flex h-dvh w-full max-w-lg flex-col overflow-hidden overscroll-none bg-surface">
+    <div className="closet-shell mx-auto flex h-dvh w-full max-w-lg flex-col overflow-hidden overscroll-none bg-surface">
       <SkipLink label={t("a11y.skipToContent")} />
+      <ViewerMenu destinations={destinations} pathname={pathname} />
       <TopAppBar
-        title={t("brand")}
+        title={title}
         trailing={
-          <div className="flex items-center gap-3">
-            <Button
-              variant="text"
-              size="sm"
-              onClick={() => {
-                void navigate("/suggestions");
-              }}
-            >
-              {t("experience.askStylist")}
-            </Button>
-          </div>
+          action ??
+          (pathname === "/today" || pathname === "/suggestions" ? (
+            <div className="flex items-center gap-3">
+              <Button variant="tonal" size="sm" onClick={toggleStylist}>
+                <svg
+                  aria-hidden="true"
+                  viewBox="0 0 24 24"
+                  className="size-5"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="1.7"
+                  strokeLinejoin="round"
+                >
+                  <path d="M10 3Q11 12 19 13Q11 14 10 22Q9 14 1 13Q9 12 10 3ZM19 1v8m-4-4h8" />
+                </svg>
+                {t(pathname === "/suggestions" ? "challenge.back" : "experience.askStylist")}
+              </Button>
+            </div>
+          ) : null)
         }
       />
 
@@ -62,9 +102,9 @@ export function AppShell({ title, children, onRefresh }: AppShellProps) {
         id="main-content"
         aria-label={title}
         tabIndex={-1}
-        className="min-h-0 flex-1 overflow-y-auto overscroll-y-contain px-5 pt-3 pb-3 outline-none"
+        className="min-h-0 flex-1 overflow-y-auto overscroll-y-contain px-5 pt-1 pb-3 outline-none"
         style={{
-          paddingBottom: "calc(5rem + env(safe-area-inset-bottom, 0px) + 0.75rem)",
+          paddingBottom: "calc(4.5rem + env(safe-area-inset-bottom, 0px) + 0.75rem)",
         }}
       >
         {onRefresh && (pull.distance > 0 || pull.refreshing) ? (
@@ -90,7 +130,7 @@ export function AppShell({ title, children, onRefresh }: AppShellProps) {
         ) : null}
         {children}
         {onRefresh ? (
-          <div className="mt-7 flex items-center justify-end gap-3 pt-1">
+          <div className="sr-only focus-within:not-sr-only">
             <p role="status" className="md-body-small text-on-surface-variant">
               {t(
                 pull.refreshing
@@ -103,7 +143,7 @@ export function AppShell({ title, children, onRefresh }: AppShellProps) {
               )}
             </p>
             <Button
-              variant="text"
+              variant="tonal"
               size="sm"
               disabled={pull.refreshing}
               onClick={() => {
@@ -116,58 +156,7 @@ export function AppShell({ title, children, onRefresh }: AppShellProps) {
         ) : null}
       </main>
 
-      <NavigationBar
-        items={[
-          {
-            to: "/today",
-            label: t("nav.today"),
-            icon: <TodayIcon className="size-6" />,
-          },
-          {
-            to: "/closet",
-            label: t("nav.closet"),
-            icon: <ClosetIcon className="size-6" />,
-          },
-          {
-            to: "/discover",
-            label: t("nav.discover"),
-            icon: <DiscoverIcon className="size-6" />,
-          },
-          {
-            to: "/collections",
-            label: t("collections.nav"),
-            icon: (
-              <svg
-                viewBox="0 0 24 24"
-                className="size-6"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="1.6"
-                aria-hidden="true"
-              >
-                <path d="M6 3h12v18l-6-4-6 4V3Z" />
-              </svg>
-            ),
-          },
-          {
-            to: "/settings",
-            label: t("experience.settings"),
-            icon: (
-              <svg
-                viewBox="0 0 24 24"
-                className="size-6"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="1.6"
-                aria-hidden="true"
-              >
-                <circle cx="12" cy="8" r="3.5" />
-                <path d="M5 21v-3a7 7 0 0 1 14 0v3" />
-              </svg>
-            ),
-          },
-        ]}
-      />
+      <NavigationBar className="closet-nav" items={destinations} />
     </div>
   );
 }

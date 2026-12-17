@@ -1,11 +1,13 @@
 import { todayResponseSchema, occasionsResponseSchema, meResponseSchema } from "@closet/shared";
 import type { Occasion, Recommendation, TodayResponse } from "@closet/shared";
-import { useEffect, useState, useTransition } from "react";
+import { useEffect, useRef, useState, useTransition } from "react";
 import { useTranslation } from "react-i18next";
 
 import type { TodayViewMode } from "@/pages/today-page/today-page.types.js";
 import { useApiClient } from "@/shared/hooks";
 import type { CelebrationKind } from "@/shared/ui";
+
+import type { Celebration, PendingBatch } from "./use-today-page.types.js";
 
 export function useTodayPage() {
   const { t, i18n } = useTranslation();
@@ -28,11 +30,11 @@ export function useTodayPage() {
   const [error, setError] = useState<string | null>(null);
   const [selectedOccasion, setSelectedOccasion] = useState<string | null>(null);
   const [isPending, startTransition] = useTransition();
-  const [celebration, setCelebration] = useState<{
-    open: boolean;
-    kind: CelebrationKind;
-    label: string;
-  }>({ open: false, kind: "success", label: "" });
+  const [celebration, setCelebration] = useState<Celebration>({
+    open: false,
+    kind: "success",
+    label: "",
+  });
 
   useEffect(() => {
     let cancelled = false;
@@ -45,9 +47,9 @@ export function useTodayPage() {
         }
         setData(today);
         setOccasions(occasionList.occasions);
-      } catch (err) {
+      } catch {
         if (!cancelled) {
-          setError(err instanceof Error ? err.message : t("common.error"));
+          setError(t("common.error"));
         }
       }
     });
@@ -95,56 +97,109 @@ export function useTodayPage() {
     setCelebration((current) => ({ ...current, open: false }));
   }
 
-  function submitFeedback(rec: Recommendation, action: "like" | "dislike" | "save") {
+  const goal = Math.min(6, data?.wardrobeItemCount || 6);
+  const recent = data?.recentPieceIds ?? [];
+  const [logged, setLogged] = useState<string[]>([]);
+  function logWear(rec: Recommendation) {
     startTransition(async () => {
+      setError(null);
       try {
-        await api.submitFeedback(rec.id, { action });
-        const celebrationByAction = {
-          like: () => celebrate("like", t("today.celebrateLike")),
-          save: () => celebrate("save", t("today.celebrateSave")),
-          dislike: () => undefined,
-        } as const;
-        celebrationByAction[action]();
-        if (action === "dislike") {
-          regenerate(selectedOccasion);
-        }
-      } catch (err) {
-        setError(err instanceof Error ? err.message : t("common.error"));
+        await api.submitFeedback(rec.id, { action: "worn" });
+        const pieces = [
+          ...new Set([...recent, ...rec.outfit.items.map((entry) => entry.clothingItemId)]),
+        ];
+        setData((current) => (current ? { ...current, recentPieceIds: pieces } : null));
+        setLogged((current) => [...current, rec.id]);
+        celebrate(
+          "success",
+          t(recent.length < goal && pieces.length >= goal ? "challenge.done" : "challenge.success"),
+        );
+      } catch {
+        setError(t("common.error"));
       }
     });
   }
 
-  function regenerate(occasionSlug?: string | null) {
-    startTransition(async () => {
-      setError(null);
-      try {
-        const result = await api.createRecommendations({
-          regenerate: true,
-          occasionSlug: occasionSlug ?? undefined,
-        });
-        setData((current) => ({
-          primary: result.primary,
-          alternatives: result.alternatives,
-          weather: current?.weather ?? result.primary.weather ?? null,
-          wardrobeItemCount: current?.wardrobeItemCount ?? 0,
-          message: null,
-        }));
-      } catch (err) {
-        setError(err instanceof Error ? err.message : t("common.error"));
-      }
+  const pendingBatch = useRef<PendingBatch | null>(null);
+  function queueBatch(id: string) {
+    if (pendingBatch.current?.id === id) {
+      return pendingBatch.current.ready;
+    }
+    const ready = api
+      .createRecommendations({
+        regenerate: true,
+        occasionSlug: selectedOccasion ?? undefined,
+      })
+      .then((result) => {
+        setData((current) =>
+          current && current.primary?.id === id
+            ? { ...current, alternatives: [result.primary, ...result.alternatives] }
+            : current,
+        );
+        return true;
+      })
+      .catch(() => {
+        if (pendingBatch.current?.id === id) {
+          pendingBatch.current = null;
+        }
+        return false;
+      });
+    pendingBatch.current = { id, ready };
+    return ready;
+  }
+
+  function advance() {
+    setData((current) => {
+      const next = current?.alternatives[0];
+      return current && next
+        ? { ...current, primary: next, alternatives: current.alternatives.slice(1) }
+        : current;
     });
+    // Once the last card becomes visible, prepare just one batch behind it.
+    const next = data?.alternatives[0];
+    if (next && data?.alternatives.length === 1) {
+      void queueBatch(next.id);
+    }
+  }
+
+  async function refill() {
+    setError(null);
+    const ready = data?.primary && (await queueBatch(data.primary.id));
+    if (!ready) {
+      setError(t("common.error"));
+      return false;
+    }
+    return true;
+  }
+
+  async function regenerate(occasionSlug?: string | null) {
+    setError(null);
+    try {
+      const result = await api.createRecommendations({
+        regenerate: true,
+        occasionSlug: occasionSlug ?? undefined,
+      });
+      setSelectedOccasion(occasionSlug ?? null);
+      setData((current) => ({
+        recentPieceIds: current?.recentPieceIds,
+        primary: result.primary,
+        alternatives: result.alternatives,
+        weather: current?.weather ?? result.primary.weather ?? null,
+        wardrobeItemCount: current?.wardrobeItemCount ?? 0,
+        message: null,
+      }));
+    } catch {
+      setError(t("common.error"));
+    }
   }
 
   function selectOccasion(slug: string) {
     const next = selectedOccasion === slug ? null : slug;
-    setSelectedOccasion(next);
-    regenerate(next);
+    startTransition(() => regenerate(next));
   }
 
   const primary = data?.primary ?? null;
   const weather = data?.weather ?? null;
-  const alternatives = data?.alternatives ?? [];
-
   const viewMode: TodayViewMode =
     !data && !error
       ? "loading"
@@ -158,19 +213,20 @@ export function useTodayPage() {
     t,
     i18n,
     displayName,
+    challenge: { goal, count: recent.length, logged, onWear: logWear },
     reload,
     busy: isPending,
     error,
     weather,
-    occasions: occasions.slice(0, 8),
+    occasions: occasions,
     selectedOccasion,
     selectOccasion,
     viewMode,
     message: data?.message ?? null,
     primary,
-    alternatives,
-    regenerate,
-    submitFeedback,
+    next: data?.alternatives[0],
+    advance,
+    refill,
     celebration,
     dismissCelebration,
   };

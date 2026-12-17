@@ -13,4 +13,4 @@ export const userSchema = z.object({
   updatedAt: z.string().datetime(),
 });
 
-export type User = z.infer<typeof userSchema>;
+export type { User } from "./user.types.js";

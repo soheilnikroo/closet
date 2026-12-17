@@ -6,6 +6,7 @@ import { useOfflineAccount, useOfflineOnly } from "@/shared/lib/offline/offline-
 import { snapshotScope } from "@/shared/lib/offline/snapshot-cache.js";
 
 import { useAuthToken } from "./auth-token-context.js";
+import type { LoadedImage } from "./use-garment-image.types.js";
 
 export function useGarmentImage(imageUrl?: string | null) {
   const element = useRef<Element | null>(null);
@@ -32,7 +33,7 @@ export function useGarmentImage(imageUrl?: string | null) {
   const account = useOfflineAccount();
   const offlineOnly = useOfflineOnly();
   const getToken = useAuthToken();
-  const [loaded, setLoaded] = useState<{ key: string; url: string } | null>(null);
+  const [loaded, setLoaded] = useState<LoadedImage | null>(null);
   const privatePhoto = imageUrl?.startsWith("/v1/wardrobe/media/");
   const identity = `${account}:${imageUrl}`;
   useEffect(() => {

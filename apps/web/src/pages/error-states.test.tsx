@@ -1,4 +1,4 @@
-import { render, screen } from "@testing-library/react";
+import { screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { I18nextProvider } from "react-i18next";
 import { MemoryRouter } from "react-router";
@@ -10,6 +10,7 @@ import { DiscoverPage } from "@/pages/discover-page/discover-page.js";
 import { TodayPage } from "@/pages/today-page/today-page.js";
 import { i18n, initI18n } from "@/shared/i18n/i18n.js";
 import { createMockApiClient } from "@/shared/testing/mock-api.js";
+import { renderWithState as render } from "@/shared/testing/render-with-state.js";
 
 const mockApi = createMockApiClient({
   listItems: vi.fn().mockRejectedValue(new Error("closet failed")),
@@ -54,10 +55,10 @@ describe("page error states", () => {
         </I18nextProvider>
       </MemoryRouter>,
     );
-    expect(await screen.findByText(/today failed/i)).toBeInTheDocument();
+    expect(await screen.findByText(/Something went wrong/i)).toBeInTheDocument();
     unmountToday();
 
-    // Message path regenerate failure
+    // Incomplete closets should lead to adding pieces, without generating a failing request.
     mockApi.getToday = vi.fn().mockResolvedValue({
       primary: null,
       alternatives: [],
@@ -73,8 +74,8 @@ describe("page error states", () => {
       </MemoryRouter>,
     );
     expect(await screen.findByText(/add a few clothing items/i)).toBeInTheDocument();
-    await user.click(screen.getByRole("button", { name: /^regenerate$/i }));
-    expect(await screen.findByText(/regen failed/i)).toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: /^add clothing$/i }));
+    expect(mockApi.createRecommendations).not.toHaveBeenCalled();
     unmountTodayMessage();
 
     const { unmount: unmountDiscover } = render(
@@ -89,7 +90,9 @@ describe("page error states", () => {
 
     render(
       <I18nextProvider i18n={i18n}>
-        <StylistChatSheet open onClose={vi.fn()} />
+        <MemoryRouter>
+          <StylistChatSheet open onClose={vi.fn()} />
+        </MemoryRouter>
       </I18nextProvider>,
     );
     await user.click(screen.getByRole("button", { name: "Work" }));

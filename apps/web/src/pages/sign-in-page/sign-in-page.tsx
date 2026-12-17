@@ -28,7 +28,9 @@ export function SignInPage() {
           appearance={authAppearance}
           routing="path"
           path="/sign-in"
-          signUpUrl={buildSignUpHref(fallbackRedirectUrl)}
+          signUpUrl={buildSignUpHref(
+            fallbackRedirectUrl === "/today" ? "/onboarding" : fallbackRedirectUrl,
+          )}
           fallbackRedirectUrl={fallbackRedirectUrl}
         />
       </AuthWelcome>

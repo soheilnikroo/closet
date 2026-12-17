@@ -55,8 +55,9 @@ describe("mock-first experience", () => {
   });
   it("seeds idempotently, saves preferences and protects outfit ownership", async () => {
     const seed = () => app.inject({ method: "POST", url: "/v1/demo/seed", headers });
-    expect((await seed()).json()).toEqual({ count: 12 });
-    expect((await seed()).json()).toEqual({ count: 12 });
+    const [first, second] = await Promise.all([seed(), seed()]);
+    expect(first.json()).toEqual({ count: 12 });
+    expect(second.json()).toEqual({ count: 12 });
     const items = await app.inject({ method: "GET", url: "/v1/wardrobe/items", headers });
     expect(items.json<{ items: unknown[] }>().items).toHaveLength(12);
     const patch = await app.inject({
@@ -106,7 +107,7 @@ describe("mock-first experience", () => {
     expect(swapped.outfit.items.find((entry) => entry.role === "top")?.clothingItemId).not.toBe(
       top.clothingItemId,
     );
-    for (const entry of primary.outfit.items.filter((entry) => entry.role !== "top")) {
+    for (const entry of primary.outfit.items.filter((item) => item.role !== "top")) {
       expect(
         swapped.outfit.items.some((piece) => piece.clothingItemId === entry.clothingItemId),
       ).toBe(true);

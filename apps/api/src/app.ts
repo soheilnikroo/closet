@@ -15,7 +15,6 @@ import {
   createLocalObjectStorage,
   createWeatherClient,
   runSeeds,
-  type Database,
 } from "@/infrastructure/index.js";
 import { registerCollectionsRoutes } from "@/modules/collections/collections-routes.js";
 import { registerExperienceRoutes } from "@/modules/experience/experience-routes.js";
@@ -34,15 +33,13 @@ import {
   registerWardrobeRoutes,
   registerWeatherRoutes,
 } from "@/modules/index.js";
+import { updateIdentity } from "@/modules/users/update-identity.js";
 import { usesMockAuth } from "@/shared/auth/provider.js";
 import type { Env } from "@/shared/config/index.js";
 import { HttpError, serviceUnavailable } from "@/shared/errors/index.js";
 import { expandWebCorsOrigins } from "@/shared/http/cors-origins.js";
 
-export type AppDeps = {
-  env: Env;
-  db?: Database;
-};
+import type { AppDeps } from "./app.types.js";
 
 function hasRealClerkKeys(env: Env): boolean {
   return (
@@ -105,7 +102,10 @@ export async function buildApp(deps: AppDeps) {
   });
 
   await app.register(rateLimit, {
-    max: deps.env.NODE_ENV === "test" ? 10_000 : 120,
+    max:
+      deps.env.NODE_ENV === "test" || (usesMockAuth(deps.env) && deps.env.API_HOST === "127.0.0.1")
+        ? 10_000
+        : 120,
     timeWindow: "1 minute",
     allowList: deps.env.NODE_ENV === "test" ? ["127.0.0.1", "::1"] : [],
   });
@@ -129,6 +129,14 @@ export async function buildApp(deps: AppDeps) {
       return reply.status(error.statusCode).send(payload);
     }
 
+    if (error instanceof Error && "statusCode" in error && error.statusCode === 429) {
+      return reply.status(429).send({
+        error: {
+          code: "rate_limited",
+          message: "Too many requests. Please try again in a minute.",
+        },
+      });
+    }
     app.log.error(error);
 
     const payload = apiErrorSchema.parse({
@@ -181,7 +189,7 @@ export async function buildApp(deps: AppDeps) {
       env: deps.env,
     });
     await registerProfileRoutes(protectedScope, {
-      db,
+      updateIdentity: (id, input) => updateIdentity(db, id, input),
       env: deps.env,
       usersService,
       profileService,
@@ -211,3 +219,5 @@ export async function buildApp(deps: AppDeps) {
 
   return app;
 }
+
+export type { AppDeps } from "./app.types.js";

@@ -13,7 +13,6 @@ export function useStylistChat() {
   const [recommendations, setRecommendations] = useState<Recommendation[]>([]);
   const [error, setError] = useState<string | null>(null);
   const [isPending, startTransition] = useTransition();
-
   const canSend = message.trim().length > 0 && !isPending;
 
   function send(prompt?: string) {

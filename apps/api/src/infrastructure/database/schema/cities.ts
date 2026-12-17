@@ -11,4 +11,4 @@ export const citiesTable = pgTable("cities", {
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
 });
 
-export type CityRow = typeof citiesTable.$inferSelect;
+export type { CityRow } from "./cities.types.js";

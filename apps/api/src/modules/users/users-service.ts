@@ -1,21 +1,9 @@
-import type { User } from "@closet/shared";
 import { eq } from "drizzle-orm";
 
 import { usersTable, type Database } from "@/infrastructure/database/index.js";
 import { mapUserRowToUser } from "@/modules/users/user-mapper.js";
 
-export type UpsertUserInput = {
-  clerkUserId: string;
-  email: string | null;
-  phone: string | null;
-  displayName: string | null;
-  avatarUrl: string | null;
-};
-
-export type UsersService = {
-  upsertFromClerk: (input: UpsertUserInput) => Promise<User>;
-  getByClerkUserId: (clerkUserId: string) => Promise<User | null>;
-};
+import type { UsersService } from "./users-service.types.js";
 
 export function createUsersService(db: Database): UsersService {
   return {
@@ -90,3 +78,5 @@ export function createUsersService(db: Database): UsersService {
     },
   };
 }
+
+export type { UpsertUserInput, UsersService } from "./users-service.types.js";

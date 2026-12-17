@@ -1,3 +1,4 @@
+import type { InjectOptions } from "fastify";
 import { afterAll, afterEach, beforeAll, expect, it, vi } from "vitest";
 
 import { buildApp } from "@/app.js";
@@ -39,14 +40,14 @@ it("returns missing-clothes guidance without AI and a safe 503 for an AI outage 
     .mockRejectedValue(new Error("upstream failure with sensitive diagnostics"));
   vi.stubGlobal("fetch", fetcher);
   const request = {
-    method: "POST" as const,
+    method: "POST",
     url: "/v1/styling/chat",
     headers,
     payload: {
       message: "Suggest outfits from my own wardrobe for work. My preferred style is minimal.",
       locale: "en-GB",
     },
-  };
+  } satisfies InjectOptions;
   const incomplete = await app.inject(request);
   expect(incomplete.statusCode).toBe(200);
   expect(incomplete.json()).toMatchObject({

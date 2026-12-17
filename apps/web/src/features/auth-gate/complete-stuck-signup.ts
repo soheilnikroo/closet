@@ -1,43 +1,25 @@
-import type { useClerk, useSignUp } from "@clerk/clerk-react";
-
-type ClerkClient = ReturnType<typeof useClerk>;
-type SignUpResource = NonNullable<ReturnType<typeof useSignUp>["signUp"]>;
-
-type CompleteStuckSignUpResult =
-  | { ok: true; sessionId: string }
-  | { ok: false; reason: "still_incomplete" | "error" | "timeout" };
+import type {
+  SessionActivator,
+  SignUpReader,
+  CompleteStuckSignUpResult,
+} from "./complete-stuck-signup.types.js";
+import { withTimeout } from "./complete-stuck-signup.utils.js";
 
 const COMPLETE_TIMEOUT_MS = 4_000;
 
-function withTimeout<T>(work: Promise<T>, ms: number): Promise<T> {
-  return new Promise((resolve, reject) => {
-    const timer = window.setTimeout(() => reject(new Error("timeout")), ms);
-    work.then(
-      (value) => {
-        window.clearTimeout(timer);
-        resolve(value);
-      },
-      (error: unknown) => {
-        window.clearTimeout(timer);
-        reject(error instanceof Error ? error : new Error("signup-complete-failed"));
-      },
-    );
-  });
-}
-
-/**
- * Last-mile completion when Clerk's Continue UI loops with empty `missingFields`.
- * Always settles — a hanging Clerk call cannot leave the page on a spinner.
- */
+// Only resume a session Clerk has completed. Consent belongs in the signup UI.
 export async function completeStuckSignUp(
-  clerk: ClerkClient,
-  signUp: SignUpResource,
+  clerk: SessionActivator,
+  signUp: SignUpReader,
 ): Promise<CompleteStuckSignUpResult> {
   try {
-    const updated = await withTimeout(signUp.update({ legalAccepted: true }), COMPLETE_TIMEOUT_MS);
+    const updated = await withTimeout(signUp.reload(), COMPLETE_TIMEOUT_MS);
 
     if (updated.status === "complete" && updated.createdSessionId) {
-      await clerk.setActive({ session: updated.createdSessionId });
+      await withTimeout(
+        clerk.setActive({ session: updated.createdSessionId }),
+        COMPLETE_TIMEOUT_MS,
+      );
       return { ok: true, sessionId: updated.createdSessionId };
     }
 

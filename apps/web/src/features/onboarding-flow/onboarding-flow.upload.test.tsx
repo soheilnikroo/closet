@@ -1,3 +1,4 @@
+import type { DetectedGarment } from "@closet/shared";
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { I18nextProvider } from "react-i18next";
@@ -7,18 +8,18 @@ import { OnboardingFlow } from "@/features/onboarding-flow/onboarding-flow.js";
 import { i18n, initI18n } from "@/shared/i18n/i18n.js";
 import { createMockApiClient } from "@/shared/testing/mock-api.js";
 
-const garment = {
+const garment: DetectedGarment = {
   tempId: "temp-1",
   categorySlug: "shirt",
   name: "Detected shirt",
   primaryColor: "blue",
   colors: ["blue"],
   pattern: "solid",
-  styleTags: ["casual" as const],
-  seasons: ["all_season" as const],
+  styleTags: ["casual"],
+  seasons: ["all_season"],
   material: "cotton",
-  formality: "casual" as const,
-  fit: "regular" as const,
+  formality: "casual",
+  fit: "regular",
   warmthLevel: 2,
   confidence: 0.9,
 };
@@ -52,7 +53,7 @@ describe("OnboardingFlow upload path", () => {
     vi.clearAllMocks();
   });
 
-  it("uploads a photo, confirms detections, and regenerates the first outfit", async () => {
+  it("finishes a partial upload without asking for an impossible outfit", async () => {
     const user = userEvent.setup();
     const onComplete = vi.fn();
 
@@ -62,21 +63,18 @@ describe("OnboardingFlow upload path", () => {
       </I18nextProvider>,
     );
 
-    await user.click(screen.getByRole("button", { name: /get started/i }));
     await user.click(await screen.findByRole("button", { name: /^skip$/i }));
     await user.click(await screen.findByRole("button", { name: /^skip$/i }));
 
-    const fileInput = await screen.findByLabelText(/upload photos/i);
+    await user.click(await screen.findByRole("button", { name: /upload a photo/i }));
+    const fileInput = await screen.findByLabelText(/choose from gallery/i);
     const file = new File([new Uint8Array([1, 2, 3])], "look.jpg", { type: "image/jpeg" });
     await user.upload(fileInput, file);
 
     expect(await screen.findByText(/detected shirt/i)).toBeInTheDocument();
     await user.click(screen.getByRole("button", { name: /confirm/i }));
-    expect(await screen.findByText(/your first outfit/i)).toBeInTheDocument();
-
-    await user.click(screen.getByRole("button", { name: /try another/i }));
-    expect(mockApi.createRecommendations).toHaveBeenCalled();
-    await user.click(screen.getByRole("button", { name: /not for me/i }));
+    expect(mockApi.confirmMedia).toHaveBeenCalled();
+    expect(mockApi.createRecommendations).not.toHaveBeenCalled();
     expect(onComplete).toHaveBeenCalled();
   });
 });

@@ -27,9 +27,7 @@ test.describe("closet foundation shell", () => {
   test("sign-in route is reachable", async ({ page }) => {
     await page.goto("/sign-in", { waitUntil: "domcontentloaded" });
     await expect(page).toHaveURL(/\/sign-in/);
-    await expect(
-      page.getByText(/Clerk|sign in|ورود|configure|set up|VITE_CLERK_PUBLISHABLE_KEY/i).first(),
-    ).toBeVisible({
+    await expect(page.getByText(/local demo|نسخهٔ آزمایشی/i).first()).toBeVisible({
       timeout: 15_000,
     });
   });

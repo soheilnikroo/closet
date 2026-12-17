@@ -1,5 +1,6 @@
 import type { DetectedGarment, Recommendation, StyleTag } from "@closet/shared";
-import { useState, useTransition } from "react";
+import type { ClothingPreference } from "@closet/shared/wardrobe";
+import { useState, useTransition, useEffect, useEffectEvent } from "react";
 import { useTranslation } from "react-i18next";
 
 import { STEP_PROGRESS } from "@/features/onboarding-flow/onboarding-flow.constants.js";
@@ -7,13 +8,15 @@ import type {
   OnboardingFlowProps,
   OnboardingStep,
 } from "@/features/onboarding-flow/onboarding-flow.types.js";
+import { saveFavourite } from "@/features/outfit-card/model/save-favourite.js";
 import { useApiClient } from "@/shared/hooks";
 import { acceptDetectedGarments } from "@/shared/lib";
 
 export function useOnboardingFlow({ onComplete }: OnboardingFlowProps) {
   const { t, i18n } = useTranslation();
   const api = useApiClient();
-  const [step, setStep] = useState<OnboardingStep>("welcome");
+  const [step, setStep] = useState<OnboardingStep>("styles");
+  const [preference, setPreference] = useState<ClothingPreference>("all");
   const [styles, setStyles] = useState<StyleTag[]>([]);
   const [cities, setCities] = useState<Array<{ id: string; name: string; nameFa: string }>>([]);
   const [cityId, setCityId] = useState<string | null>(null);
@@ -22,12 +25,83 @@ export function useOnboardingFlow({ onComplete }: OnboardingFlowProps) {
   const [detections, setDetections] = useState<DetectedGarment[]>([]);
   const [recommendation, setRecommendation] = useState<Recommendation | null>(null);
   const [isPending, startTransition] = useTransition();
+  const finish = useEffectEvent(onComplete);
+  const resumeFailed = useEffectEvent(() => setError(t("common.error")));
+  const [loading, setLoading] = useState(true);
+  const [attempt, setAttempt] = useState(0);
+  useEffect(() => {
+    let active = true;
+    async function resume() {
+      const { profile } = await api.fresh().getProfile();
+      if (!active) {
+        return;
+      }
+      const next = profile.onboardingStep;
+      if (profile.onboardingCompleted) {
+        finish();
+        return;
+      }
+      setCityId(profile.cityId);
+      if (next === "welcome") {
+        return;
+      }
+      const [{ styleProfile }, list] = await Promise.all([api.getStyleProfile(), api.listCities()]);
+      if (!active) {
+        return;
+      }
+      setPreference(styleProfile.clothingPreference ?? "all");
+      setStyles(styleProfile.preferredStyles);
+      setCities(list);
+      if (next === "first_outfit" || next === "feedback") {
+        const { primary } = await api.getToday();
+        if (!active) {
+          return;
+        }
+        if (primary) {
+          setRecommendation(primary);
+          setStep("first_outfit");
+          return;
+        }
+      }
+      // A pending photo must be selected again after a reload.
+      setStep(next === "styles" ? "styles" : next === "city" ? "city" : "clothing");
+    }
+    void resume()
+      .then(() => {
+        if (active) {
+          setLoading(false);
+        }
+      })
+      .catch(() => {
+        if (active) {
+          resumeFailed();
+        }
+      });
+    return () => {
+      active = false;
+    };
+  }, [api, attempt]);
+  function back() {
+    if (step === "styles" || step === "first_outfit") {
+      return;
+    }
+    const target = step === "city" ? "styles" : step === "clothing" ? "city" : "clothing";
+    startTransition(async () => {
+      setError(null);
+      try {
+        await persistStep(target);
+        setStep(target);
+      } catch {
+        setError(t("common.error"));
+      }
+    });
+  }
 
   async function persistStep(next: OnboardingStep | "done", completed = false) {
     await api.updateProfile({
       onboardingStep: completed ? "done" : next,
       onboardingCompleted: completed,
-      ...(cityId ? { cityId } : {}),
+      preferredLanguage: i18n.language.startsWith("fa") ? "fa-IR" : "en-GB",
     });
   }
 
@@ -37,29 +111,17 @@ export function useOnboardingFlow({ onComplete }: OnboardingFlowProps) {
     );
   }
 
-  function goStyles() {
-    startTransition(async () => {
-      setError(null);
-      try {
-        setStep("styles");
-        await persistStep("styles");
-      } catch (err) {
-        setError(err instanceof Error ? err.message : t("common.error"));
-      }
-    });
-  }
-
   function saveStyles(skip = false) {
     startTransition(async () => {
       setError(null);
       try {
         if (!skip) {
-          await api.updateStyleProfile({ preferredStyles: styles });
+          await api.updateStyleProfile({ preferredStyles: styles, clothingPreference: preference });
         }
         const cityList = await api.listCities();
         setCities(cityList);
-        setStep("city");
         await persistStep("city");
+        setStep("city");
       } catch (err) {
         setError(err instanceof Error ? err.message : t("common.error"));
       }
@@ -73,8 +135,8 @@ export function useOnboardingFlow({ onComplete }: OnboardingFlowProps) {
         if (!skip && cityId) {
           await api.updateProfile({ cityId });
         }
-        setStep("clothing");
         await persistStep("clothing");
+        setStep("clothing");
       } catch (err) {
         setError(err instanceof Error ? err.message : t("common.error"));
       }
@@ -91,10 +153,14 @@ export function useOnboardingFlow({ onComplete }: OnboardingFlowProps) {
       setError(null);
       try {
         const uploaded = await api.uploadMedia(file);
+        if (!uploaded.media.detections.length) {
+          setError(t("closet.noDetections"));
+          return;
+        }
         setMediaId(uploaded.media.id);
         setDetections(uploaded.media.detections);
-        setStep("review");
         await persistStep("review");
+        setStep("review");
       } catch (err) {
         setError(err instanceof Error ? err.message : t("common.error"));
       }
@@ -104,8 +170,8 @@ export function useOnboardingFlow({ onComplete }: OnboardingFlowProps) {
   async function generateFirstOutfit() {
     const result = await api.createRecommendations({ regenerate: true });
     setRecommendation(result.primary);
-    setStep("first_outfit");
     await persistStep("first_outfit");
+    setStep("first_outfit");
   }
 
   function loadSampleCatalog() {
@@ -120,7 +186,7 @@ export function useOnboardingFlow({ onComplete }: OnboardingFlowProps) {
     });
   }
 
-  function confirmDetections() {
+  function confirmDetections(accepted: DetectedGarment[]) {
     if (!mediaId) {
       return;
     }
@@ -129,9 +195,21 @@ export function useOnboardingFlow({ onComplete }: OnboardingFlowProps) {
       setError(null);
       try {
         await api.confirmMedia(mediaId, {
-          garments: acceptDetectedGarments(detections),
+          garments: acceptDetectedGarments(accepted),
         });
-        await generateFirstOutfit();
+        setMediaId(null);
+        setStep("clothing");
+        const { items } = await api.listItems();
+        const slots = new Set(items.map((item) => item.slot));
+        if (
+          slots.has("shoes") &&
+          (slots.has("one_piece") || (slots.has("top") && slots.has("bottom")))
+        ) {
+          await generateFirstOutfit();
+        } else {
+          await persistStep("done", true);
+          onComplete();
+        }
       } catch (err) {
         setError(err instanceof Error ? err.message : t("common.error"));
       }
@@ -151,7 +229,11 @@ export function useOnboardingFlow({ onComplete }: OnboardingFlowProps) {
           setRecommendation(result.primary);
           return;
         }
-        await api.submitFeedback(recommendation.id, { action });
+        if (action === "like") {
+          await saveFavourite(api, recommendation.id, t);
+        } else {
+          await api.submitFeedback(recommendation.id, { action });
+        }
         await persistStep("done", true);
         onComplete();
       } catch (err) {
@@ -168,18 +250,35 @@ export function useOnboardingFlow({ onComplete }: OnboardingFlowProps) {
     busy: isPending,
     error,
     styles,
+    preference,
+    setPreference,
     toggleStyle,
     cities,
     cityId,
     setCityId,
     detections,
     recommendation,
-    goStyles,
     saveStyles,
     saveCity,
     uploadPhotos,
     loadSampleCatalog,
+    skipClothing: () =>
+      startTransition(async () => {
+        setError(null);
+        try {
+          await persistStep("done", true);
+          onComplete();
+        } catch {
+          setError(t("common.error"));
+        }
+      }),
     confirmDetections,
+    loading,
+    retry: () => {
+      setError(null);
+      setAttempt(attempt + 1);
+    },
+    back,
     sendFeedback,
   };
 }

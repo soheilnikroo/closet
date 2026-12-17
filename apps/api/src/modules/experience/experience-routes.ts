@@ -9,25 +9,15 @@ import {
   outfitsTable,
   outfitItemsTable,
   clothingItemsTable,
-  type Database,
+  clothingCategoriesTable,
 } from "@/infrastructure/database/index.js";
 import { renderTryOn } from "@/modules/experience/render-try-on.js";
 import { ensureUserFromClerkId } from "@/modules/users/ensure-user.js";
-import { type ProfileService } from "@/modules/users/profile-service.js";
-import type { UsersService } from "@/modules/users/users-service.js";
-import type { WardrobeService } from "@/modules/wardrobe/wardrobe-service.js";
 import { getAuthFromRequest } from "@/shared/auth/index.js";
 import { usesMockAuth } from "@/shared/auth/provider.js";
-import type { Env } from "@/shared/config/index.js";
 import { notFound, validationError } from "@/shared/errors/index.js";
 
-type Deps = {
-  db: Database;
-  env: Env;
-  usersService: UsersService;
-  profileService: ProfileService;
-  wardrobeService: WardrobeService;
-};
+import type { Deps } from "./experience-routes.types.js";
 export async function registerExperienceRoutes(app: FastifyInstance, deps: Deps) {
   const { db, env, usersService, profileService, wardrobeService } = deps;
   async function readPreferences(userId: string) {
@@ -122,9 +112,17 @@ export async function registerExperienceRoutes(app: FastifyInstance, deps: Deps)
       throw notFound("Outfit not found");
     }
     const entries = await db
-      .select({ item: clothingItemsTable, role: outfitItemsTable.role })
+      .select({
+        item: clothingItemsTable,
+        role: outfitItemsTable.role,
+        category: clothingCategoriesTable.slug,
+      })
       .from(outfitItemsTable)
       .innerJoin(clothingItemsTable, eq(outfitItemsTable.clothingItemId, clothingItemsTable.id))
+      .innerJoin(
+        clothingCategoriesTable,
+        eq(clothingCategoriesTable.id, clothingItemsTable.categoryId),
+      )
       .where(eq(outfitItemsTable.outfitId, parsed.data.outfitId));
     const svg = renderTryOn(entries, parsed.data.silhouette);
     return {

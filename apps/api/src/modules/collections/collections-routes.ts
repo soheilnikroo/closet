@@ -3,9 +3,11 @@ import {
   collectionSchema,
   collectionInputSchema,
   createCollectionSchema,
+  manualOutfitSchema,
   saveCollectionOutfitSchema,
   recommendationSchema,
 } from "@closet/shared";
+import { conflictingLayers } from "@closet/shared/wardrobe";
 import { and, eq, desc, count } from "drizzle-orm";
 import type { FastifyInstance } from "fastify";
 import { z } from "zod";
@@ -20,11 +22,10 @@ import {
   type Database,
 } from "@/infrastructure/database/index.js";
 import { ensureUserFromClerkId } from "@/modules/users/ensure-user.js";
-import type { UsersService } from "@/modules/users/users-service.js";
-import type { WardrobeService } from "@/modules/wardrobe/wardrobe-service.js";
 import { getAuthFromRequest } from "@/shared/auth/index.js";
-import type { Env } from "@/shared/config/index.js";
 import { notFound, validationError } from "@/shared/errors/index.js";
+
+import type { Deps } from "./collections-routes.types.js";
 
 function parse<T>(schema: z.ZodType<T>, value: unknown): T {
   const result = schema.safeParse(value);
@@ -33,12 +34,6 @@ function parse<T>(schema: z.ZodType<T>, value: unknown): T {
   }
   return result.data;
 }
-type Deps = {
-  db: Database;
-  env: Env;
-  usersService: UsersService;
-  wardrobeService: WardrobeService;
-};
 export async function registerCollectionsRoutes(
   app: FastifyInstance,
   { db, env, usersService, wardrobeService }: Deps,
@@ -147,6 +142,87 @@ export async function registerCollectionsRoutes(
           ...row,
           createdAt: row.createdAt.toISOString(),
           count: rec ? 1 : 0,
+        }),
+      };
+    });
+  });
+  app.post("/v1/collections/manual", async (request) => {
+    const user = await ensureUserFromClerkId(getAuthFromRequest(request).userId, usersService, env);
+    const input = parse(manualOutfitSchema, request.body);
+    const destination = input.destination;
+    const existing = "id" in destination ? await owned(user.id, destination.id) : null;
+    const clothes = await wardrobeService.listItems(user.id);
+    const pieces = input.itemIds.map((id, position) => {
+      const item = clothes.find((candidate) => candidate.id === id);
+      if (!item) {
+        throw notFound("Piece not found");
+      }
+      return { clothingItemId: id, role: item.slot, position, item };
+    });
+    if (pieces.some((p) => pieces.some((other) => conflictingLayers(p.role, other.role)))) {
+      throw validationError("A one-piece replaces both the top and bottom");
+    }
+    if (new Set(pieces.map((p) => p.role)).size !== pieces.length) {
+      throw validationError("Choose one piece per category");
+    }
+    return db.transaction(async (tx) => {
+      const collection =
+        existing ??
+        (
+          await tx
+            .insert(collectionsTable)
+            .values({ ...parse(collectionInputSchema, destination), userId: user.id })
+            .returning()
+        )[0];
+      if (!collection) {
+        throw new Error("Could not create collection");
+      }
+      const [outfit] = await tx
+        .insert(outfitsTable)
+        .values({ userId: user.id, name: input.name })
+        .returning();
+      if (!outfit) {
+        throw new Error("Could not save outfit");
+      }
+      await tx.insert(outfitItemsTable).values(
+        pieces.map(({ role, clothingItemId, position }) => ({
+          outfitId: outfit.id,
+          role,
+          clothingItemId,
+          position,
+        })),
+      );
+      // Saved looks use the same snapshot format so preview and wear tracking work.
+      const [rec] = await tx
+        .insert(outfitRecommendationsTable)
+        .values({
+          userId: user.id,
+          outfitId: outfit.id,
+          recommendationType: "alternative",
+          score: 0,
+          algorithmVersion: "manual",
+          explanation: input.name,
+        })
+        .returning();
+      if (!rec) {
+        throw new Error("Could not save outfit");
+      }
+      const saved = recommendationSchema.parse({
+        ...rec,
+        occasionName: null,
+        generatedAt: rec.generatedAt.toISOString(),
+        outfit: { ...outfit, createdAt: outfit.createdAt.toISOString(), items: pieces },
+      });
+      await save(tx, user.id, collection.id, saved, "save");
+      const [total] = await tx
+        .select({ n: count() })
+        .from(collectionOutfitsTable)
+        .where(eq(collectionOutfitsTable.collectionId, collection.id));
+      return {
+        collection: collectionSchema.parse({
+          ...collection,
+          createdAt: collection.createdAt.toISOString(),
+          count: total?.n ?? 1,
         }),
       };
     });

@@ -92,7 +92,7 @@ describe("private outfit collections", () => {
       (await app.inject({ method: "GET", url: "/v1/collections", headers })).json(),
     );
     expect(list.collections.find((item) => item.id === collection.id)?.name).toBe("Slow Sundays");
-    for (const method of ["GET", "PATCH", "PUT"] as const) {
+    for (const method of ["GET", "PATCH", "PUT"] satisfies ("GET" | "PATCH" | "PUT")[]) {
       const result = await app.inject({
         method,
         url: `/v1/collections/${collection.id}${method === "PUT" ? "/outfits" : ""}`,

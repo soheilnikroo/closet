@@ -5,30 +5,63 @@ import { ClothingStep } from "@/features/onboarding-flow/ui/clothing-step.js";
 import { FirstOutfitStep } from "@/features/onboarding-flow/ui/first-outfit-step.js";
 import { ReviewStep } from "@/features/onboarding-flow/ui/review-step.js";
 import { StylesStep } from "@/features/onboarding-flow/ui/styles-step.js";
-import { WelcomeStep } from "@/features/onboarding-flow/ui/welcome-step.js";
 import { Match } from "@/shared/lib";
-import { Card, Progress } from "@/shared/ui";
+import { Button, Progress } from "@/shared/ui";
 
 export function OnboardingFlow({ onComplete }: OnboardingFlowProps) {
   const flow = useOnboardingFlow({ onComplete });
 
+  if (flow.loading) {
+    return flow.error ? (
+      <div role="alert">
+        <p>{flow.error}</p>
+        <Button onClick={flow.retry}>{flow.t("experience.retry")}</Button>
+      </div>
+    ) : (
+      <Progress label={flow.t("experience.loading")} />
+    );
+  }
   return (
-    <div className="space-y-4">
-      <Progress value={flow.progress} />
-
-      <Card className="border border-error/30 bg-error-container/20 text-sm text-error empty:hidden">
-        {flow.error}
-      </Card>
-
+    <div className="setup-flow" data-step={flow.step}>
+      <div className="setup-progress">
+        {flow.step === "city" || flow.step === "clothing" ? (
+          <button
+            type="button"
+            aria-label={flow.t("welcomeAuth.backStep")}
+            disabled={flow.busy}
+            onClick={flow.back}
+          >
+            <svg
+              viewBox="0 0 24 24"
+              width="22"
+              height="22"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2"
+              strokeLinecap="round"
+              aria-hidden="true"
+            >
+              <path d="M20 12H4m7-7-7 7 7 7" />
+            </svg>
+          </button>
+        ) : null}
+        <Progress className="flex-1" value={flow.progress} label={flow.t("onboarding.title")} />
+      </div>
+      {flow.error ? (
+        <p role="alert" className="text-sm text-error">
+          {flow.error}
+        </p>
+      ) : null}
       <Match
         value={flow.step}
         cases={{
-          welcome: <WelcomeStep busy={flow.busy} t={flow.t} onContinue={flow.goStyles} />,
           styles: (
             <StylesStep
               busy={flow.busy}
               t={flow.t}
               styles={flow.styles}
+              preference={flow.preference}
+              setPreference={flow.setPreference}
               onToggle={flow.toggleStyle}
               onContinue={() => flow.saveStyles(false)}
               onSkip={() => flow.saveStyles(true)}
@@ -52,6 +85,7 @@ export function OnboardingFlow({ onComplete }: OnboardingFlowProps) {
               t={flow.t}
               onUpload={flow.uploadPhotos}
               onSample={flow.loadSampleCatalog}
+              onSkip={flow.skipClothing}
             />
           ),
           review: (
@@ -60,6 +94,7 @@ export function OnboardingFlow({ onComplete }: OnboardingFlowProps) {
               t={flow.t}
               detections={flow.detections}
               onConfirm={flow.confirmDetections}
+              onBack={flow.back}
             />
           ),
           first_outfit: flow.recommendation ? (

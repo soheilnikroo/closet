@@ -179,6 +179,7 @@
     ".cursor/**",
     ".agents/**",
     ".vscode/**",
-    ".husky/**"
+    ".husky/**",
+    "**/dist-test/**"
   ]
 }

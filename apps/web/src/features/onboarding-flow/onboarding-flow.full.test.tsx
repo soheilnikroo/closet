@@ -7,7 +7,11 @@ import { OnboardingFlow } from "@/features/onboarding-flow/onboarding-flow.js";
 import { i18n, initI18n } from "@/shared/i18n/i18n.js";
 import { createMockApiClient } from "@/shared/testing/mock-api.js";
 
-const mockApi = createMockApiClient();
+const mockApi = createMockApiClient({
+  createCollection: vi
+    .fn()
+    .mockResolvedValue({ collection: { id: "favourites", name: "Favourites" } }),
+});
 
 vi.mock("@/shared/hooks/use-api-client.js", () => ({
   useApiClient: () => mockApi,
@@ -30,7 +34,6 @@ describe("OnboardingFlow full path", () => {
       </I18nextProvider>,
     );
 
-    await user.click(screen.getByRole("button", { name: /get started/i }));
     expect(await screen.findByText(/which styles/i)).toBeInTheDocument();
     await user.click(screen.getByRole("button", { name: /^minimal$/i }));
     await user.click(screen.getByRole("button", { name: /^continue$/i }));
@@ -44,6 +47,9 @@ describe("OnboardingFlow full path", () => {
 
     expect(await screen.findByText(/your first outfit/i)).toBeInTheDocument();
     await user.click(screen.getByRole("button", { name: /^like$/i }));
+    expect(mockApi.createCollection).toHaveBeenCalledWith(
+      expect.objectContaining({ action: "like", name: "Favourites" }),
+    );
     expect(onComplete).toHaveBeenCalled();
   });
 });

@@ -3,7 +3,7 @@ import type { CelebrationKind } from "@/shared/ui/celebration-burst/celebration-
 export const CELEBRATION_DURATION_MS = {
   reduced: 350,
   full: 1100,
-} as const;
+};
 
 export const CELEBRATION_SPARK_COUNT = 6;
 

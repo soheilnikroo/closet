@@ -1,4 +1,4 @@
-import { render, screen } from "@testing-library/react";
+import { screen } from "@testing-library/react";
 import { I18nextProvider } from "react-i18next";
 import { MemoryRouter } from "react-router";
 import { beforeEach, describe, expect, it, vi } from "vitest";
@@ -6,6 +6,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { DiscoverPage } from "@/pages/discover-page/discover-page.js";
 import { i18n, initI18n } from "@/shared/i18n/i18n.js";
 import { createMockApiClient } from "@/shared/testing/mock-api.js";
+import { renderWithState as render } from "@/shared/testing/render-with-state.js";
 
 const mockApi = createMockApiClient();
 
@@ -33,6 +34,9 @@ describe("DiscoverPage", () => {
     );
 
     expect(await screen.findByText(/versatile jacket/i)).toBeInTheDocument();
-    expect(screen.getByText(/Discover complete looks/i)).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Outfit ideas" })).toHaveAttribute(
+      "aria-pressed",
+      "true",
+    );
   });
 });

@@ -25,6 +25,5 @@ export const tryOnResultSchema = z.object({
   outfitId: z.string().uuid(),
 });
 export const demoSeedResponseSchema = z.object({ count: z.number().int().nonnegative() });
-export type Preferences = z.infer<typeof preferencesSchema>;
-export type TryOnRequest = z.input<typeof tryOnRequestSchema>;
-export type TryOnResult = z.infer<typeof tryOnResultSchema>;
+
+export type { Preferences, TryOnRequest, TryOnResult } from "./experience.types.js";

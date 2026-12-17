@@ -1,7 +1,11 @@
 import type { ClothingItem } from "@closet/shared";
 
+import { candidatePieces } from "@/modules/styling/outfit-generator/candidate.utils.js";
 import { outfitSignature, scoreOutfit } from "@/modules/styling/outfit-generator/score.js";
-import type { GeneratorInput, OutfitCandidate } from "@/modules/styling/outfit-generator/types.js";
+import {
+  type GeneratorInput,
+  type OutfitCandidate,
+} from "@/modules/styling/outfit-generator/types.js";
 
 function bySlot(items: ClothingItem[], slot: ClothingItem["slot"]): ClothingItem[] {
   return items.filter((item) => item.slot === slot && item.status === "active");
@@ -15,15 +19,16 @@ export function generateOutfitCandidates(input: GeneratorInput): OutfitCandidate
   const outerwear = bySlot(available, "outerwear");
   const accessories = bySlot(available, "accessory");
 
-  if (tops.length === 0 || bottoms.length === 0 || shoes.length === 0) {
+  const onePieces = bySlot(available, "one_piece");
+  if ((!onePieces.length && (!tops.length || !bottoms.length)) || !shoes.length) {
     return [];
   }
 
   const needsOuterwear = Boolean(input.weather && input.weather.feelsLike <= 14);
   const candidates: OutfitCandidate[] = [];
 
-  for (const top of tops) {
-    for (const bottom of bottoms) {
+  for (const top of [...tops, ...onePieces]) {
+    for (const bottom of top.slot === "one_piece" ? [undefined] : bottoms) {
       for (const shoe of shoes) {
         const outerOptions: Array<ClothingItem | undefined> = needsOuterwear
           ? outerwear.length > 0
@@ -38,7 +43,7 @@ export function generateOutfitCandidates(input: GeneratorInput): OutfitCandidate
           ];
 
           for (const accessory of accessoryOptions) {
-            const ids = [top.id, bottom.id, shoe.id, outer?.id, accessory?.id].filter(
+            const ids = [top.id, bottom?.id, shoe.id, outer?.id, accessory?.id].filter(
               (id): id is string => Boolean(id),
             );
             if (
@@ -75,15 +80,7 @@ export function generateOutfitCandidates(input: GeneratorInput): OutfitCandidate
   const unique: OutfitCandidate[] = [];
   const seen = new Set<string>();
   for (const candidate of candidates) {
-    const key = outfitSignature(
-      [
-        candidate.top.id,
-        candidate.bottom.id,
-        candidate.shoes.id,
-        candidate.outerwear?.id,
-        candidate.accessory?.id,
-      ].filter((id): id is string => Boolean(id)),
-    );
+    const key = outfitSignature(candidatePieces(candidate).map((piece) => piece.id));
     if (seen.has(key)) {
       continue;
     }

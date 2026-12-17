@@ -9,11 +9,43 @@
   "exports": {
     ".": {
       "types": "./dist/index.d.ts",
-      "import": "./dist/index.js"
+      "import": "./dist/index.js",
+      "default": "./dist/index.js"
     },
     "./contracts": {
       "types": "./dist/contracts/index.d.ts",
-      "import": "./dist/contracts/index.js"
+      "import": "./dist/contracts/index.js",
+      "default": "./dist/contracts/index.js"
+    },
+    "./state": {
+      "types": "./dist/state.d.ts",
+      "import": "./dist/state.js",
+      "default": "./dist/state.js"
+    },
+    "./client": {
+      "types": "./dist/client.d.ts",
+      "import": "./dist/client.js",
+      "default": "./dist/client.js"
+    },
+    "./wardrobe": {
+      "types": "./dist/wardrobe.d.ts",
+      "import": "./dist/wardrobe.js",
+      "default": "./dist/wardrobe.js"
+    },
+    "./copy": {
+      "types": "./dist/copy.d.ts",
+      "import": "./dist/copy.js",
+      "default": "./dist/copy.js"
+    },
+    "./snapshots": {
+      "types": "./dist/snapshots.d.ts",
+      "import": "./dist/snapshots.js",
+      "default": "./dist/snapshots.js"
+    },
+    "./media-cache": {
+      "types": "./dist/media-cache.d.ts",
+      "import": "./dist/media-cache.js",
+      "default": "./dist/media-cache.js"
     }
   },
   "scripts": {

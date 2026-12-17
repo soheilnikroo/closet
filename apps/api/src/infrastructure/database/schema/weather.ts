@@ -19,4 +19,4 @@ export const weatherSnapshotsTable = pgTable("weather_snapshots", {
   fetchedAt: timestamp("fetched_at", { withTimezone: true }).notNull().defaultNow(),
 });
 
-export type WeatherSnapshotRow = typeof weatherSnapshotsTable.$inferSelect;
+export type { WeatherSnapshotRow } from "./weather.types.js";

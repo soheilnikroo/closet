@@ -8,5 +8,4 @@ export {
   pressableCard,
   staggerContainer,
   staggerItem,
-  navIndicator,
 } from "@/shared/lib/motion/presets.js";

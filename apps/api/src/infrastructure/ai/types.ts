@@ -1,4 +1,4 @@
-import type { DetectedGarment } from "@closet/shared";
+import type { ClothingItem, DetectedGarment } from "@closet/shared";
 
 export type VisionAnalyzeInput = {
   imageBytes: Uint8Array;
@@ -24,6 +24,7 @@ export type LlmProvider = {
   parseStylistIntent: (message: string, locale: "en-GB" | "fa-IR") => Promise<StylistIntent>;
   explainOutfit: (input: {
     itemNames: string[];
+    pieces?: ClothingItem[];
     weatherSummary: string | null;
     occasion: string | null;
     locale: "en-GB" | "fa-IR";

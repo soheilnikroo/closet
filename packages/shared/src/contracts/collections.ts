@@ -27,8 +27,21 @@ export const collectionResponseSchema = z.object({ collection: collectionSchema 
 export const collectionDetailSchema = collectionResponseSchema.extend({
   outfits: z.array(recommendationSchema),
 });
-export type OutfitCollection = z.infer<typeof collectionSchema>;
-export type CollectionInput = z.input<typeof collectionInputSchema>;
-export type CreateCollection = z.input<typeof createCollectionSchema>;
-export type SaveCollectionOutfit = z.input<typeof saveCollectionOutfitSchema>;
-export type CollectionDetail = z.infer<typeof collectionDetailSchema>;
+
+export const manualOutfitSchema = z.object({
+  name: z.string().trim().min(1).max(100),
+  itemIds: z.array(z.string().uuid()).min(2).max(6),
+  destination: z.union([
+    z.object({ id: z.string().uuid() }),
+    z.object({ name: collectionInputSchema.shape.name }),
+  ]),
+});
+
+export type {
+  OutfitCollection,
+  CollectionInput,
+  CreateCollection,
+  SaveCollectionOutfit,
+  CollectionDetail,
+  ManualOutfit,
+} from "./collections.types.js";

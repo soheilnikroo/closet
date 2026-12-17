@@ -63,4 +63,4 @@ export const IRAN_CITIES = [
     longitude: 49.5832,
     timezone: "Asia/Tehran",
   },
-] as const;
+];

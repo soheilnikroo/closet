@@ -1,3 +1,4 @@
+import type { Transition, MotionProps } from "motion/react";
 export const motionDurations = {
   short1: 0.05,
   short2: 0.1,
@@ -9,30 +10,30 @@ export const motionDurations = {
   medium4: 0.4,
   long1: 0.45,
   long2: 0.5,
-} as const;
+};
 
 export const motionEasings = {
-  standard: [0.2, 0, 0, 1] as const,
-  emphasized: [0.2, 0, 0, 1] as const,
-  emphasizedDecelerate: [0.05, 0.7, 0.1, 1] as const,
-  emphasizedAccelerate: [0.3, 0, 0.8, 0.15] as const,
-} as const;
+  standard: [0.2, 0, 0, 1] satisfies [number, number, number, number],
+  emphasized: [0.2, 0, 0, 1] satisfies [number, number, number, number],
+  emphasizedDecelerate: [0.05, 0.7, 0.1, 1] satisfies [number, number, number, number],
+  emphasizedAccelerate: [0.3, 0, 0.8, 0.15] satisfies [number, number, number, number],
+};
 
-export const softSpring = {
-  type: "spring" as const,
+export const softSpring: Transition = {
+  type: "spring",
   stiffness: 520,
   damping: 32,
   mass: 0.8,
 };
 
-export const snappySpring = {
-  type: "spring" as const,
+export const snappySpring: Transition = {
+  type: "spring",
   stiffness: 640,
   damping: 36,
   mass: 0.7,
 };
 
-export const fadeUp = {
+export const fadeUp: MotionProps = {
   initial: false,
   animate: { opacity: 1, y: 0 },
   exit: { opacity: 0, y: -8 },
@@ -40,19 +41,19 @@ export const fadeUp = {
     duration: motionDurations.medium2,
     ease: motionEasings.emphasizedDecelerate,
   },
-} as const;
+};
 
 export const scaleTap = {
   whileTap: { scale: 0.98 },
   transition: softSpring,
-} as const;
+};
 
 export const pressableCard = {
   whileHover: { y: -2, transition: softSpring },
   whileTap: { scale: 0.985, transition: snappySpring },
-} as const;
+};
 
-export const staggerContainer = {
+export const staggerContainer: MotionProps = {
   initial: false,
   animate: "show",
   variants: {
@@ -62,7 +63,7 @@ export const staggerContainer = {
       transition: { staggerChildren: 0.025 },
     },
   },
-} as const;
+};
 
 export const staggerItem = {
   variants: {
@@ -75,14 +76,5 @@ export const staggerItem = {
         ease: motionEasings.emphasizedDecelerate,
       },
     },
-  },
-} as const;
-
-export const navIndicator = {
-  layoutId: "bottom-nav-indicator",
-  transition: {
-    type: "spring" as const,
-    stiffness: 460,
-    damping: 34,
   },
 };

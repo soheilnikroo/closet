@@ -8,6 +8,7 @@ export const apiErrorCodeSchema = z.enum([
   "conflict",
   "service_unavailable",
   "internal_error",
+  "rate_limited",
   "wardrobe_too_limited",
   "media_processing_failed",
   "media_not_ready",
@@ -21,5 +22,4 @@ export const apiErrorSchema = z.object({
   }),
 });
 
-export type ApiErrorCode = z.infer<typeof apiErrorCodeSchema>;
-export type ApiError = z.infer<typeof apiErrorSchema>;
+export type { ApiErrorCode, ApiError } from "./api-error.types.js";

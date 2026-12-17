@@ -1,0 +1,22 @@
+{
+  "cli": { "appVersionSource": "remote" },
+  "build": {
+    "development": {
+      "environment": "development",
+      "developmentClient": true,
+      "distribution": "internal",
+      "env": { "EXPO_PUBLIC_AUTH_PROVIDER": "mock" }
+    },
+    "preview": {
+      "environment": "preview",
+      "distribution": "internal",
+      "env": { "EXPO_PUBLIC_AUTH_PROVIDER": "clerk" },
+      "android": { "buildType": "apk" }
+    },
+    "production": {
+      "environment": "production",
+      "autoIncrement": true,
+      "env": { "EXPO_PUBLIC_AUTH_PROVIDER": "clerk" }
+    }
+  }
+}

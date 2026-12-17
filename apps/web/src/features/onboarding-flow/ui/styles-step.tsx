@@ -1,36 +1,61 @@
-import { motion } from "motion/react";
+import * as motion from "motion/react-m";
 
 import { STYLE_OPTIONS } from "@/features/onboarding-flow/onboarding-flow.constants.js";
 import type { StylesStepProps } from "@/features/onboarding-flow/ui/onboarding-step.types.js";
 import { fadeUp } from "@/shared/lib";
-import { Button, Card, Chip } from "@/shared/ui";
+import { Button } from "@/shared/ui";
+import { ClothingChoices } from "@/shared/ui/clothing-preference.js";
 
-export function StylesStep({ busy, t, styles, onToggle, onContinue, onSkip }: StylesStepProps) {
+export function StylesStep({
+  busy,
+  t,
+  styles,
+  preference,
+  setPreference,
+  onToggle,
+  onContinue,
+  onSkip,
+}: StylesStepProps) {
   return (
     <motion.div key="styles" {...fadeUp}>
-      <Card elevated className="space-y-4">
-        <h2 className="font-display text-2xl font-semibold">{t("onboarding.stylesTitle")}</h2>
-        <p className="text-sm text-on-surface-variant">{t("onboarding.stylesHint")}</p>
-        <div className="flex flex-wrap gap-2">
-          {STYLE_OPTIONS.map((option) => (
-            <Chip
+      <section className="setup-step">
+        <h1>{t("onboarding.stylesTitle")}</h1>
+        <p>{t("onboarding.stylesHint")}</p>
+        <ClothingChoices value={preference} choose={setPreference} disabled={busy} />
+        <div className="style-choices">
+          {STYLE_OPTIONS.map((option, index) => (
+            <button
+              type="button"
+              disabled={busy}
               key={option.id}
-              selected={styles.includes(option.id)}
+              aria-pressed={styles.includes(option.id)}
               onClick={() => onToggle(option.id)}
             >
-              {t(option.labelKey)}
-            </Chip>
+              <img alt="" src={"/catalog/piece-" + [1, 0, 10, 8, 5, 4, 6][index] + ".webp"} />
+              <span>{t(option.labelKey)}</span>
+              <svg
+                aria-hidden="true"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2.4"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              >
+                <path d="M5 12l5 5L19 7" />
+              </svg>
+            </button>
           ))}
         </div>
-        <div className="flex gap-2">
-          <Button fullWidth disabled={busy} onClick={onContinue}>
+        <div className="setup-buttons">
+          <Button fullWidth size="lg" disabled={busy} onClick={onContinue}>
             {t("common.continue")}
           </Button>
-          <Button fullWidth variant="text" disabled={busy} onClick={onSkip}>
+          <Button variant="text" disabled={busy} onClick={onSkip}>
             {t("common.skip")}
           </Button>
         </div>
-      </Card>
+      </section>
     </motion.div>
   );
 }

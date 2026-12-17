@@ -1,33 +1,36 @@
-import { motion } from "motion/react";
+import { useTransform, useReducedMotion } from "motion/react";
+import * as motion from "motion/react-m";
 
 import type { SwipeBadgesProps } from "@/features/outfit-card/ui/swipe-badges.types.js";
-
-export function SwipeBadges({
-  likeLabel,
-  dislikeLabel,
-  likeOpacity,
-  dislikeOpacity,
-}: SwipeBadgesProps) {
+export function SwipeBadges({ x, threshold }: SwipeBadgesProps) {
+  const reduce = useReducedMotion();
+  const like = useTransform(x, [8, threshold], [0, 1]);
+  const pass = useTransform(x, [-threshold, -8], [1, 0]);
+  const scale = useTransform(x, [-threshold, 0, threshold], [1, 0.78, 1]);
   return (
-    <>
+    <div dir="ltr" className="swipe-cues" aria-hidden="true">
       <motion.div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-x-4 top-5 z-20 flex justify-start"
-        style={{ opacity: likeOpacity }}
+        className="swipe-cue positive"
+        style={{ opacity: like, scale: reduce ? 1 : scale }}
       >
-        <span className="rounded-full bg-primary px-3 py-1 text-xs font-bold tracking-wide text-on-primary uppercase shadow-elevation-2">
-          {likeLabel}
-        </span>
+        <svg viewBox="0 0 24 24" fill="currentColor">
+          <path d="M12 21 3.8 13C-2 7 6-1 12 6c6-7 14 1 8.2 7Z" />
+        </svg>
       </motion.div>
       <motion.div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-x-4 top-5 z-20 flex justify-end"
-        style={{ opacity: dislikeOpacity }}
+        className="swipe-cue negative"
+        style={{ opacity: pass, scale: reduce ? 1 : scale }}
       >
-        <span className="rounded-full bg-inverse-surface px-3 py-1 text-xs font-bold tracking-wide text-inverse-on-surface uppercase shadow-elevation-2">
-          {dislikeLabel}
-        </span>
+        <svg
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          strokeLinecap="round"
+          strokeWidth="3.3"
+        >
+          <path d="M5 5l14 14M19 5 5 19" />
+        </svg>
       </motion.div>
-    </>
+    </div>
   );
 }

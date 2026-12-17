@@ -7,6 +7,7 @@ import type {
   StylistIntent,
   VisionProvider,
 } from "@/infrastructure/ai/types.js";
+import { CLOTHING_CATEGORIES } from "@/infrastructure/database/seeds/clothing-categories.js";
 import type { Env } from "@/shared/config/index.js";
 import { serviceUnavailable } from "@/shared/errors/index.js";
 
@@ -72,7 +73,8 @@ async function openAiJson<T>(
       throw new Error("OpenAI response missing content");
     }
 
-    return parse(JSON.parse(content) as unknown);
+    const parsed: unknown = JSON.parse(content);
+    return parse(parsed);
   } catch {
     // Never expose upstream response bodies, credentials or schema internals to the client.
     throw serviceUnavailable(
@@ -96,8 +98,7 @@ export function createOpenAiVisionProvider(env: Env): VisionProvider {
         [
           {
             role: "system",
-            content:
-              "You detect clothing garments in photos. Return JSON { garments: DetectedGarment[] }. Each garment needs tempId, categorySlug (t-shirt|shirt|blouse|sweater|hoodie|jeans|trousers|skirt|shorts|sneakers|boots|loafers|sandals|jacket|coat|blazer|scarf|bag|hat|belt), name, primaryColor, colors, pattern, styleTags, seasons, material, formality, fit, warmthLevel 1-5, confidence 0-1. Detect multiple garments when present.",
+            content: `You detect clothing garments in photos. Return JSON { garments: DetectedGarment[] }. Each garment needs tempId, categorySlug (${CLOTHING_CATEGORIES.map((c) => c.slug).join("|")}), name, primaryColor, colors, pattern, styleTags, seasons, material, formality, fit, warmthLevel 1-5, confidence 0-1. Detect multiple garments when present.`,
           },
           {
             role: "user",

@@ -29,6 +29,13 @@
       "when": 1794386582534,
       "tag": "0003_harsh_zarda",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1797527482533,
+      "tag": "0004_clothing_categories",
+      "breakpoints": true
     }
   ]
 }

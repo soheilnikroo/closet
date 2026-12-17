@@ -3,17 +3,11 @@ import { meResponseSchema } from "@closet/shared";
 import type { FastifyInstance } from "fastify";
 
 import { ensureUserFromClerkId } from "@/modules/users/ensure-user.js";
-import type { UsersService } from "@/modules/users/users-service.js";
-import { getAuthFromRequest, type AuthGetter } from "@/shared/auth/index.js";
+import { getAuthFromRequest } from "@/shared/auth/index.js";
 import { usesMockAuth } from "@/shared/auth/provider.js";
-import type { Env } from "@/shared/config/index.js";
 import { unauthorized } from "@/shared/errors/index.js";
 
-export type UsersRoutesDeps = {
-  usersService: UsersService;
-  env: Env;
-  getAuth?: AuthGetter;
-};
+import type { UsersRoutesDeps } from "./users-routes.types.js";
 
 export async function registerUsersRoutes(
   app: FastifyInstance,
@@ -63,3 +57,5 @@ export async function registerUsersRoutes(
     return reply.send(payload);
   });
 }
+
+export type { UsersRoutesDeps } from "./users-routes.types.js";

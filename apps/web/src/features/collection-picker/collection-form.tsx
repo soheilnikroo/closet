@@ -1,38 +1,23 @@
-import { collectionInputSchema, type CollectionInput } from "@closet/shared";
-import { useState } from "react";
 import { useTranslation } from "react-i18next";
 
 import { Button, TextField } from "@/shared/ui";
 import { SelectField } from "@/shared/ui/select-field/select-field.js";
 
-export function CollectionForm({
-  initial,
-  busy,
-  submitLabel,
-  onSubmit,
-}: {
-  initial?: CollectionInput;
-  busy: boolean;
-  submitLabel: string;
-  onSubmit: (value: CollectionInput) => void;
-}) {
+import type { CollectionFormProps } from "./collection-form.types.js";
+import { useCollectionForm } from "./use-collection-form.js";
+
+export function CollectionForm({ initial, busy, submitLabel, onSubmit }: CollectionFormProps) {
   const { t } = useTranslation();
-  const [value, setValue] = useState<CollectionInput>(
-    initial ?? { name: "", color: "forest", season: "any" },
+  const { value, setValue, error, submit, chooseSeason, seasons, colors } = useCollectionForm(
+    initial,
+    onSubmit,
   );
-  const [error, setError] = useState("");
   return (
     <form
       className="space-y-5"
       onSubmit={(event) => {
         event.preventDefault();
-        const result = collectionInputSchema.safeParse(value);
-        if (!result.success) {
-          setError(t("collections.nameRequired"));
-          return;
-        }
-        setError("");
-        onSubmit(result.data);
+        submit();
       }}
     >
       <TextField
@@ -44,7 +29,7 @@ export function CollectionForm({
         onChange={(event) => setValue({ ...value, name: event.target.value })}
         errorText={error || undefined}
       />
-      <p className="md-body-medium text-on-surface-variant">{t("collections.onlyName")}</p>
+
       <details className="collection-form-options">
         <summary className="md-state-layer md-label-large min-h-12 cursor-pointer py-3 text-primary">
           {t("collections.customize")}
@@ -68,14 +53,9 @@ export function CollectionForm({
           <SelectField
             label={t("collections.season")}
             value={value.season ?? "any"}
-            onValueChange={(selectedValue) =>
-              setValue({
-                ...value,
-                season: collectionInputSchema.shape.season.parse(selectedValue),
-              })
-            }
+            onValueChange={chooseSeason}
           >
-            {["any", "spring", "summer", "autumn", "winter"].map((season) => (
+            {seasons.map((season) => (
               <option key={season} value={season}>
                 {t(`collections.seasons.${season}`)}
               </option>
@@ -84,7 +64,7 @@ export function CollectionForm({
           <fieldset>
             <legend className="md-body-medium mb-2">{t("collections.color")}</legend>
             <div className="flex flex-wrap gap-2">
-              {(["forest", "sage", "sand", "sky", "rose"] as const).map((color) => (
+              {colors.map((color) => (
                 <button
                   key={color}
                   type="button"

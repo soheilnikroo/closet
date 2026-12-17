@@ -19,6 +19,8 @@ export const outfitItemRoleEnum = pgEnum("outfit_item_role", [
   "shoes",
   "outerwear",
   "accessory",
+  "one_piece",
+  "essentials",
 ]);
 
 export const recommendationTypeEnum = pgEnum("recommendation_type", [
@@ -103,6 +105,4 @@ export const outfitFeedbackTable = pgTable("outfit_feedback", {
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
 });
 
-export type OccasionRow = typeof occasionsTable.$inferSelect;
-export type OutfitRow = typeof outfitsTable.$inferSelect;
-export type OutfitRecommendationRow = typeof outfitRecommendationsTable.$inferSelect;
+export type { OccasionRow, OutfitRow, OutfitRecommendationRow } from "./styling.types.js";

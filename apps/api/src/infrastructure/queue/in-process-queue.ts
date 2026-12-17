@@ -1,9 +1,4 @@
-export type JobHandler = (payload: Record<string, unknown>) => Promise<void>;
-
-export type InProcessJobQueue = {
-  enqueue: (jobName: string, payload: Record<string, unknown>) => Promise<string>;
-  register: (jobName: string, handler: JobHandler) => void;
-};
+import type { JobHandler, InProcessJobQueue } from "./in-process-queue.types.js";
 
 export function createInProcessJobQueue(): InProcessJobQueue {
   const handlers = new Map<string, JobHandler>();
@@ -33,3 +28,5 @@ export function createInProcessJobQueue(): InProcessJobQueue {
     },
   };
 }
+
+export type { JobHandler, InProcessJobQueue } from "./in-process-queue.types.js";

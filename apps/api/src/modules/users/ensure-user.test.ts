@@ -1,5 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 
+import { testEnv } from "@/shared/config/test-env.js";
+
 vi.mock("@clerk/fastify", () => ({
   createClerkClient: () => ({
     users: {
@@ -18,7 +20,6 @@ vi.mock("@clerk/fastify", () => ({
 }));
 
 import { ensureUserFromClerkId } from "@/modules/users/ensure-user.js";
-import type { Env } from "@/shared/config/index.js";
 
 describe("ensureUserFromClerkId", () => {
   it("throws when unauthenticated", async () => {
@@ -26,7 +27,7 @@ describe("ensureUserFromClerkId", () => {
       ensureUserFromClerkId(
         null,
         { getByClerkUserId: vi.fn(), upsertFromClerk: vi.fn() },
-        {} as Env,
+        testEnv({}),
       ),
     ).rejects.toThrow(/Authentication required/);
   });
@@ -39,7 +40,7 @@ describe("ensureUserFromClerkId", () => {
         getByClerkUserId: vi.fn().mockResolvedValue(existing),
         upsertFromClerk: vi.fn(),
       },
-      {} as Env,
+      testEnv({}),
     );
     expect(result).toBe(existing);
   });
@@ -52,10 +53,10 @@ describe("ensureUserFromClerkId", () => {
         getByClerkUserId: vi.fn().mockResolvedValue(null),
         upsertFromClerk,
       },
-      {
+      testEnv({
         CLERK_SECRET_KEY: "sk_test_x",
         CLERK_PUBLISHABLE_KEY: "pk_test_x",
-      } as Env,
+      }),
     );
     expect(result.id).toBe("u2");
     expect(upsertFromClerk).toHaveBeenCalledOnce();

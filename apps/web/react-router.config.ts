@@ -4,6 +4,7 @@ import { rebuildPwaServiceWorker } from "./scripts/fix-pwa-precache.mjs";
 
 export default {
   ssr: false,
+  buildDirectory: process.env.CLOSET_MOCK_BUILD === "1" ? "build/mock" : "build",
   appDirectory: "app",
   // SPA + PWA: load the full route tree with the shell so offline nav
   // does not depend on lazy /__manifest fetches.

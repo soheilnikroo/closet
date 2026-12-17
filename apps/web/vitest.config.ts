@@ -14,6 +14,8 @@ export default defineConfig({
     },
   },
   test: {
+    // The full check runs the browser and server suites concurrently with Postgres.
+    maxWorkers: process.env["CLOSET_EXPO_E2E"] === "1" ? 2 : undefined,
     environment: "jsdom",
     setupFiles: ["./src/shared/testing/setup.ts"],
     include: ["src/**/*.test.{ts,tsx}"],

@@ -1,10 +1,8 @@
-import type { ClosetSlot } from "@/pages/closet-page/closet-page.types.js";
-
+import type { ClothingItem } from "@closet/shared";
+import type { Filters } from "@closet/shared/wardrobe";
+export type { Filters };
 export type SlotFiltersProps = {
-  slots: readonly ClosetSlot[];
-  slotFilter: ClosetSlot | null;
-  allLabel: string;
-  slotLabel: (slot: ClosetSlot) => string;
-  onSelectAll: () => void;
-  onSelectSlot: (slot: ClosetSlot) => void;
+  items: ClothingItem[];
+  filters: Filters;
+  onApply: (filters: Filters) => void;
 };

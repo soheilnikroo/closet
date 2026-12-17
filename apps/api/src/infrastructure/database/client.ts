@@ -3,8 +3,6 @@ import postgres from "postgres";
 
 import * as schema from "@/infrastructure/database/schema/index.js";
 
-export type Database = ReturnType<typeof createDatabase>;
-
 export function createDatabase(databaseUrl: string) {
   const client = postgres(databaseUrl, {
     max: 10,
@@ -12,3 +10,5 @@ export function createDatabase(databaseUrl: string) {
 
   return drizzle(client, { schema });
 }
+
+export type { Database } from "./client.types.js";

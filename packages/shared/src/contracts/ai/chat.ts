@@ -29,6 +29,4 @@ export const aiProcessingJobSchema = z.object({
   completedAt: z.string().datetime().nullable(),
 });
 
-export type StylistChatRequest = z.infer<typeof stylistChatRequestSchema>;
-export type StylistChatResponse = z.infer<typeof stylistChatResponseSchema>;
-export type AiProcessingJob = z.infer<typeof aiProcessingJobSchema>;
+export type { StylistChatRequest, StylistChatResponse, AiProcessingJob } from "./chat.types.js";

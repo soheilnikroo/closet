@@ -17,8 +17,15 @@ export const productSchema = z.object({
   color: z.string(),
   imageUrl: z.string(),
   styleTags: z.array(z.string()),
+  demoOffer: z
+    .object({
+      brand: z.string(),
+      seller: z.string(),
+      priceRial: z.number().int().positive(),
+      sizes: z.string(),
+    })
+    .optional(),
 });
-export type Product = z.infer<typeof productSchema>;
 
 export const discoverGapsResponseSchema = z.object({
   gaps: z.array(wardrobeGapSchema),
@@ -26,5 +33,4 @@ export const discoverGapsResponseSchema = z.object({
   itemCount: z.number().int().nonnegative(),
 });
 
-export type WardrobeGap = z.infer<typeof wardrobeGapSchema>;
-export type DiscoverGapsResponse = z.infer<typeof discoverGapsResponseSchema>;
+export type { Product, WardrobeGap, DiscoverGapsResponse } from "./gaps.types.js";

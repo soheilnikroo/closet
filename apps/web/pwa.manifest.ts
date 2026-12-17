@@ -41,7 +41,7 @@ export const pwaManifest = {
       purpose: "maskable",
     },
   ],
-} as const satisfies Partial<ManifestOptions>;
+} satisfies Partial<ManifestOptions>;
 
 export const pwaIncludeAssets = [
   "favicon.ico",
@@ -51,7 +51,7 @@ export const pwaIncludeAssets = [
   "pwa-192x192.png",
   "pwa-512x512.png",
   "maskable-icon-512x512.png",
-] as const;
+];
 
 /** Paths the service worker must never hijack (API + health). */
 export const pwaNavigateFallbackDenylist = [/^\/v1\//, /^\/health(?:\/|$)/];

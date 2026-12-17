@@ -7,6 +7,21 @@ const dir = root.pathname;
 const manifest = JSON.parse(readFileSync(join(dir, "manifest.webmanifest"), "utf8"));
 const html = readFileSync(join(dir, "index.html"), "utf8");
 const sw = readFileSync(join(dir, "sw.js"), "utf8");
+const persian = JSON.parse(readFileSync(join(dir, "manifest-fa.webmanifest"), "utf8"));
+assert.equal(persian.name, "کمدمن");
+assert.equal(persian.short_name, persian.name);
+assert.equal(persian.lang, "fa-IR");
+assert.equal(persian.dir, "rtl");
+for (const field of ["scope", "start_url", "id", "icons", "display"]) {
+  assert.deepEqual(persian[field], manifest[field], "Inconsistent manifest field " + field);
+}
+for (const resource of [
+  "manifest.webmanifest",
+  "manifest-fa.webmanifest",
+  ...manifest.icons.map((icon) => icon.src),
+]) {
+  assert(sw.includes('url:"' + resource + '"'), "Offline asset missing from precache: " + resource);
+}
 assert.equal(manifest.display, "standalone");
 assert.equal(manifest.start_url, "/today");
 assert.equal(manifest.scope, "/");

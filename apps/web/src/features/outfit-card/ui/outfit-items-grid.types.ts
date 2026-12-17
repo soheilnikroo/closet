@@ -1,5 +1,8 @@
-import type { Recommendation } from "@closet/shared";
+import type { OutfitItem } from "@closet/shared";
 
 export type OutfitItemsGridProps = {
-  items: Recommendation["outfit"]["items"];
+  items: OutfitItem[];
+  busy?: boolean;
+  onInspect: (entry: OutfitItem) => void;
+  showNames?: boolean;
 };

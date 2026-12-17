@@ -32,6 +32,8 @@ export const clothingSlotEnum = pgEnum("clothing_slot", [
   "shoes",
   "outerwear",
   "accessory",
+  "one_piece",
+  "essentials",
 ]);
 export const analysisStatusEnum = pgEnum("analysis_status", ["pending", "succeeded", "failed"]);
 
@@ -127,7 +129,9 @@ export const clothingItemAnalysesTable = pgTable("clothing_item_analyses", {
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
 });
 
-export type WardrobeRow = typeof wardrobesTable.$inferSelect;
-export type ClothingCategoryRow = typeof clothingCategoriesTable.$inferSelect;
-export type ClothingItemRow = typeof clothingItemsTable.$inferSelect;
-export type MediaAssetRow = typeof mediaAssetsTable.$inferSelect;
+export type {
+  WardrobeRow,
+  ClothingCategoryRow,
+  ClothingItemRow,
+  MediaAssetRow,
+} from "./wardrobe.types.js";

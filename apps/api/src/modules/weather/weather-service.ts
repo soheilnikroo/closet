@@ -1,46 +1,15 @@
-import type { WeatherSnapshot } from "@closet/shared";
 import { desc, eq } from "drizzle-orm";
 
-import {
-  citiesTable,
-  weatherSnapshotsTable,
-  type Database,
-} from "@/infrastructure/database/index.js";
-import type { WeatherClient } from "@/infrastructure/weather/index.js";
+import { citiesTable, weatherSnapshotsTable } from "@/infrastructure/database/index.js";
 import { notFound } from "@/shared/errors/index.js";
+
+import type { WeatherService } from "./weather-service.types.js";
+import type { WeatherServiceDeps } from "./weather-service.types.js";
+import { mapSnapshot } from "./weather-service.utils.js";
 
 const CACHE_MS = 45 * 60 * 1000;
 
-export type WeatherService = {
-  getForCity: (cityId: string) => Promise<WeatherSnapshot>;
-  getForUserCity: (cityId: string | null) => Promise<WeatherSnapshot | null>;
-};
-
-function mapSnapshot(
-  row: typeof weatherSnapshotsTable.$inferSelect,
-  cityName: string,
-): WeatherSnapshot {
-  return {
-    id: row.id,
-    cityId: row.cityId,
-    cityName,
-    temperature: row.temperature,
-    feelsLike: row.feelsLike,
-    minTemperature: row.minTemperature,
-    maxTemperature: row.maxTemperature,
-    precipitationProbability: row.precipitationProbability,
-    windSpeed: row.windSpeed,
-    humidity: row.humidity,
-    condition: row.condition,
-    forecastAt: row.forecastAt.toISOString(),
-    fetchedAt: row.fetchedAt.toISOString(),
-  };
-}
-
-export function createWeatherService(deps: {
-  db: Database;
-  weatherClient: WeatherClient;
-}): WeatherService {
+export function createWeatherService(deps: WeatherServiceDeps): WeatherService {
   const { db, weatherClient } = deps;
 
   return {
@@ -106,3 +75,5 @@ export function createWeatherService(deps: {
     },
   };
 }
+
+export type { WeatherService } from "./weather-service.types.js";

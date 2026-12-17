@@ -7,26 +7,15 @@ import {
   meResponseSchema,
   citySchema,
 } from "@closet/shared";
-import { eq } from "drizzle-orm";
 import type { FastifyInstance } from "fastify";
 import { z } from "zod";
 
-import { usersTable, type Database } from "@/infrastructure/database/index.js";
 import { ensureUserFromClerkId } from "@/modules/users/ensure-user.js";
-import type { ProfileService } from "@/modules/users/profile-service.js";
 import { mapUserRowToUser } from "@/modules/users/user-mapper.js";
-import type { UsersService } from "@/modules/users/users-service.js";
-import { getAuthFromRequest, type AuthGetter } from "@/shared/auth/index.js";
-import type { Env } from "@/shared/config/index.js";
+import { getAuthFromRequest } from "@/shared/auth/index.js";
 import { validationError } from "@/shared/errors/index.js";
 
-export type ProfileRoutesDeps = {
-  db: Database;
-  env: Env;
-  usersService: UsersService;
-  profileService: ProfileService;
-  getAuth?: AuthGetter;
-};
+import type { ProfileRoutesDeps } from "./profile-routes.types.js";
 
 export async function registerProfileRoutes(
   app: FastifyInstance,
@@ -42,17 +31,7 @@ export async function registerProfileRoutes(
       throw validationError("Invalid profile update", parsed.error.issues);
     }
 
-    const updated = await deps.db
-      .update(usersTable)
-      .set({
-        ...(parsed.data.displayName !== undefined ? { displayName: parsed.data.displayName } : {}),
-        ...(parsed.data.locale !== undefined ? { locale: parsed.data.locale } : {}),
-        updatedAt: new Date(),
-      })
-      .where(eq(usersTable.id, user.id))
-      .returning();
-
-    const row = updated[0];
+    const row = await deps.updateIdentity(user.id, parsed.data);
     if (!row) {
       throw validationError("Unable to update user");
     }
@@ -107,3 +86,5 @@ export async function registerProfileRoutes(
     return reply.send(z.object({ cities: z.array(citySchema) }).parse({ cities }));
   });
 }
+
+export type { ProfileRoutesDeps } from "./profile-routes.types.js";

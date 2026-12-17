@@ -1,4 +1,5 @@
-import { render, screen, waitFor } from "@testing-library/react";
+import type { Recommendation } from "@closet/shared";
+import { screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { I18nextProvider } from "react-i18next";
 import { MemoryRouter } from "react-router";
@@ -7,18 +8,19 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { TodayPage } from "@/pages/today-page/today-page.js";
 import { i18n, initI18n } from "@/shared/i18n/i18n.js";
 import { createMockApiClient } from "@/shared/testing/mock-api.js";
+import { renderWithState as render } from "@/shared/testing/render-with-state.js";
 
-const recommendation = {
+const recommendation: Recommendation = {
   id: "00000000-0000-4000-8000-000000000030",
   outfit: {
     id: "00000000-0000-4000-8000-000000000031",
     name: "Smart casual",
     description: null,
-    style: "casual" as const,
+    style: "casual",
     createdAt: "2026-11-01T10:00:00.000Z",
     items: [],
   },
-  recommendationType: "daily" as const,
+  recommendationType: "daily",
   occasionId: null,
   occasionName: null,
   score: 0.8,
@@ -78,11 +80,12 @@ describe("TodayPage feedback", () => {
       </MemoryRouter>,
     );
 
-    expect(await screen.findByText(/a clean everyday combination/i)).toBeInTheDocument();
-    await waitFor(() => expect(screen.getByRole("button", { name: /not for me/i })).toBeEnabled());
-    await user.click(screen.getByRole("button", { name: /not for me/i }));
-    await waitFor(() => expect(screen.getByRole("button", { name: /^save$/i })).toBeEnabled());
-    await user.click(screen.getByRole("button", { name: /^save$/i }));
+    await user.click(await screen.findByRole("button", { name: "Dislike" }));
+    await waitFor(() => expect(mockApi.submitFeedback).toHaveBeenCalledTimes(1));
+    await waitFor(() =>
+      expect(screen.getByRole("button", { name: "Add to collection" })).toBeEnabled(),
+    );
+    await user.click(screen.getByRole("button", { name: "Add to collection" }));
     await user.click(await screen.findByRole("button", { name: /Weekend/ }));
     expect(mockApi.submitFeedback).toHaveBeenCalledTimes(1);
     expect(mockApi.saveCollectionOutfit).toHaveBeenCalledWith(

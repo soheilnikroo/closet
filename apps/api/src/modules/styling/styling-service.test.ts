@@ -81,6 +81,11 @@ describe("createStylingService", () => {
 
     await stylingService.submitFeedback(userId, primary.id, { action: "like" });
 
+    await stylingService.submitFeedback(userId, primary.id, { action: "worn" });
+    const progress = await stylingService.getToday(userId);
+    expect(new Set(progress.recentPieceIds)).toEqual(
+      new Set(primary.outfit.items.map((item) => item.clothingItemId)),
+    );
     const regenerated = await stylingService.createRecommendations(userId, {
       regenerate: true,
       occasionSlug: "university",
@@ -100,6 +105,26 @@ describe("createStylingService", () => {
       role: "top",
     });
     expect(replaced.id).toBeTruthy();
+    const unchanged = (items: typeof replaced.outfit.items) =>
+      new Set(items.filter((item) => item.role !== "top").map((item) => item.clothingItemId));
+    expect(unchanged(replaced.outfit.items)).toEqual(unchanged(regenerated.primary.outfit.items));
+    expect(replaced.outfit.items.some((item) => item.clothingItemId === topItemId)).toBe(false);
+
+    const scarf = (await wardrobeService.listItems(userId)).find(
+      (item) => item.slot === "accessory",
+    );
+    if (!scarf) {
+      throw new Error("Missing sample accessory");
+    }
+    const withScarf = await stylingService.createRecommendations(userId, {
+      requiredItemIds: [scarf.id],
+    });
+    await expect(
+      stylingService.replaceItem(userId, withScarf.primary.id, {
+        clothingItemId: scarf.id,
+        role: "accessory",
+      }),
+    ).rejects.toMatchObject({ code: "wardrobe_too_limited" });
 
     const ranking = vi.spyOn(outfitGenerator, "generateOutfitCandidates");
     const chat = await stylingService.chat(userId, {

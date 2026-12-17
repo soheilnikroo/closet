@@ -1,7 +1,6 @@
-import { motion } from "motion/react";
 import { NavLink } from "react-router";
 
-import { cn, navIndicator } from "@/shared/lib";
+import { cn } from "@/shared/lib";
 import type { NavigationBarProps } from "@/shared/ui/navigation-bar/navigation-bar.types.js";
 
 /**
@@ -25,6 +24,18 @@ export function NavigationBar({ items, className }: NavigationBarProps) {
             <NavLink
               to={item.to}
               prefetch="intent"
+              onClick={(event) => {
+                if (
+                  event.currentTarget.getAttribute("aria-current") === "page" &&
+                  !event.ctrlKey &&
+                  !event.metaKey &&
+                  !event.shiftKey &&
+                  !event.altKey &&
+                  event.currentTarget.pathname === window.location.pathname
+                ) {
+                  event.preventDefault();
+                }
+              }}
               className={({ isActive }) =>
                 cn(
                   "md-state-layer relative flex h-full min-h-12 touch-manipulation select-none flex-col items-center justify-center gap-1 px-2",
@@ -36,11 +47,9 @@ export function NavigationBar({ items, className }: NavigationBarProps) {
                 <>
                   <span className="relative flex h-8 w-14 items-center justify-center">
                     {isActive ? (
-                      <motion.span
-                        initial={false}
-                        className="absolute inset-x-0 inset-y-0 rounded-full bg-primary"
-                        layoutId={navIndicator.layoutId}
-                        transition={navIndicator.transition}
+                      <span
+                        className="absolute inset-0 rounded-full bg-primary"
+                        style={{ viewTransitionName: "bottom-nav-indicator" }}
                       />
                     ) : null}
                     <span

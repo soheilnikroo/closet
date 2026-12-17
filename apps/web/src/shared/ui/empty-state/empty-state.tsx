@@ -1,4 +1,4 @@
-import { motion } from "motion/react";
+import * as motion from "motion/react-m";
 
 import { cn, fadeUp } from "@/shared/lib";
 import { AnimatedScene } from "@/shared/ui/animated-scene";

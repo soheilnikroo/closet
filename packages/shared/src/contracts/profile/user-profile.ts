@@ -39,7 +39,9 @@ export const updateMeRequestSchema = z.object({
   locale: z.enum(["en-GB", "fa-IR"]).optional(),
 });
 
-export type UserProfile = z.infer<typeof userProfileSchema>;
-export type UpdateUserProfileRequest = z.infer<typeof updateUserProfileRequestSchema>;
-export type UserProfileResponse = z.infer<typeof userProfileResponseSchema>;
-export type UpdateMeRequest = z.infer<typeof updateMeRequestSchema>;
+export type {
+  UserProfile,
+  UpdateUserProfileRequest,
+  UserProfileResponse,
+  UpdateMeRequest,
+} from "./user-profile.types.js";

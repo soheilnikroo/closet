@@ -1,16 +1,15 @@
 import type { DetectedGarment, Recommendation, StyleTag } from "@closet/shared";
+import type { ClothingPreference } from "@closet/shared/wardrobe";
 
 export type SharedStepProps = {
   busy: boolean;
   t: (key: string) => string;
 };
 
-export type WelcomeStepProps = SharedStepProps & {
-  onContinue: () => void;
-};
-
 export type StylesStepProps = SharedStepProps & {
   styles: StyleTag[];
+  preference: ClothingPreference;
+  setPreference: (next: ClothingPreference) => void;
   onToggle: (style: StyleTag) => void;
   onContinue: () => void;
   onSkip: () => void;
@@ -28,11 +27,13 @@ export type CityStepProps = SharedStepProps & {
 export type ClothingStepProps = SharedStepProps & {
   onUpload: (files: FileList | null) => void;
   onSample: () => void;
+  onSkip: () => void;
 };
 
 export type ReviewStepProps = SharedStepProps & {
   detections: DetectedGarment[];
-  onConfirm: () => void;
+  onConfirm: (accepted: DetectedGarment[]) => void;
+  onBack: () => void;
 };
 
 export type FirstOutfitStepProps = SharedStepProps & {

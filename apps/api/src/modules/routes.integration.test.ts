@@ -1,3 +1,4 @@
+import type { User } from "@closet/shared";
 import Fastify from "fastify";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -6,17 +7,17 @@ import { registerStylingRoutes } from "@/modules/styling/styling-routes.js";
 import { registerProfileRoutes } from "@/modules/users/profile-routes.js";
 import { registerWardrobeRoutes } from "@/modules/wardrobe/wardrobe-routes.js";
 import { registerWeatherRoutes } from "@/modules/weather/weather-routes.js";
-import type { Env } from "@/shared/config/index.js";
+import { testEnv } from "@/shared/config/test-env.js";
 
-const user = {
+const user: User = {
   id: "00000000-0000-4000-8000-000000000001",
   clerkUserId: "user_1",
   email: "a@example.com",
   phone: null,
   displayName: "Test",
   avatarUrl: null,
-  locale: "en-GB" as const,
-  status: "active" as const,
+  locale: "en-GB",
+  status: "active",
   createdAt: "2026-11-01T10:00:00.000Z",
   updatedAt: "2026-11-01T10:00:00.000Z",
 };
@@ -212,7 +213,7 @@ const discoverService = {
   getGaps: vi.fn().mockResolvedValue({ gaps: [], itemCount: 0 }),
 };
 
-const env = {} as Env;
+const env = testEnv({});
 const getAuth = () => ({ userId: "user_1" });
 
 describe("protected route surface", () => {
@@ -222,31 +223,15 @@ describe("protected route surface", () => {
 
   it("covers profile, wardrobe, styling, weather, and discover endpoints", async () => {
     const app = Fastify();
-    const db = {
-      update: () => ({
-        set: () => ({
-          where: () => ({
-            returning: async () => [
-              {
-                id: user.id,
-                clerkUserId: user.clerkUserId,
-                email: user.email,
-                phone: user.phone,
-                displayName: "Updated",
-                avatarUrl: null,
-                locale: "fa-IR",
-                status: "active",
-                createdAt: new Date("2026-11-01T10:00:00.000Z"),
-                updatedAt: new Date("2026-11-01T10:00:00.000Z"),
-              },
-            ],
-          }),
-        }),
-      }),
-    };
-
     await registerProfileRoutes(app, {
-      db: db as never,
+      updateIdentity: async (id, input) => ({
+        ...user,
+        id,
+        displayName: input.displayName ?? user.displayName,
+        locale: input.locale ?? user.locale,
+        createdAt: new Date(user.createdAt),
+        updatedAt: new Date(user.updatedAt),
+      }),
       env,
       usersService,
       profileService,

@@ -1,116 +1,36 @@
 import {
   styleTagSchema,
-  type ClothingItem,
   type CreateRecommendationRequest,
-  type FeedbackRequest,
   type Occasion,
   type Outfit,
   type Recommendation,
   type ReplaceItemRequest,
   type StyleProfile,
-  type StylistChatRequest,
-  type StylistChatResponse,
-  type TodayResponse,
   type WeatherSnapshot,
 } from "@closet/shared";
-import { and, desc, eq } from "drizzle-orm";
+import { and, desc, eq, inArray } from "drizzle-orm";
 
-import type { AiProviders } from "@/infrastructure/ai/index.js";
 import {
+  clothingItemsTable,
   occasionsTable,
   outfitFeedbackTable,
   outfitItemsTable,
   outfitRecommendationsTable,
   outfitsTable,
-  type Database,
 } from "@/infrastructure/database/index.js";
+import { candidatePieces } from "@/modules/styling/outfit-generator/candidate.utils.js";
 import {
   generateOutfitCandidates,
   outfitSignature,
   type OutfitCandidate,
 } from "@/modules/styling/outfit-generator/index.js";
-import type { ProfileService } from "@/modules/users/profile-service.js";
-import type { WardrobeService } from "@/modules/wardrobe/wardrobe-service.js";
-import type { WeatherService } from "@/modules/weather/weather-service.js";
 import { HttpError, notFound, wardrobeTooLimited } from "@/shared/errors/index.js";
 
-export type StylingService = {
-  listOccasions: () => Promise<Occasion[]>;
-  getToday: (userId: string) => Promise<TodayResponse>;
-  createRecommendations: (
-    userId: string,
-    input: CreateRecommendationRequest,
-  ) => Promise<{ primary: Recommendation; alternatives: Recommendation[] }>;
-  submitFeedback: (
-    userId: string,
-    recommendationId: string,
-    input: FeedbackRequest,
-  ) => Promise<void>;
-  replaceItem: (
-    userId: string,
-    recommendationId: string,
-    input: ReplaceItemRequest,
-  ) => Promise<Recommendation>;
-  chat: (userId: string, input: StylistChatRequest) => Promise<StylistChatResponse>;
-};
+import type { StylingService } from "./styling-service.types.js";
+import type { StylingServiceDeps } from "./styling-service.types.js";
+import { missingClothesMessage, templateExplanation } from "./styling-service.utils.js";
 
-function missingClothesMessage(items: ClothingItem[], locale: "en-GB" | "fa-IR"): string | null {
-  const slots = new Set(items.filter((item) => item.status === "active").map((item) => item.slot));
-  const labels =
-    locale === "fa-IR"
-      ? {
-          top: "یک بالاتنه مثل پیراهن یا تیشرت",
-          bottom: "یک پایین‌تنه مثل شلوار یا دامن",
-          shoes: "یک جفت کفش",
-        }
-      : {
-          top: "a top (shirt or T-shirt)",
-          bottom: "a bottom (trousers, jeans or a skirt)",
-          shoes: "a pair of shoes",
-        };
-  const missing = (["top", "bottom", "shoes"] as const)
-    .filter((slot) => !slots.has(slot))
-    .map((slot) => labels[slot]);
-  if (!missing.length) {
-    return null;
-  }
-  return locale === "fa-IR"
-    ? `برای پیشنهاد یک ست کامل، ${missing.join(" و ")} به کمدت اضافه کن.`
-    : `Add ${missing.join(" and ")} to your closet so we can put together an outfit.`;
-}
-
-function templateExplanation(
-  candidate: OutfitCandidate,
-  weather: WeatherSnapshot | null,
-  occasionName: string | null,
-  locale: "en-GB" | "fa-IR",
-): string {
-  const names = [
-    candidate.top.name,
-    candidate.bottom.name,
-    candidate.shoes.name,
-    candidate.outerwear?.name,
-    candidate.accessory?.name,
-  ].filter(Boolean);
-
-  if (locale === "fa-IR") {
-    const weatherBit = weather ? ` مناسب برای حدود ${Math.round(weather.feelsLike)} درجه.` : "";
-    const occasionBit = occasionName ? ` مناسب ${occasionName}.` : "";
-    return `ترکیبی از ${names.join("، ")}.${occasionBit}${weatherBit}`;
-  }
-
-  const weatherBit = weather ? ` Works around ${Math.round(weather.feelsLike)}°.` : "";
-  const occasionBit = occasionName ? ` Suited to ${occasionName}.` : "";
-  return `A combination of ${names.join(", ")}.${occasionBit}${weatherBit}`;
-}
-
-export function createStylingService(deps: {
-  db: Database;
-  wardrobeService: WardrobeService;
-  profileService: ProfileService;
-  weatherService: WeatherService;
-  ai: AiProviders;
-}): StylingService {
+export function createStylingService(deps: StylingServiceDeps): StylingService {
   const { db, wardrobeService, profileService, weatherService, ai } = deps;
 
   async function loadOccasion(input: {
@@ -180,52 +100,41 @@ export function createStylingService(deps: {
   }
 
   async function recentSignatures(userId: string): Promise<Set<string>> {
-    const recs = await db
-      .select()
+    const recent = db
+      .select({ id: outfitRecommendationsTable.outfitId })
       .from(outfitRecommendationsTable)
       .where(eq(outfitRecommendationsTable.userId, userId))
       .orderBy(desc(outfitRecommendationsTable.generatedAt))
       .limit(20);
-
-    const signatures = new Set<string>();
-    for (const rec of recs) {
-      const items = await db
-        .select()
-        .from(outfitItemsTable)
-        .where(eq(outfitItemsTable.outfitId, rec.outfitId));
-      signatures.add(outfitSignature(items.map((i) => i.clothingItemId)));
+    const pieces = await db
+      .select({ outfitId: outfitItemsTable.outfitId, id: outfitItemsTable.clothingItemId })
+      .from(outfitItemsTable)
+      .where(inArray(outfitItemsTable.outfitId, recent));
+    const groups = new Map<string, string[]>();
+    for (const piece of pieces) {
+      const ids = groups.get(piece.outfitId) ?? [];
+      ids.push(piece.id);
+      groups.set(piece.outfitId, ids);
     }
-    return signatures;
+    return new Set([...groups.values()].map((ids) => outfitSignature(ids)));
   }
 
   async function dislikedItemIds(userId: string): Promise<Set<string>> {
-    const feedback = await db
-      .select()
+    const disliked = db
+      .select({ id: outfitRecommendationsTable.outfitId })
       .from(outfitFeedbackTable)
+      .innerJoin(
+        outfitRecommendationsTable,
+        eq(outfitRecommendationsTable.id, outfitFeedbackTable.recommendationId),
+      )
       .where(and(eq(outfitFeedbackTable.userId, userId), eq(outfitFeedbackTable.action, "dislike")))
       .orderBy(desc(outfitFeedbackTable.createdAt))
       .limit(30);
-
-    const ids = new Set<string>();
-    for (const entry of feedback) {
-      const rec = await db
-        .select()
-        .from(outfitRecommendationsTable)
-        .where(eq(outfitRecommendationsTable.id, entry.recommendationId))
-        .limit(1);
-      const recommendation = rec[0];
-      if (!recommendation) {
-        continue;
-      }
-      const items = await db
-        .select()
-        .from(outfitItemsTable)
-        .where(eq(outfitItemsTable.outfitId, recommendation.outfitId));
-      for (const item of items) {
-        ids.add(item.clothingItemId);
-      }
-    }
-    return ids;
+    const pieces = await db
+      .selectDistinct({ id: outfitItemsTable.clothingItemId })
+      .from(outfitItemsTable)
+      .where(inArray(outfitItemsTable.outfitId, disliked));
+    return new Set(pieces.map((piece) => piece.id));
   }
 
   async function persistCandidate(input: {
@@ -244,7 +153,10 @@ export function createStylingService(deps: {
       .insert(outfitsTable)
       .values({
         userId: input.userId,
-        name: `${input.candidate.top.name} + ${input.candidate.bottom.name}`,
+        name: `${input.candidate.top.name} + ${input.candidate.bottom?.name ?? input.candidate.shoes.name}`.slice(
+          0,
+          160,
+        ),
         description: input.explanation,
         style,
       })
@@ -254,29 +166,12 @@ export function createStylingService(deps: {
       throw new Error("Failed to create outfit");
     }
 
-    const roles: Array<{
-      clothingItemId: string;
-      role: "top" | "bottom" | "shoes" | "outerwear" | "accessory";
-      position: number;
-    }> = [
-      { clothingItemId: input.candidate.top.id, role: "top", position: 0 },
-      { clothingItemId: input.candidate.bottom.id, role: "bottom", position: 1 },
-      { clothingItemId: input.candidate.shoes.id, role: "shoes", position: 2 },
-    ];
-    if (input.candidate.outerwear) {
-      roles.push({
-        clothingItemId: input.candidate.outerwear.id,
-        role: "outerwear",
-        position: 3,
-      });
-    }
-    if (input.candidate.accessory) {
-      roles.push({
-        clothingItemId: input.candidate.accessory.id,
-        role: "accessory",
-        position: 4,
-      });
-    }
+    const roles = candidatePieces(input.candidate).map((item, position) => ({
+      clothingItemId: item.id,
+      role: item.slot,
+      position,
+      item,
+    }));
 
     await db.insert(outfitItemsTable).values(
       roles.map((role) => ({
@@ -312,21 +207,7 @@ export function createStylingService(deps: {
       description: outfit.description,
       style: parsedStyle.success ? parsedStyle.data : null,
       createdAt: outfit.createdAt.toISOString(),
-      items: roles.map((role) => ({
-        clothingItemId: role.clothingItemId,
-        role: role.role,
-        position: role.position,
-        item:
-          role.role === "top"
-            ? input.candidate.top
-            : role.role === "bottom"
-              ? input.candidate.bottom
-              : role.role === "shoes"
-                ? input.candidate.shoes
-                : role.role === "outerwear"
-                  ? input.candidate.outerwear
-                  : input.candidate.accessory,
-      })),
+      items: roles,
     };
 
     return {
@@ -347,6 +228,7 @@ export function createStylingService(deps: {
     input: CreateRecommendationRequest,
     recommendationType: Recommendation["recommendationType"],
     requestedStyles: StyleProfile["preferredStyles"] = [],
+    swapRole?: ReplaceItemRequest["role"],
   ): Promise<{ primary: Recommendation; alternatives: Recommendation[] }> {
     const [items, styleProfile, profile] = await Promise.all([
       wardrobeService.listItems(userId),
@@ -354,30 +236,46 @@ export function createStylingService(deps: {
       profileService.getProfile(userId),
     ]);
 
-    const weather = await weatherService.getForUserCity(profile.cityId);
-    const occasion = await loadOccasion(input);
+    const [weather, occasion, recent, disliked] = await Promise.all([
+      weatherService.getForUserCity(profile.cityId),
+      loadOccasion(input),
+      recentSignatures(userId),
+      dislikedItemIds(userId),
+    ]);
     const exclude = new Set(input.excludeItemIds ?? []);
-    const recent = await recentSignatures(userId);
-    const disliked = await dislikedItemIds(userId);
+    const required = new Set(input.requiredItemIds ?? []);
 
     const preferredStyles = [
       ...(requestedStyles.length ? requestedStyles : styleProfile.preferredStyles),
-      ...(input.notes?.toLowerCase().includes("minimal") ? (["minimal"] as const) : []),
+      ...(input.notes?.toLowerCase().includes("minimal")
+        ? (["minimal"] satisfies StyleProfile["preferredStyles"])
+        : []),
     ];
 
     const candidates = generateOutfitCandidates({
-      items,
+      items: swapRole
+        ? items.filter((item) => item.slot === swapRole || required.has(item.id))
+        : items,
       styleProfile,
       weather,
       occasionFormality: occasion?.formalityLevel ?? 2,
       preferredStyles,
       excludeItemIds: exclude,
-      requiredItemIds: new Set(input.requiredItemIds ?? []),
-      recentOutfitSignatures: input.regenerate ? new Set() : recent,
+      requiredItemIds: required,
+      recentOutfitSignatures: recent,
       dislikedItemIds: disliked,
-    });
+    }).filter(
+      (candidate) => !swapRole || candidatePieces(candidate).some((item) => item.slot === swapRole),
+    );
 
     if (candidates.length === 0) {
+      if (swapRole) {
+        throw wardrobeTooLimited(
+          profile.preferredLanguage === "fa-IR"
+            ? "برای تعویض این لباس، یک مورد دیگر از همین دسته به کمد اضافه کنید."
+            : "Add another piece in this category to swap it.",
+        );
+      }
       throw wardrobeTooLimited(
         missingClothesMessage(items, profile.preferredLanguage) ??
           "No outfit matches these choices. Try including more clothes or changing your choices.",
@@ -385,15 +283,16 @@ export function createStylingService(deps: {
     }
 
     const locale = profile.preferredLanguage;
-    const selected = candidates.slice(0, 3);
+    const selected = candidates.slice(0, swapRole ? 1 : 3);
     const persisted: Recommendation[] = [];
 
     for (const [index, candidate] of selected.entries()) {
       const explanation = await ai.llm
         .explainOutfit({
+          pieces: candidatePieces(candidate),
           itemNames: [
             candidate.top.name,
-            candidate.bottom.name,
+            candidate.bottom?.name,
             candidate.shoes.name,
             candidate.outerwear?.name,
             candidate.accessory?.name,
@@ -456,53 +355,14 @@ export function createStylingService(deps: {
       const profile = await profileService.getProfile(userId);
       const weather = await weatherService.getForUserCity(profile.cityId);
 
-      if (items.length === 0) {
-        return {
-          primary: null,
-          alternatives: [],
-          weather,
-          wardrobeItemCount: 0,
-          message: "Add a few clothing items to get your first outfit.",
-        };
-      }
-
-      const hasTop = items.some((i) => i.slot === "top");
-      const hasBottom = items.some((i) => i.slot === "bottom");
-      const hasShoes = items.some((i) => i.slot === "shoes");
-      if (!hasTop || !hasBottom || !hasShoes) {
+      const message = missingClothesMessage(items, profile.preferredLanguage);
+      if (message) {
         return {
           primary: null,
           alternatives: [],
           weather,
           wardrobeItemCount: items.length,
-          message:
-            "Your wardrobe needs at least one top, one bottom, and one pair of shoes for daily outfits.",
-        };
-      }
-
-      const existing = await db
-        .select()
-        .from(outfitRecommendationsTable)
-        .where(
-          and(
-            eq(outfitRecommendationsTable.userId, userId),
-            eq(outfitRecommendationsTable.recommendationType, "daily"),
-          ),
-        )
-        .orderBy(desc(outfitRecommendationsTable.generatedAt))
-        .limit(3);
-
-      const freshCutoff = Date.now() - 6 * 60 * 60 * 1000;
-      const fresh = existing.filter((row) => row.generatedAt.getTime() >= freshCutoff);
-
-      if (fresh.length > 0) {
-        const built = await buildRecommendations(userId, { regenerate: false }, "daily");
-        return {
-          primary: built.primary,
-          alternatives: built.alternatives,
-          weather,
-          wardrobeItemCount: items.length,
-          message: null,
+          message,
         };
       }
 
@@ -511,6 +371,11 @@ export function createStylingService(deps: {
         primary: built.primary,
         alternatives: built.alternatives,
         weather,
+        recentPieceIds: items
+          .filter(
+            (item) => item.lastWornAt && Date.parse(item.lastWornAt) >= Date.now() - 7 * 86400000,
+          )
+          .map((item) => item.id),
         wardrobeItemCount: items.length,
         message: null,
       };
@@ -540,11 +405,27 @@ export function createStylingService(deps: {
         throw notFound("Recommendation not found");
       }
 
-      await db.insert(outfitFeedbackTable).values({
+      const feedback = {
         userId,
         recommendationId,
         action: input.action,
         reason: input.reason ?? null,
+      };
+      if (input.action !== "worn") {
+        await db.insert(outfitFeedbackTable).values(feedback);
+        return;
+      }
+      const outfitId = rows[0].outfitId;
+      await db.transaction(async (tx) => {
+        const pieces = tx
+          .select({ id: outfitItemsTable.clothingItemId })
+          .from(outfitItemsTable)
+          .where(eq(outfitItemsTable.outfitId, outfitId));
+        await tx
+          .update(clothingItemsTable)
+          .set({ lastWornAt: new Date() })
+          .where(inArray(clothingItemsTable.id, pieces));
+        await tx.insert(outfitFeedbackTable).values(feedback);
       });
     },
 
@@ -592,10 +473,11 @@ export function createStylingService(deps: {
           occasionId: rec.occasionId ?? undefined,
           regenerate: true,
         },
-        "daily",
+        rec.occasionId ? "occasion" : "daily",
+        [],
+        input.role,
       );
 
-      // Prefer a candidate that keeps required items when possible
       return built.primary;
     },
 
@@ -652,8 +534,8 @@ export function createStylingService(deps: {
             ? `بر اساس کمد شما، این ترکیب‌ها را پیشنهاد می‌کنم.`
             : `Based on your wardrobe, here are combinations that fit your request.`
           : locale === "fa-IR"
-            ? `هنوز لباس کافی برای این درخواست ندارید. حداقل یک بالا، یک پایین و یک کفش اضافه کنید.`
-            : `Your wardrobe is still too limited for that request. Add at least a top, bottom, and shoes.`;
+            ? `هنوز لباس کافی برای این درخواست ندارید. یک لباس یک‌تکه یا یک بالاپوش و شلوار را با کفش امتحان کنید.`
+            : `Your wardrobe is still too limited for that request. Try a one-piece or a top and bottom with shoes.`;
 
       return {
         reply,
@@ -668,3 +550,5 @@ export function createStylingService(deps: {
     },
   };
 }
+
+export type { StylingService } from "./styling-service.types.js";

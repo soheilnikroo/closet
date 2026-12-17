@@ -24,7 +24,15 @@ export const mediaProcessingStatusSchema = z.enum(["pending", "processing", "rea
 
 export const preferenceSourceSchema = z.enum(["user", "ai", "interaction"]);
 
-export const outfitItemRoleSchema = z.enum(["top", "bottom", "shoes", "outerwear", "accessory"]);
+export const outfitItemRoleSchema = z.enum([
+  "top",
+  "bottom",
+  "shoes",
+  "outerwear",
+  "accessory",
+  "one_piece",
+  "essentials",
+]);
 
 export const feedbackActionSchema = z.enum(["like", "dislike", "save", "worn", "regenerate"]);
 
@@ -40,16 +48,18 @@ export const aiJobTypeSchema = z.enum(["clothing_vision", "product_extract", "st
 
 export const aiJobStatusSchema = z.enum(["queued", "running", "succeeded", "failed"]);
 
-export type StyleTag = z.infer<typeof styleTagSchema>;
-export type FitPreference = z.infer<typeof fitPreferenceSchema>;
-export type Season = z.infer<typeof seasonSchema>;
-export type Pattern = z.infer<typeof patternSchema>;
-export type Formality = z.infer<typeof formalitySchema>;
-export type ClothingStatus = z.infer<typeof clothingStatusSchema>;
-export type MediaProcessingStatus = z.infer<typeof mediaProcessingStatusSchema>;
-export type PreferenceSource = z.infer<typeof preferenceSourceSchema>;
-export type OutfitItemRole = z.infer<typeof outfitItemRoleSchema>;
-export type FeedbackAction = z.infer<typeof feedbackActionSchema>;
-export type RecommendationType = z.infer<typeof recommendationTypeSchema>;
-export type AiJobType = z.infer<typeof aiJobTypeSchema>;
-export type AiJobStatus = z.infer<typeof aiJobStatusSchema>;
+export type {
+  StyleTag,
+  FitPreference,
+  Season,
+  Pattern,
+  Formality,
+  ClothingStatus,
+  MediaProcessingStatus,
+  PreferenceSource,
+  OutfitItemRole,
+  FeedbackAction,
+  RecommendationType,
+  AiJobType,
+  AiJobStatus,
+} from "./enums.types.js";

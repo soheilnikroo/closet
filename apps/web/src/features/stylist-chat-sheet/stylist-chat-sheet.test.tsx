@@ -1,6 +1,7 @@
 import { cleanup, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { I18nextProvider } from "react-i18next";
+import { MemoryRouter } from "react-router";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { StylistChatSheet } from "@/features/stylist-chat-sheet/stylist-chat-sheet.js";
@@ -36,13 +37,15 @@ describe("StylistChatSheet", () => {
     const user = userEvent.setup();
     render(
       <I18nextProvider i18n={i18n}>
-        <StylistChatSheet open onClose={vi.fn()} />
+        <MemoryRouter>
+          <StylistChatSheet open onClose={vi.fn()} />
+        </MemoryRouter>
       </I18nextProvider>,
     );
     await user.click(screen.getByRole("button", { name: "Work" }));
     await user.click(screen.getByRole("button", { name: "Minimal" }));
     expect(await screen.findByText("Look 1 of 2")).toBeInTheDocument();
-    await user.click(screen.getByRole("button", { name: "Not for me" }));
+    await user.click(screen.getByRole("button", { name: "Dislike" }));
     expect(await screen.findByText("Look 2 of 2")).toBeInTheDocument();
     expect(mockApi.submitFeedback).toHaveBeenCalledWith(primary.id, { action: "dislike" });
   });
@@ -56,7 +59,9 @@ describe("StylistChatSheet", () => {
     const user = userEvent.setup();
     render(
       <I18nextProvider i18n={i18n}>
-        <StylistChatSheet open onClose={vi.fn()} />
+        <MemoryRouter>
+          <StylistChatSheet open onClose={vi.fn()} />
+        </MemoryRouter>
       </I18nextProvider>,
     );
 

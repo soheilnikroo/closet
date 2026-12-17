@@ -1,14 +1,4 @@
-type SignUpLike = {
-  status?: string | null;
-  missingFields?: string[] | null;
-  unverifiedFields?: string[] | null;
-  emailAddress?: string | null;
-  passwordEnabled?: boolean | null;
-  hasPassword?: boolean | null;
-  verifications?: {
-    emailAddress?: { status?: string | null } | null;
-  } | null;
-} | null;
+import type { SignUpLike } from "./is-satisfied-incomplete-signup.types.js";
 
 /**
  * Email verified + password set, but Clerk still reports `missing_requirements`

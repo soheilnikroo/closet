@@ -1,13 +1,4 @@
-import {
-  citySchema,
-  styleProfileSchema,
-  userProfileSchema,
-  type City,
-  type StyleProfile,
-  type UpdateStyleProfileRequest,
-  type UpdateUserProfileRequest,
-  type UserProfile,
-} from "@closet/shared";
+import { citySchema, styleProfileSchema, userProfileSchema } from "@closet/shared";
 import { eq } from "drizzle-orm";
 
 import {
@@ -18,14 +9,7 @@ import {
 } from "@/infrastructure/database/index.js";
 import { notFound } from "@/shared/errors/index.js";
 
-export type ProfileService = {
-  ensureDefaults: (userId: string) => Promise<void>;
-  getProfile: (userId: string) => Promise<UserProfile>;
-  updateProfile: (userId: string, input: UpdateUserProfileRequest) => Promise<UserProfile>;
-  getStyleProfile: (userId: string) => Promise<StyleProfile>;
-  updateStyleProfile: (userId: string, input: UpdateStyleProfileRequest) => Promise<StyleProfile>;
-  listCities: () => Promise<City[]>;
-};
+import type { ProfileService } from "./profile-service.types.js";
 
 export function createProfileService(db: Database): ProfileService {
   return {
@@ -117,6 +101,7 @@ export function createProfileService(db: Database): ProfileService {
       }
       return styleProfileSchema.parse({
         userId: row.userId,
+        clothingPreference: row.clothingPreference,
         preferredStyles: row.preferredStyles,
         preferredFits: row.preferredFits,
         dislikedFits: row.dislikedFits,
@@ -133,6 +118,7 @@ export function createProfileService(db: Database): ProfileService {
       await db
         .update(userStyleProfilesTable)
         .set({
+          clothingPreference: input.clothingPreference,
           ...(input.preferredStyles !== undefined
             ? { preferredStyles: input.preferredStyles }
             : {}),
@@ -171,3 +157,5 @@ export function createProfileService(db: Database): ProfileService {
     },
   };
 }
+
+export type { ProfileService } from "./profile-service.types.js";

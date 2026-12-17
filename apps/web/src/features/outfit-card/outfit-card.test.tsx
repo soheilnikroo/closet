@@ -1,4 +1,4 @@
-import { render, screen } from "@testing-library/react";
+import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { I18nextProvider } from "react-i18next";
 import { beforeEach, describe, expect, it, vi } from "vitest";
@@ -17,7 +17,7 @@ describe("OutfitCard", () => {
     const onLike = vi.fn();
     const onDislike = vi.fn();
     const onSave = vi.fn();
-    const onRegenerate = vi.fn();
+    const onReplace = vi.fn();
 
     render(
       <I18nextProvider i18n={i18n}>
@@ -75,25 +75,39 @@ describe("OutfitCard", () => {
           onLike={onLike}
           onDislike={onDislike}
           onSave={onSave}
-          onRegenerate={onRegenerate}
+          onReplace={onReplace}
         />
       </I18nextProvider>,
     );
 
-    expect(screen.getByText("Easy smart casual")).toBeInTheDocument();
-    expect(screen.getByText(/neutral colours/i)).toBeInTheDocument();
-    expect(screen.getByText(/swipe to find/i)).toBeInTheDocument();
-
-    await user.click(screen.getByText("Details & more options"));
-    await user.click(screen.getByRole("button", { name: /like/i }));
-    await user.click(screen.getByRole("button", { name: /not for me/i }));
-    await user.click(screen.getByRole("button", { name: /save/i }));
-    await user.click(screen.getByRole("button", { name: /regenerate/i }));
-
-    expect(onLike).toHaveBeenCalledOnce();
-    expect(onDislike).toHaveBeenCalledOnce();
+    expect(screen.queryByText(/neutral colours/i)).not.toBeInTheDocument();
+    expect(screen.getByText(/Swipe right to like/i)).toBeInTheDocument();
+    const why = screen.getByRole("button", { name: "Why this works" });
+    await user.click(why);
+    expect(screen.getByText("Neutral colours work well together.")).toBeVisible();
+    await user.keyboard("{Escape}");
+    expect(why).toHaveAttribute("aria-expanded", "false");
+    expect(screen.queryByText(/neutral colours/i)).not.toBeInTheDocument();
+    const piece = screen.getByRole("button", { name: "View White shirt" });
+    await user.click(piece);
+    expect(screen.getByRole("dialog", { name: "White shirt" })).toBeInTheDocument();
+    expect(screen.getByText("White")).toBeInTheDocument();
+    expect(screen.queryByText("Brand")).not.toBeInTheDocument();
+    await user.keyboard("{Escape}");
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+    expect(piece).toHaveFocus();
+    expect(onReplace).not.toHaveBeenCalled();
+    await user.click(piece);
+    await user.click(screen.getByRole("button", { name: "Swap this piece" }));
+    expect(onReplace).toHaveBeenCalledWith(expect.objectContaining({ role: "top" }));
+    expect(onReplace).toHaveBeenCalledOnce();
+    await user.click(screen.getByRole("button", { name: "Add to collection" }));
     expect(onSave).toHaveBeenCalledOnce();
-    expect(onRegenerate).toHaveBeenCalledOnce();
+    await user.click(screen.getByRole("button", { name: "Like" }));
+    await waitFor(() => expect(onLike).toHaveBeenCalledOnce());
+    await waitFor(() => expect(screen.getByRole("button", { name: "Dislike" })).toBeEnabled());
+    await user.click(screen.getByRole("button", { name: "Dislike" }));
+    await waitFor(() => expect(onDislike).toHaveBeenCalledOnce());
   });
 
   it("supports non-swipeable cards without style chips", () => {
@@ -129,7 +143,7 @@ describe("OutfitCard", () => {
       </I18nextProvider>,
     );
 
-    expect(screen.getByText(/fallback item labels/i)).toBeInTheDocument();
-    expect(screen.getByText("00000000")).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Dislike" })).not.toBeInTheDocument();
+    expect(screen.getByText("Shoes")).toBeInTheDocument();
   });
 });

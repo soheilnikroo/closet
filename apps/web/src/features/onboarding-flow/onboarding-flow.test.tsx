@@ -20,7 +20,7 @@ describe("OnboardingFlow", () => {
     vi.clearAllMocks();
   });
 
-  it("walks through welcome to styles and can skip city", async () => {
+  it("opens straight to styles and can skip city", async () => {
     const user = userEvent.setup();
     const onComplete = vi.fn();
     render(
@@ -29,8 +29,6 @@ describe("OnboardingFlow", () => {
       </I18nextProvider>,
     );
 
-    expect(screen.getByText(/personal AI stylist/i)).toBeInTheDocument();
-    await user.click(screen.getByRole("button", { name: /get started/i }));
     expect(await screen.findByText(/which styles/i)).toBeInTheDocument();
 
     await user.click(screen.getByRole("button", { name: /^casual$/i }));

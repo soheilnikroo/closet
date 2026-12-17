@@ -1,144 +1,109 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
+import { useTranslation } from "react-i18next";
 
 import type { ClosetAddSheetProps } from "@/pages/closet-page/ui/closet-add-sheet.types.js";
 import { ClosetManualWizard } from "@/pages/closet-page/ui/closet-manual-wizard.js";
-import { BottomSheet } from "@/shared/ui";
-
-type AddStep = "method" | "photo" | "manual";
+import { BottomSheet, Button } from "@/shared/ui";
+import { PhotoGuide } from "@/shared/ui/photo-guide.js";
 
 export function ClosetAddSheet({
   open,
   busy,
   error,
-  language,
   categories,
   presetCategory,
   openManual,
-  title,
-  how,
-  manualLabel,
-  manualHint,
-  photoLabel,
-  photoHint,
-  uploadHint,
-  sampleLabel,
-  sampleHint,
-  typeQuestion,
-  colorQuestion,
-  nameQuestion,
-  seasonQuestion,
-  labelQuestion,
-  labelHint,
-  labelPlaceholder,
-  addLabel,
-  nextLabel,
-  nameLabel,
-  seasonLabel,
-  saveLabel,
-  backLabel,
-  stepLabel,
-  colorLabel,
-  slotLabel,
   onClose,
   onUpload,
   onSample,
   onCreate,
 }: ClosetAddSheetProps) {
-  const [step, setStep] = useState<AddStep>("method");
-
-  useEffect(() => {
-    if (!open) {
-      setStep("method");
-      return;
-    }
-    if (openManual) {
-      setStep("manual");
-    }
-  }, [open, openManual]);
-
+  const { t } = useTranslation();
+  const [guide, setGuide] = useState(false);
+  const [manual, setManual] = useState(openManual);
   return (
-    <BottomSheet open={open} title={title} onClose={onClose}>
-      {error ? <p className="mb-3 text-sm text-error">{error}</p> : null}
-      {step === "method" ? (
-        <div className="space-y-3">
-          <h3 className="font-display text-xl font-semibold text-on-surface">{how}</h3>
-          <button
-            type="button"
-            className="md-state-layer flex min-h-14 w-full flex-col items-start justify-center rounded-2xl bg-primary px-4 py-3 text-start text-on-primary"
-            onClick={() => setStep("manual")}
-          >
-            <span className="text-sm font-semibold">{manualLabel}</span>
-            <span className="text-xs opacity-80">{manualHint}</span>
-          </button>
-          <button
-            type="button"
-            className="md-state-layer flex min-h-14 w-full flex-col items-start justify-center rounded-2xl border border-outline-variant/60 bg-surface px-4 py-3 text-start"
-            onClick={() => setStep("photo")}
-          >
-            <span className="text-sm font-semibold text-on-surface">{photoLabel}</span>
-            <span className="text-xs text-on-surface-variant">{photoHint}</span>
-          </button>
-          <button
-            type="button"
-            className="md-state-layer flex min-h-14 w-full flex-col items-start justify-center rounded-2xl border border-outline-variant/60 bg-surface px-4 py-3 text-start"
-            disabled={busy}
-            onClick={onSample}
-          >
-            <span className="text-sm font-semibold text-on-surface">{sampleLabel}</span>
-            <span className="text-xs text-on-surface-variant">{sampleHint}</span>
-          </button>
-        </div>
+    <BottomSheet
+      fullScreen
+      open={open}
+      title={t("closet.add")}
+      onClose={() => {
+        if (!busy) {
+          onClose();
+        }
+      }}
+    >
+      {error ? (
+        <p role="alert" className="mb-3 text-sm text-error">
+          {error}
+        </p>
       ) : null}
-
-      {step === "photo" ? (
-        <div className="space-y-4">
-          <button
-            type="button"
-            className="md-state-layer min-h-12 text-sm font-medium text-primary"
-            onClick={() => setStep("method")}
-          >
-            {backLabel}
-          </button>
-          <label className="block rounded-2xl border border-dashed border-outline-variant/80 bg-surface-container-low px-4 py-6 text-center text-sm">
-            <span className="font-medium text-on-surface-variant">{uploadHint}</span>
-            <input
-              type="file"
-              accept="image/*"
-              capture="environment"
-              className="mt-3 block w-full text-base"
-              onChange={(event) => onUpload(event.target.files)}
-            />
-          </label>
-        </div>
-      ) : null}
-
-      {step === "manual" ? (
+      {manual ? (
         <ClosetManualWizard
-          key={presetCategory?.id ?? "manual"}
           categories={categories}
-          language={language}
           busy={busy}
           initialCategory={presetCategory}
-          typeQuestion={typeQuestion}
-          colorQuestion={colorQuestion}
-          seasonQuestion={seasonQuestion}
-          nameQuestion={nameQuestion}
-          labelQuestion={labelQuestion}
-          labelHint={labelHint}
-          labelPlaceholder={labelPlaceholder}
-          addLabel={addLabel}
-          nextLabel={nextLabel}
-          nameLabel={nameLabel}
-          seasonLabel={seasonLabel}
-          saveLabel={saveLabel}
-          backLabel={backLabel}
-          stepLabel={stepLabel}
-          colorLabel={colorLabel}
-          slotLabel={slotLabel}
-          onBack={() => setStep("method")}
+          onBack={() => setManual(false)}
           onCreate={onCreate}
         />
-      ) : null}
+      ) : (
+        <div className="add-choices">
+          <div className="studio-intro">
+            <div className="studio-still" aria-hidden="true">
+              {[5, 0, 10].map((id) => (
+                <img key={id} src={"/catalog/piece-" + id + ".webp"} alt="" />
+              ))}
+            </div>
+            <h3>{t("studio.start")}</h3>
+            <p>{t("studio.startHint")}</p>
+          </div>
+          <button
+            className="add-method"
+            type="button"
+            disabled={busy}
+            onClick={() => setGuide(true)}
+          >
+            <span className="method-art">
+              <img alt="" src="/catalog/piece-5.webp" />
+              <svg aria-hidden="true" viewBox="0 0 24 24">
+                <path d="M3 7h4l2-3h6l2 3h4v13H3Z" />
+                <circle cx="12" cy="13" r="4" />
+              </svg>
+            </span>
+            <span>
+              <strong>{t("closet.photo")}</strong>
+              <small>{t("closet.photoHint")}</small>
+            </span>
+            <span className="profile-row-arrow" aria-hidden="true">
+              ›
+            </span>
+          </button>
+          <button
+            className="add-method"
+            type="button"
+            disabled={busy}
+            onClick={() => setManual(true)}
+          >
+            <span className="method-art">
+              <img alt="" src="/catalog/piece-4.webp" />
+              <svg aria-hidden="true" viewBox="0 0 24 24">
+                <path d="m4 16 13-13 4 4L8 20l-5 1 1-5Zm10-10 4 4" />
+              </svg>
+            </span>
+            <span>
+              <strong>{t("closet.manual")}</strong>
+              <small>{t("closet.manualHint")}</small>
+            </span>
+            <span className="profile-row-arrow" aria-hidden="true">
+              ›
+            </span>
+          </button>
+          <Button fullWidth variant="text" disabled={busy} onClick={onSample}>
+            {t("closet.useSample")}
+          </Button>
+          {busy ? <p role="status">{t("experience.loading")}</p> : null}
+        </div>
+      )}
+      {guide ? <PhotoGuide onPick={onUpload} onClose={() => setGuide(false)} /> : null}
     </BottomSheet>
   );
 }

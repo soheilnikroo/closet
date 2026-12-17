@@ -1,14 +1,14 @@
+import type { ClothingItem } from "@closet/shared";
 import { describe, expect, it, vi } from "vitest";
 
 import { createDiscoverService } from "@/modules/shopping/discover-service.js";
-import type { WardrobeService } from "@/modules/wardrobe/wardrobe-service.js";
 
 function clothing(partial: {
   id: string;
   slot: "top" | "bottom" | "shoes" | "outerwear" | "accessory";
   categorySlug: string;
   name: string;
-}) {
+}): ClothingItem {
   return {
     id: partial.id,
     wardrobeId: "w",
@@ -18,19 +18,19 @@ function clothing(partial: {
     name: partial.name,
     primaryColor: "black",
     colors: ["black"],
-    pattern: "solid" as const,
-    styleTags: ["casual" as const],
-    seasons: ["all_season" as const],
+    pattern: "solid",
+    styleTags: ["casual"],
+    seasons: ["all_season"],
     material: null,
-    formality: "casual" as const,
-    fit: "regular" as const,
+    formality: "casual",
+    fit: "regular",
     cut: null,
     length: null,
     warmthLevel: 2,
     size: null,
     brand: null,
-    sourceType: "manual" as const,
-    status: "active" as const,
+    sourceType: "manual",
+    status: "active",
     imageUrl: null,
     createdAt: new Date().toISOString(),
     updatedAt: new Date().toISOString(),
@@ -49,7 +49,7 @@ describe("createDiscoverService", () => {
           name: "Tee",
         }),
       ]),
-    } as unknown as WardrobeService;
+    };
 
     const service = createDiscoverService(wardrobeService);
     const result = await service.getGaps("user");
@@ -69,7 +69,7 @@ describe("createDiscoverService", () => {
           clothing({ id: "4", slot: "top", categorySlug: "t-shirt", name: "Tee" }),
           clothing({ id: "5", slot: "bottom", categorySlug: "jeans", name: "Jeans" }),
         ]),
-    } as unknown as WardrobeService;
+    };
 
     const result = await createDiscoverService(wardrobeService).getGaps("user");
     expect(result.gaps.some((gap) => gap.categorySlug === "jacket")).toBe(true);

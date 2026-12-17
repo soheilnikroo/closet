@@ -36,4 +36,4 @@ export const aiProcessingJobsTable = pgTable("ai_processing_jobs", {
   completedAt: timestamp("completed_at", { withTimezone: true }),
 });
 
-export type AiProcessingJobRow = typeof aiProcessingJobsTable.$inferSelect;
+export type { AiProcessingJobRow } from "./ai.types.js";

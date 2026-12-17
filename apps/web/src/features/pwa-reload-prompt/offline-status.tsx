@@ -1,20 +1,7 @@
-import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
-import { Navigate, useLocation } from "react-router";
 
-import { useOffline, useOfflineOnly } from "@/shared/lib/offline/offline-context.js";
+import { useOffline } from "@/shared/lib/offline/offline-context.js";
 
-export function OfflineBoundary({ children }: { children: ReactNode }) {
-  const offlineOnly = useOfflineOnly();
-  const { pathname } = useLocation();
-  if (
-    offlineOnly &&
-    (pathname === "/" || pathname.startsWith("/sign-") || pathname.startsWith("/sso"))
-  ) {
-    return <Navigate to="/today" replace />;
-  }
-  return children;
-}
 export function OfflineStatus() {
   const offline = useOffline();
   const { t } = useTranslation();
@@ -30,3 +17,5 @@ export function OfflineStatus() {
     </div>
   );
 }
+
+export { OfflineBoundary } from "./offline-boundary.js";

@@ -13,7 +13,10 @@ import { fileURLToPath } from "node:url";
 import { generateSW } from "workbox-build";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
-const clientDir = join(root, "build/client");
+const clientDir = join(
+  root,
+  process.env.CLOSET_MOCK_BUILD === "1" ? "build/mock/client" : "build/client",
+);
 
 export async function rebuildPwaServiceWorker() {
   const indexPath = join(clientDir, "index.html");

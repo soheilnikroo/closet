@@ -1,1 +1,1 @@
-export const SWIPE_THRESHOLD = 110;
+export const SWIPE_RETURN_SECONDS = 0.18;

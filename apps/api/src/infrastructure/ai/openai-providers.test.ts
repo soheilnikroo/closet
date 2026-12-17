@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { createOpenAiProviders } from "@/infrastructure/ai/openai-providers.js";
-import type { Env } from "@/shared/config/index.js";
+import { testEnv } from "@/shared/config/test-env.js";
 
 describe("openai providers", () => {
   afterEach(() => {
@@ -28,10 +28,12 @@ describe("openai providers", () => {
         fetcher.mockResolvedValue(response);
       }
       vi.stubGlobal("fetch", fetcher);
-      const providers = createOpenAiProviders({
-        OPENAI_API_KEY: secret,
-        OPENAI_CHAT_MODEL: "gpt-4o-mini",
-      } as Env);
+      const providers = createOpenAiProviders(
+        testEnv({
+          OPENAI_API_KEY: secret,
+          OPENAI_CHAT_MODEL: "gpt-4o-mini",
+        }),
+      );
       await expect(providers.llm.parseStylistIntent("work", "en-GB")).rejects.toMatchObject({
         statusCode: 503,
         code: "service_unavailable",
@@ -63,13 +65,15 @@ describe("openai providers", () => {
       }),
     });
     vi.stubGlobal("fetch", fetcher);
-    const providers = createOpenAiProviders({
-      AI_PROVIDER: "avalai",
-      AVALAI_API_KEY: "avalai-test-credential",
-      OPENAI_API_KEY: "unrelated-openai-credential",
-      OPENAI_BASE_URL: "https://api.openai.com/v1",
-      OPENAI_CHAT_MODEL: "gpt-4o-mini",
-    } as Env);
+    const providers = createOpenAiProviders(
+      testEnv({
+        AI_PROVIDER: "avalai",
+        AVALAI_API_KEY: "avalai-test-credential",
+        OPENAI_API_KEY: "unrelated-openai-credential",
+        OPENAI_BASE_URL: "https://api.openai.com/v1",
+        OPENAI_CHAT_MODEL: "gpt-4o-mini",
+      }),
+    );
     await providers.llm.parseStylistIntent("work", "en-GB");
     expect(fetcher).toHaveBeenCalledWith(
       "https://api.avalai.ir/v1/chat/completions",
@@ -145,11 +149,13 @@ describe("openai providers", () => {
         }),
     );
 
-    const providers = createOpenAiProviders({
-      OPENAI_API_KEY: "sk-test-12345678",
-      OPENAI_VISION_MODEL: "gpt-4o-mini",
-      OPENAI_CHAT_MODEL: "gpt-4o-mini",
-    } as Env);
+    const providers = createOpenAiProviders(
+      testEnv({
+        OPENAI_API_KEY: "sk-test-12345678",
+        OPENAI_VISION_MODEL: "gpt-4o-mini",
+        OPENAI_CHAT_MODEL: "gpt-4o-mini",
+      }),
+    );
 
     const garments = await providers.vision.analyzeClothing({
       imageBytes: new Uint8Array([1, 2, 3]),

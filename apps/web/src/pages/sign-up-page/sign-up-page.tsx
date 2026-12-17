@@ -11,7 +11,7 @@ export function SignUpPage() {
   const location = useLocation();
   const [params] = useSearchParams();
   const clerkEnabled = isClerkEnabled();
-  const fallbackRedirectUrl = resolvePostAuthRedirect(params.get("redirect_url"));
+  const fallbackRedirectUrl = resolvePostAuthRedirect(params.get("redirect_url") ?? "/onboarding");
   const isSsoCallback = location.pathname.includes("/sso-callback");
   const isContinue = location.pathname.includes("/continue");
 
@@ -33,7 +33,9 @@ export function SignUpPage() {
             appearance={authAppearance}
             routing="path"
             path="/sign-up"
-            signInUrl={buildSignInHref(fallbackRedirectUrl)}
+            signInUrl={buildSignInHref(
+              fallbackRedirectUrl === "/onboarding" ? "/today" : fallbackRedirectUrl,
+            )}
             fallbackRedirectUrl={fallbackRedirectUrl}
           />
         </AuthWelcome>

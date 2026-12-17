@@ -24,13 +24,14 @@ describe("mapClothingItem", () => {
       warmthLevel: 2,
       size: null,
       brand: null,
+      labels: [],
       condition: null,
       sourceType: "manual",
       status: "active",
       createdAt: now,
       updatedAt: now,
       lastWornAt: null,
-    } as ClothingItemRow;
+    } satisfies ClothingItemRow;
 
     const category = {
       id: item.categoryId,
@@ -40,7 +41,7 @@ describe("mapClothingItem", () => {
       slug: "shirt",
       slot: "top",
       isActive: true,
-    } as ClothingCategoryRow;
+    } satisfies ClothingCategoryRow;
 
     const mapped = mapClothingItem(item, category, "/v1/wardrobe/media/x/content");
     expect(mapped.slot).toBe("top");

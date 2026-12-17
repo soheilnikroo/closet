@@ -2,8 +2,11 @@ import { z } from "zod";
 
 import { fitPreferenceSchema, styleTagSchema } from "@/contracts/common/enums.js";
 
+const clothingPreference = z.enum(["women", "men", "all"]);
+
 export const styleProfileSchema = z.object({
   userId: z.string().uuid(),
+  clothingPreference: clothingPreference.optional(),
   preferredStyles: z.array(styleTagSchema),
   preferredFits: z.array(fitPreferenceSchema),
   dislikedFits: z.array(fitPreferenceSchema),
@@ -15,6 +18,7 @@ export const styleProfileSchema = z.object({
 });
 
 export const updateStyleProfileRequestSchema = z.object({
+  clothingPreference: clothingPreference.optional(),
   preferredStyles: z.array(styleTagSchema).optional(),
   preferredFits: z.array(fitPreferenceSchema).optional(),
   dislikedFits: z.array(fitPreferenceSchema).optional(),
@@ -28,6 +32,8 @@ export const styleProfileResponseSchema = z.object({
   styleProfile: styleProfileSchema,
 });
 
-export type StyleProfile = z.infer<typeof styleProfileSchema>;
-export type UpdateStyleProfileRequest = z.infer<typeof updateStyleProfileRequestSchema>;
-export type StyleProfileResponse = z.infer<typeof styleProfileResponseSchema>;
+export type {
+  StyleProfile,
+  UpdateStyleProfileRequest,
+  StyleProfileResponse,
+} from "./style-profile.types.js";

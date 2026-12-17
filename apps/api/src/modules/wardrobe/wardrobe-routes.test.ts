@@ -4,7 +4,7 @@ import { describe, expect, it, vi } from "vitest";
 import type { UsersService } from "@/modules/users/users-service.js";
 import { registerWardrobeRoutes } from "@/modules/wardrobe/wardrobe-routes.js";
 import type { WardrobeService } from "@/modules/wardrobe/wardrobe-service.js";
-import type { Env } from "@/shared/config/index.js";
+import { testEnv } from "@/shared/config/test-env.js";
 
 describe("wardrobe routes", () => {
   it("lists items for an authenticated user", async () => {
@@ -12,7 +12,19 @@ describe("wardrobe routes", () => {
     const wardrobeService = {
       listItems: vi.fn().mockResolvedValue([]),
       listCategories: vi.fn().mockResolvedValue([]),
-    } as unknown as WardrobeService;
+      ensureWardrobe: vi.fn(),
+      getItem: vi.fn(),
+      createItem: vi.fn(),
+      updateItem: vi.fn(),
+      deleteItem: vi.fn(),
+      uploadMedia: vi.fn(),
+      getMedia: vi.fn(),
+      getMediaContent: vi.fn(),
+      analyzeMedia: vi.fn(),
+      confirmMedia: vi.fn(),
+      seedSampleCatalog: vi.fn(),
+      registerVisionWorker: vi.fn(),
+    } satisfies WardrobeService;
     const usersService = {
       getByClerkUserId: vi.fn().mockResolvedValue({
         id: "00000000-0000-4000-8000-000000000001",
@@ -26,10 +38,11 @@ describe("wardrobe routes", () => {
         createdAt: "2026-11-01T10:00:00.000Z",
         updatedAt: "2026-11-01T10:00:00.000Z",
       }),
-    } as unknown as UsersService;
+      upsertFromClerk: vi.fn(),
+    } satisfies UsersService;
 
     await registerWardrobeRoutes(app, {
-      env: {} as Env,
+      env: testEnv({}),
       usersService,
       wardrobeService,
       getAuth: () => ({ userId: "user_1" }),

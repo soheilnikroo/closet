@@ -1,7 +1,6 @@
 import { z } from "zod";
 
 export const shopCategorySchema = z.enum(["basics", "shirt", "jacket", "trousers", "loafers"]);
-export type ShopCategory = z.infer<typeof shopCategorySchema>;
 export const shopOfferSchema = z.object({
   id: z.string(),
   title: z.string(),
@@ -18,4 +17,5 @@ export const shopOffersResponseSchema = z.object({
   checkedAt: z.iso.datetime().nullable(),
   stale: z.boolean(),
 });
-export type ShopOffersResponse = z.infer<typeof shopOffersResponseSchema>;
+
+export type { ShopCategory, ShopOffersResponse } from "./shop.types.js";

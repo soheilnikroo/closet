@@ -1,4 +1,4 @@
-import { motion } from "motion/react";
+import * as motion from "motion/react-m";
 
 import type { GapListProps } from "@/pages/discover-page/ui/gap-list.types.js";
 import { localeLabel, pressableCard, staggerContainer, staggerItem } from "@/shared/lib";

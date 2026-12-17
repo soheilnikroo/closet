@@ -45,3 +45,11 @@ storybook-static
 
 # Local object storage / uploads
 .data
+
+# Expo local build outputs
+.expo/
+apps/native/android/
+apps/native/ios/
+apps/native/dist-test/
+apps/native/expo-env.d.ts
+apps/native/.maestro-output/
