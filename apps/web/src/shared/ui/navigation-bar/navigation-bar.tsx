@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { NavLink } from "react-router";
 
 import { cn } from "@/shared/lib";
@@ -8,9 +9,10 @@ import type { NavigationBarProps } from "@/shared/ui/navigation-bar/navigation-b
  * label-medium, 80dp + safe-area. View Transitions on tab changes.
  */
 export function NavigationBar({ items, className }: NavigationBarProps) {
+  const { t } = useTranslation();
   return (
     <nav
-      aria-label="Primary"
+      aria-label={t("app.primary")}
       className={cn(
         "fixed inset-x-0 bottom-0 z-30 border-t border-outline-variant/50 bg-surface-container-lowest",
         "pb-[env(safe-area-inset-bottom,0px)]",
@@ -25,14 +27,12 @@ export function NavigationBar({ items, className }: NavigationBarProps) {
               to={item.to}
               prefetch="intent"
               onClick={(event) => {
-                if (
-                  event.currentTarget.getAttribute("aria-current") === "page" &&
-                  !event.ctrlKey &&
-                  !event.metaKey &&
-                  !event.shiftKey &&
-                  !event.altKey &&
-                  event.currentTarget.pathname === window.location.pathname
-                ) {
+                const modified = event.ctrlKey || event.metaKey || event.shiftKey || event.altKey;
+                const link = event.currentTarget;
+                const currentPage =
+                  link.getAttribute("aria-current") === "page" &&
+                  link.pathname === window.location.pathname;
+                if (currentPage && !modified) {
                   event.preventDefault();
                 }
               }}

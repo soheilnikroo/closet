@@ -14,6 +14,7 @@ import { AppShell } from "@/widgets/app-shell";
 export function DiscoverPage() {
   const { page, query, setQuery, shop, setShop, live, category, navigate } = useDiscoverPage();
 
+  const searchable = page.products.length > 0 || (shop && live);
   return (
     <AppShell onRefresh={page.busy ? undefined : page.reload} title={page.t("discover.title")}>
       <motion.div className="space-y-4" {...fadeUp}>
@@ -35,9 +36,7 @@ export function DiscoverPage() {
             {page.t(live ? "shopping.shop" : "challenge.pieces")}
           </Button>
         </div>
-        {(page.products.length > 0 || (shop && live)) && (
-          <CatalogSearch query={query} setQuery={setQuery} />
-        )}
+        {searchable && <CatalogSearch query={query} setQuery={setQuery} />}
         {shop && live && (
           <ShopSuggestions
             query={query}

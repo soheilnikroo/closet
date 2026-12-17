@@ -15,8 +15,9 @@ export function InteractiveOutfitCard(props: InteractiveOutfitCardProps) {
     i18n,
     collect,
     setCollect,
-    swap,
-    setSwap,
+    showNotice,
+    canUndo,
+    undoSwap,
     quiet,
     reveal,
     choosing,
@@ -61,19 +62,12 @@ export function InteractiveOutfitCard(props: InteractiveOutfitCardProps) {
         onReplace={replace}
         onTryOn={() => preview()}
       />
-      {(message || (error && !previewOpen)) && (
+      {showNotice && (
         <div role={error ? "alert" : "status"} className="look-notice">
           <span>{error || message}</span>
           {savedId && <Link to={"/collections/" + savedId}>{t("collections.view")}</Link>}
-          {!savedId && !error && swap && swap.current.id === recommendation.id && (
-            <button
-              type="button"
-              disabled={pending || choosing}
-              onClick={() => {
-                setSwap({ ...swap, current: swap.previous });
-                setMessage("");
-              }}
-            >
+          {canUndo && (
+            <button type="button" disabled={pending || choosing} onClick={undoSwap}>
               {t("deck.undo")}
             </button>
           )}

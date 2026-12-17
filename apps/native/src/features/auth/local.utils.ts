@@ -1,16 +1,19 @@
 import type { Profile } from "@/features/auth/local.types";
 
 function isProfile(value: unknown): value is Profile {
-  return (
-    typeof value === "object" &&
-    value !== null &&
-    "id" in value &&
-    typeof value.id === "string" &&
-    value.id.startsWith("mock:local-") &&
-    "name" in value &&
-    typeof value.name === "string" &&
-    (!("demo" in value) || typeof value.demo === "boolean")
-  );
+  if (!value || typeof value !== "object") {
+    return false;
+  }
+  if (!("id" in value) || typeof value.id !== "string") {
+    return false;
+  }
+  if (!value.id.startsWith("mock:local-")) {
+    return false;
+  }
+  if (!("name" in value) || typeof value.name !== "string") {
+    return false;
+  }
+  return !("demo" in value) || typeof value.demo === "boolean";
 }
 export function readProfiles(raw: string | null): Profile[] {
   try {

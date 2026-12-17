@@ -69,6 +69,7 @@ export async function registerCollectionsRoutes(
     ]);
     return recommendationSchema.parse({
       ...row.rec,
+      isManual: row.rec.algorithmVersion === "manual",
       occasionName: null,
       generatedAt: row.rec.generatedAt.toISOString(),
       outfit: {
@@ -208,6 +209,7 @@ export async function registerCollectionsRoutes(
       }
       const saved = recommendationSchema.parse({
         ...rec,
+        isManual: true,
         occasionName: null,
         generatedAt: rec.generatedAt.toISOString(),
         outfit: { ...outfit, createdAt: outfit.createdAt.toISOString(), items: pieces },

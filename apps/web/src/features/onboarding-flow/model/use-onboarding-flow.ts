@@ -1,5 +1,6 @@
 import type { DetectedGarment, Recommendation, StyleTag } from "@closet/shared";
-import type { ClothingPreference } from "@closet/shared/wardrobe";
+import { requestErrorMessage } from "@closet/shared/client";
+import { hasOutfitBasics, type ClothingPreference } from "@closet/shared/wardrobe";
 import { useState, useTransition, useEffect, useEffectEvent } from "react";
 import { useTranslation } from "react-i18next";
 
@@ -11,6 +12,7 @@ import type {
 import { saveFavourite } from "@/features/outfit-card/model/save-favourite.js";
 import { useApiClient } from "@/shared/hooks";
 import { acceptDetectedGarments } from "@/shared/lib";
+import { localizeDetection } from "@/shared/lib/localize-detection.js";
 
 const previousStep = {
   city: "styles",
@@ -132,7 +134,7 @@ export function useOnboardingFlow({ onComplete }: OnboardingFlowProps) {
         await persistStep("city");
         setStep("city");
       } catch (err) {
-        setError(err instanceof Error ? err.message : t("common.error"));
+        setError(requestErrorMessage(err, i18n.language));
       }
     });
   }
@@ -147,7 +149,7 @@ export function useOnboardingFlow({ onComplete }: OnboardingFlowProps) {
         await persistStep("clothing");
         setStep("clothing");
       } catch (err) {
-        setError(err instanceof Error ? err.message : t("common.error"));
+        setError(requestErrorMessage(err, i18n.language));
       }
     });
   }
@@ -167,11 +169,13 @@ export function useOnboardingFlow({ onComplete }: OnboardingFlowProps) {
           return;
         }
         setMediaId(uploaded.media.id);
-        setDetections(uploaded.media.detections);
+        setDetections(
+          uploaded.media.detections.map((garment) => localizeDetection(garment, i18n.language)),
+        );
         await persistStep("review");
         setStep("review");
       } catch (err) {
-        setError(err instanceof Error ? err.message : t("common.error"));
+        setError(requestErrorMessage(err, i18n.language));
       }
     });
   }
@@ -190,7 +194,7 @@ export function useOnboardingFlow({ onComplete }: OnboardingFlowProps) {
         await api.seedSampleCatalog();
         await generateFirstOutfit();
       } catch (err) {
-        setError(err instanceof Error ? err.message : t("common.error"));
+        setError(requestErrorMessage(err, i18n.language));
       }
     });
   }
@@ -210,17 +214,14 @@ export function useOnboardingFlow({ onComplete }: OnboardingFlowProps) {
         setStep("clothing");
         const { items } = await api.listItems();
         const slots = new Set(items.map((item) => item.slot));
-        if (
-          slots.has("shoes") &&
-          (slots.has("one_piece") || (slots.has("top") && slots.has("bottom")))
-        ) {
+        if (hasOutfitBasics(slots)) {
           await generateFirstOutfit();
         } else {
           await persistStep("done", true);
           onComplete();
         }
       } catch (err) {
-        setError(err instanceof Error ? err.message : t("common.error"));
+        setError(requestErrorMessage(err, i18n.language));
       }
     });
   }
@@ -246,7 +247,7 @@ export function useOnboardingFlow({ onComplete }: OnboardingFlowProps) {
         await persistStep("done", true);
         onComplete();
       } catch (err) {
-        setError(err instanceof Error ? err.message : t("common.error"));
+        setError(requestErrorMessage(err, i18n.language));
       }
     });
   }

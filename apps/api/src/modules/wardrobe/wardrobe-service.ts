@@ -1,4 +1,5 @@
 import { seasonSchema, styleTagSchema, type ClothingItem } from "@closet/shared";
+import { resources } from "@closet/shared/copy";
 import { and, eq, ne, sql } from "drizzle-orm";
 
 import {
@@ -48,7 +49,7 @@ export function createWardrobeService(deps: WardrobeServiceDeps): WardrobeServic
       }
       const inserted = await tx
         .insert(wardrobesTable)
-        .values({ userId, name: "My Closet", isDefault: true })
+        .values({ userId, name: resources["en-GB"].translation.closet.title, isDefault: true })
         .returning();
       const row = inserted[0];
       if (!row) {

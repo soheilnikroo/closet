@@ -10,8 +10,7 @@ import { PieceIcon } from "@/shared/ui/piece-icon.js";
 export function GarmentOptions({ state }: ClosetManualWizardSectionProps) {
   const {
     t,
-    editing,
-    review,
+    showDetails,
     category,
     seasons,
     labels,
@@ -23,7 +22,7 @@ export function GarmentOptions({ state }: ClosetManualWizardSectionProps) {
     addLabel,
     chooseSeason,
   } = state;
-  if (!category || (!editing && !review)) {
+  if (!category || !showDetails) {
     return null;
   }
 

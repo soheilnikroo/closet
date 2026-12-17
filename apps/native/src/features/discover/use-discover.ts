@@ -1,5 +1,6 @@
 import type { Product, ShopOffersResponse } from "@closet/shared";
 import { shopCategorySchema } from "@closet/shared";
+import { requestErrorMessage } from "@closet/shared/client";
 import { discoverQuery, savedIdeasQuery, toggleSavedIdea, offersQuery } from "@closet/shared/state";
 import { buildInspirationLooks, matchesCatalog } from "@closet/shared/wardrobe";
 import { useQuery, useQueryClient, useMutation } from "@tanstack/react-query";
@@ -29,7 +30,9 @@ export function useDiscover() {
   const [selected, setSelected] = useState<SelectedLook>();
   const [mine, setMine] = useState<string[]>([]);
   const [actionError, setError] = useState("");
-  const error = actionError || (discovery.isError || mutation.isError ? c.common.error : "");
+  const failure = discovery.error ?? mutation.error;
+  const requestMessage = failure ? requestErrorMessage(failure, lang) : "";
+  const error = actionError || requestMessage;
   const [busy, setBusy] = useState(false);
   const [offers, setOffers] = useState<ShopOffersResponse>();
   const [offerId, setOfferId] = useState("");

@@ -1,4 +1,5 @@
 import type { ClothingItem, OutfitCollection, Recommendation } from "@closet/shared";
+import { requestErrorMessage } from "@closet/shared/client";
 import { useState } from "react";
 
 import type { SavedProps } from "@/features/saved/saved.types";
@@ -21,15 +22,16 @@ export function useSaved({ collections, refresh }: SavedProps) {
       const detail = await api.getCollection(collection.id);
       setSelected(detail.collection);
       setLooks(detail.outfits);
-    } catch {
-      setError(c.common.error);
+    } catch (reason) {
+      setError(requestErrorMessage(reason, lang));
     } finally {
       setBusy(false);
     }
   }
 
+  const canSave = !offline && !busy && picked.length >= 2;
   async function save() {
-    if (busy || picked.length < 2) {
+    if (!canSave) {
       return;
     }
     setError("");
@@ -47,8 +49,8 @@ export function useSaved({ collections, refresh }: SavedProps) {
       setName("");
       await refresh();
       await open(result.collection);
-    } catch {
-      setError(c.common.error);
+    } catch (reason) {
+      setError(requestErrorMessage(reason, lang));
     } finally {
       setBusy(false);
     }
@@ -67,6 +69,7 @@ export function useSaved({ collections, refresh }: SavedProps) {
     name,
     setName,
     busy,
+    canSave,
     error,
     setError,
     open,

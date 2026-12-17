@@ -29,8 +29,11 @@ export function useOutfitBuilder({ collections, target, onSaved }: OutfitBuilder
     setPicked((current) => toggleOutfitPiece(current, item));
   }
 
+  const hasDestination = Boolean(destination || collectionName.trim());
+  const canContinue = !busy && picked.length >= 2;
+  const canSave = canContinue && hasDestination;
   async function save() {
-    if (busy || picked.length < 2) {
+    if (!canSave) {
       return;
     }
     setBusy(true);
@@ -54,6 +57,8 @@ export function useOutfitBuilder({ collections, target, onSaved }: OutfitBuilder
     navigate,
     items,
     picked,
+    canContinue,
+    canSave,
     slot,
     setSlot,
     review,

@@ -80,6 +80,10 @@ test("Expo universal UI uses the real API for setup, editing, liking and outfits
   const tab = (name: string) => page.getByRole("tab", { name, exact: true });
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/");
+  await button("فارسی").click();
+  await expect(page.getByLabel("نام نمایشی")).toBeVisible();
+  await expect(page.getByText(/هر کسی که از این دستگاه/)).toBeVisible();
+  await button("English").click();
   await button("Try a ready-made closet").click();
   await button("Why this works").click();
   await expect(button("Why this works")).toHaveAttribute("aria-expanded", "true");

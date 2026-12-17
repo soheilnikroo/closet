@@ -18,7 +18,7 @@ export function PieceEditor(props: PieceEditorProps) {
     c,
     step,
     setStep,
-    type,
+    canSave,
     color,
     setColor,
     setCustom,
@@ -49,7 +49,7 @@ export function PieceEditor(props: PieceEditorProps) {
             <Action
               label={item ? c.closet.save : c.closet.confirm}
               press={() => void commit()}
-              disabled={!name.trim() || !color || !type || busy}
+              disabled={!canSave}
             />
           )}
           {step === "color" && (

@@ -26,6 +26,7 @@ export function InspirationLooks(props: InspirationLooksProps) {
     name,
     visible,
   } = state;
+  const noSavedItems = !query && onlySaved && visible.length === 0;
 
   return (
     <section className="space-y-4">
@@ -44,7 +45,7 @@ export function InspirationLooks(props: InspirationLooksProps) {
         {error}
       </p>
       {query && !visible.length && <p role="status">{t("studio.empty")}</p>}
-      {!query && onlySaved && !visible.length && <p>{t("experience.noSaved")}</p>}
+      {noSavedItems && <p>{t("experience.noSaved")}</p>}
       <div className="inspiration-grid">
         {visible.map((look) => (
           <article className="inspiration-card relative" key={look.id}>

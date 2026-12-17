@@ -14,6 +14,7 @@ import { AppShell } from "@/widgets/app-shell";
 
 export function ClosetPage() {
   const page = useClosetPage();
+  const sheetOpen = page.selected || page.review || page.addSheet.open;
 
   return (
     <AppShell
@@ -47,9 +48,7 @@ export function ClosetPage() {
             <SlotFilters items={page.items} filters={page.filters} onApply={page.setFilters} />
           </div>
         )}
-        <Card className="text-sm text-error empty:hidden">
-          {!page.selected && !page.review && !page.addSheet.open && page.error}
-        </Card>
+        <Card className="text-sm text-error empty:hidden">{!sheetOpen && page.error}</Card>
 
         <Match
           value={page.viewMode}

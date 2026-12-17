@@ -1,3 +1,5 @@
+import { useTranslation } from "react-i18next";
+
 import type { PageSkeletonProps } from "@/shared/ui/page-skeleton.types.js";
 import { Skeleton } from "@/shared/ui/skeleton.js";
 
@@ -8,7 +10,9 @@ const thumbnailStyles = {
 };
 
 /** Keep these dimensions and shared layout classes paired with the finished components. */
-export function PageSkeleton({ variant = "outfit", label = "Loading" }: PageSkeletonProps) {
+export function PageSkeleton({ variant = "outfit", label }: PageSkeletonProps) {
+  const { t } = useTranslation();
+  const displayLabel = label ?? t("app.loading");
   let content: React.ReactNode;
   if (variant === "grid" || variant === "discover" || variant === "shop") {
     content = (
@@ -128,12 +132,12 @@ export function PageSkeleton({ variant = "outfit", label = "Loading" }: PageSkel
   return (
     <div
       role="status"
-      aria-label={label}
+      aria-label={displayLabel}
       className="space-y-4"
       aria-busy="true"
       data-skeleton={variant}
     >
-      <span className="sr-only">{label}</span>
+      <span className="sr-only">{displayLabel}</span>
       {content}
     </div>
   );

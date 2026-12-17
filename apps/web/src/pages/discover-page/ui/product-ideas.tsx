@@ -24,6 +24,7 @@ export function ProductIdeas(props: ProductIdeasProps) {
     toggle,
     visible,
   } = state;
+  const noSavedItems = !query && onlySaved && visible.length === 0;
 
   return (
     <section className="space-y-4">
@@ -38,9 +39,7 @@ export function ProductIdeas(props: ProductIdeasProps) {
         {error}
       </p>
       {query && !visible.length && <p role="status">{t("studio.empty")}</p>}
-      {!query && onlySaved && !visible.length && (
-        <p className="text-sm">{t("experience.noSaved")}</p>
-      )}
+      {noSavedItems && <p className="text-sm">{t("experience.noSaved")}</p>}
       {products.some((product) => product.demoOffer) && (
         <p className="text-sm text-on-surface-variant">{t("studio.example")}</p>
       )}

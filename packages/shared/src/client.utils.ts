@@ -1,6 +1,16 @@
 import type { ApiClient } from "@/client.types.js";
 import type { SaveCollectionOutfit } from "@/index.js";
 
+export function isNetworkFailure(error: unknown) {
+  if (error instanceof TypeError) {
+    return true;
+  }
+  if (!(error instanceof Error)) {
+    return false;
+  }
+  return error.name === "TimeoutError" || error.name === "AbortError";
+}
+
 export function requestDeadline(ms: number) {
   if (typeof AbortSignal.timeout === "function") {
     return AbortSignal.timeout(ms);

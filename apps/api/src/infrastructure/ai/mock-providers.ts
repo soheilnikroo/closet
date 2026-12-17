@@ -1,13 +1,16 @@
 import type { DetectedGarment } from "@closet/shared";
+import { resources } from "@closet/shared/copy";
 
 import { styleNote } from "@/infrastructure/ai/style-note.js";
 import type { AiProviders, LlmProvider, VisionProvider } from "@/infrastructure/ai/types.js";
+import { stylingCopy } from "@/locales/styling.js";
+import { formatNote } from "@/locales/styling.utils.js";
 
 const MOCK_DETECTIONS: DetectedGarment[] = [
   {
     tempId: "mock-top-1",
     categorySlug: "shirt",
-    name: "White oversized shirt",
+    name: resources["en-GB"].translation.samples.shirt,
     primaryColor: "white",
     colors: ["white"],
     pattern: "solid",
@@ -22,7 +25,7 @@ const MOCK_DETECTIONS: DetectedGarment[] = [
   {
     tempId: "mock-bottom-1",
     categorySlug: "trousers",
-    name: "Black straight-leg trousers",
+    name: resources["en-GB"].translation.detection.trousers,
     primaryColor: "black",
     colors: ["black"],
     pattern: "solid",
@@ -37,7 +40,7 @@ const MOCK_DETECTIONS: DetectedGarment[] = [
   {
     tempId: "mock-shoes-1",
     categorySlug: "sneakers",
-    name: "White sneakers",
+    name: resources["en-GB"].translation.samples.sneakers,
     primaryColor: "white",
     colors: ["white"],
     pattern: "solid",
@@ -102,17 +105,15 @@ export function createMockLlmProvider(): LlmProvider {
         ["red", "قرمز"],
         ["blue", "آبی"],
       ]) {
-        if (
-          en &&
-          fa &&
-          (lower.includes(`no ${en}`) ||
-            lower.includes(`without ${en}`) ||
-            lower.includes(`بدون ${fa}`))
-        ) {
+        if (!en || !fa) {
+          continue;
+        }
+        const exclusions = ["no " + en, "without " + en, "بدون " + fa];
+        if (exclusions.some((phrase) => lower.includes(phrase))) {
           excludeKeywords.push(en);
         }
       }
-      if (/sport|gym|ورزش/u.test(lower)) {
+      if (/sport|gym|ورزش|اسپرت/u.test(lower)) {
         preferredStyles.push("sporty");
       }
       if (/classic|کلاسیک/u.test(lower)) {
@@ -130,16 +131,16 @@ export function createMockLlmProvider(): LlmProvider {
       if (pieces?.length) {
         return styleNote(pieces, locale);
       }
-      const items = itemNames.join(locale === "fa-IR" ? "، " : ", ");
-      if (locale === "fa-IR") {
-        const weather = weatherSummary ? ` مناسب برای ${weatherSummary}.` : "";
-        const occ = occasion ? ` برای ${occasion}.` : "";
-        return `ترکیب متعادلی از ${items}.${occ}${weather} رنگ‌ها و استایل‌ها با هم هماهنگ هستند.`;
+      const copy = stylingCopy[locale];
+      const sentences = [formatNote(copy.mockSummary, { pieces: itemNames.join(copy.separator) })];
+      if (occasion) {
+        sentences.push(formatNote(copy.occasion, { occasion }));
       }
-
-      const weather = weatherSummary ? ` Works for ${weatherSummary}.` : "";
-      const occ = occasion ? ` Suited to ${occasion}.` : "";
-      return `A balanced combination of ${items}.${occ}${weather} The colours and styles work well together.`;
+      if (weatherSummary) {
+        sentences.push(formatNote(copy.mockWeather, { weather: weatherSummary }));
+      }
+      sentences.push(copy.mockEnd);
+      return sentences.join(" ");
     },
   };
 }

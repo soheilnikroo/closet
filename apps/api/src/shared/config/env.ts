@@ -46,7 +46,9 @@ export function hasOpenAiKey(env: Env): boolean {
 }
 
 export function hasS3Config(env: Env): boolean {
-  return Boolean(env.S3_ENDPOINT && env.S3_BUCKET && env.S3_ACCESS_KEY && env.S3_SECRET_KEY);
+  const destination = env.S3_ENDPOINT && env.S3_BUCKET;
+  const credentials = env.S3_ACCESS_KEY && env.S3_SECRET_KEY;
+  return Boolean(destination && credentials);
 }
 
 export type { Env } from "@/shared/config/env.types.js";

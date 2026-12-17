@@ -2,6 +2,7 @@
   "expo": {
     "name": "کمدمن",
     "slug": "closet-native",
+    "locales": { "en": "./locales/en.json", "fa": "./locales/fa.json" },
     "scheme": "closet",
     "version": "1.0.0",
     "userInterfaceStyle": "light",
@@ -40,15 +41,7 @@
       "expo-secure-store",
       "@clerk/expo",
       "expo-web-browser",
-      "@clerk/expo-native-components",
-      [
-        "expo-image-picker",
-        {
-          "cameraPermission": "Take a photo of one garment to add it to your closet.",
-          "photosPermission": "Choose a garment photo for your closet.",
-          "microphonePermission": false
-        }
-      ]
+      "@clerk/expo-native-components"
     ],
     "icon": "./assets/icon.png",
     "experiments": {

@@ -1,6 +1,8 @@
 import type { OutfitItem } from "@closet/shared";
+import { lookExplanation } from "@closet/shared/wardrobe";
 import * as motion from "motion/react-m";
 import { useState } from "react";
+import { useTranslation } from "react-i18next";
 
 import type { FirstOutfitStepProps } from "@/features/onboarding-flow/ui/onboarding-step.types.js";
 import { OutfitItemsGrid } from "@/features/outfit-card/ui/outfit-items-grid.js";
@@ -9,6 +11,7 @@ import { fadeUp } from "@/shared/lib";
 import { Button } from "@/shared/ui";
 
 export function FirstOutfitStep({ busy, t, recommendation, onFeedback }: FirstOutfitStepProps) {
+  const { i18n } = useTranslation();
   const [selected, setSelected] = useState<OutfitItem | null>(null);
   return (
     <motion.div key="first_outfit" {...fadeUp}>
@@ -19,7 +22,7 @@ export function FirstOutfitStep({ busy, t, recommendation, onFeedback }: FirstOu
             {t("today.outfitLabel")}
           </summary>
           <p className="text-sm leading-relaxed text-on-surface-variant">
-            {recommendation.explanation}
+            {lookExplanation(recommendation, i18n.language)}
           </p>
         </details>
         <OutfitItemsGrid

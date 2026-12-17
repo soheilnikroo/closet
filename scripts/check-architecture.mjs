@@ -44,6 +44,52 @@ function moduleSource(node) {
   return undefined;
 }
 
+const userFacingAttributes = new Set([
+  "accessibilityHint",
+  "accessibilityLabel",
+  "accessibilityValue",
+  "alt",
+  "aria-label",
+  "aria-description",
+  "aria-valuetext",
+  "description",
+  "hint",
+  "label",
+  "placeholder",
+  "supportingText",
+  "title",
+]);
+
+function hasLiteralText(node) {
+  if (!node) {
+    return false;
+  }
+  switch (node.type) {
+    case "StringLiteral":
+    case "JSXText":
+      return /\p{L}/u.test(node.value);
+    case "JSXExpressionContainer":
+      return hasLiteralText(node.expression);
+    case "TemplateLiteral":
+      return node.quasis.some((part) => /\p{L}/u.test(part.value.raw));
+    case "ConditionalExpression":
+      return hasLiteralText(node.consequent) || hasLiteralText(node.alternate);
+    case "LogicalExpression":
+      return hasLiteralText(node.right);
+    case "BinaryExpression":
+      return node.operator === "+" && (hasLiteralText(node.left) || hasLiteralText(node.right));
+    default:
+      return false;
+  }
+}
+
+function conditionSize(node) {
+  if (node.type !== "LogicalExpression" || node.operator === "??") {
+    return 1;
+  }
+  return conditionSize(node.left) + conditionSize(node.right);
+}
+
 const forbidden = new Set([
   "TSAsExpression",
   "TSTypeAssertion",
@@ -90,6 +136,9 @@ for (const file of files) {
     if (!node.type) {
       return;
     }
+    if (app && node.type === "LogicalExpression" && conditionSize(node) > 4) {
+      report(node, "Give the decisions in this condition meaningful names or use early returns");
+    }
     const specifier = moduleSource(node);
     const importPath = specifier?.value ?? specifier?.quasis?.[0]?.value.cooked;
     if (typeof importPath === "string" && /^\.{1,2}(?:\/|$)/.test(importPath)) {
@@ -110,6 +159,20 @@ for (const file of files) {
       report(node, "Move " + node.id.name + " into an adjacent .types.ts file");
     }
     if (componentFile) {
+      if (
+        node.type === "JSXAttribute" &&
+        userFacingAttributes.has(node.name.name) &&
+        hasLiteralText(node.value)
+      ) {
+        report(node, "Read " + node.name.name + " from locale resources");
+      }
+      if (node.type === "JSXElement" || node.type === "JSXFragment") {
+        for (const child of node.children) {
+          if (hasLiteralText(child)) {
+            report(child, "Read visible text from locale resources");
+          }
+        }
+      }
       const fn = componentFunction(node);
       if (fn && /^[A-Z]/.test(node.id?.name ?? "")) {
         if (component) {

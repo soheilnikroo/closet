@@ -9,6 +9,7 @@ import {
   citySchema,
 } from "@closet/shared";
 import type { City, Preferences, StyleProfile, UserProfile } from "@closet/shared";
+import { requestErrorMessage } from "@closet/shared/client";
 import { useEffect, useState, useTransition } from "react";
 import { useTranslation } from "react-i18next";
 import { z } from "zod";
@@ -17,6 +18,7 @@ import type { SettingsSnapshot } from "@/pages/settings-page/use-settings-page.t
 import { useApiClient } from "@/shared/hooks";
 import { useAppNavigate } from "@/shared/hooks/use-app-navigate.js";
 import { changeLocale } from "@/shared/i18n";
+import { profileName } from "@/shared/lib/profile-name.js";
 
 export function useSettingsPage() {
   const { t, i18n } = useTranslation();
@@ -118,13 +120,13 @@ export function useSettingsPage() {
       })
       .catch((err: unknown) => {
         if (active) {
-          setError(err instanceof Error ? err.message : t("common.error"));
+          setError(requestErrorMessage(err, i18n.language));
         }
       });
     return () => {
       active = false;
     };
-  }, [api, t, revision]);
+  }, [api, i18n.language, revision]);
 
   function save() {
     if (!profile || !style || !preferences) {
@@ -157,12 +159,12 @@ export function useSettingsPage() {
         setEditing(null);
         setMessage("settingsSaved");
       } catch (err) {
-        setError(err instanceof Error ? err.message : t("common.error"));
+        setError(requestErrorMessage(err, i18n.language));
       }
     });
   }
 
-  const name = displayName.trim() === "My closet" ? "" : displayName.trim();
+  const name = profileName(displayName);
   const city = cities.find((entry) => entry.id === profile?.cityId);
   function seedDemo() {
     startTransition(async () => {
@@ -172,7 +174,7 @@ export function useSettingsPage() {
         setMessage("demoReady");
         setRevision(revision + 1);
       } catch (err) {
-        setError(err instanceof Error ? err.message : t("common.error"));
+        setError(requestErrorMessage(err, i18n.language));
       }
     });
   }

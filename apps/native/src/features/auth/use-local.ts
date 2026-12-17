@@ -34,7 +34,11 @@ export function useLocal() {
   const current = profiles.find((p) => p.id === id);
 
   function create(demo: boolean) {
-    const profile = { demo, id: "mock:local-" + randomUUID(), name: demo ? "Demo" : name.trim() };
+    const profile = {
+      demo,
+      id: "mock:local-" + randomUUID(),
+      name: demo ? c.app.demo : name.trim(),
+    };
     const list = [profile, ...profiles];
     storage.set("profiles", JSON.stringify(list));
     setProfiles(list);

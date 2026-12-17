@@ -1,6 +1,78 @@
 export const resources = {
   "en-GB": {
     translation: {
+      stylistRequest: {
+        prompt:
+          "Suggest outfits from my own wardrobe for {{occasion}}. My preferred style is {{style}}.",
+        inspiration: "Inspiration: {{idea}}",
+      },
+      detection: {
+        trousers: "Black straight-leg trousers",
+      },
+
+      samples: {
+        shirt: "White oversized shirt",
+        tee: "Navy crew tee",
+        trousers: "Black straight trousers",
+        jeans: "Indigo slim jeans",
+        sneakers: "White sneakers",
+        jacket: "Dark denim jacket",
+        blazer: "Charcoal blazer",
+        scarf: "Beige scarf",
+        cottonShirt: "Sky blue cotton shirt",
+        oliveTrousers: "Olive relaxed trousers",
+        loafers: "Brown leather loafers",
+        blackSneakers: "Black everyday sneakers",
+      },
+      lookNote: {
+        layer: "The {{layer}} adds warmth for cooler weather.",
+        accessory: "Repeat the shoe colour in one accessory to tie the look together.",
+      },
+
+      app: {
+        title: "Closet — your personal wardrobe",
+        description:
+          "Your clothes, favourite outfits and personal style, together in one simple closet.",
+        shortDescription: "Your personal AI stylist and digital closet",
+        saved: "Saved outfits",
+        opening: "Opening Closet",
+        slogan: "Your clothes. Your rhythm.",
+        version: "Version {{version}}",
+        shortVersion: "v{{version}}",
+        primary: "Primary",
+        loading: "Loading",
+        celsius: "°C",
+        fahrenheit: "°F",
+        demo: "Demo",
+        deviceHint: "Anyone using this device can open local demo closets.",
+        secureSignIn: "Use the Closet web app for secure web sign-in.",
+        unavailable: "Sign-in is unavailable. Please try again later.",
+      },
+      celebration: {
+        like: "Nice pick!",
+        save: "Saved to looks",
+        success: "Looking good!",
+      },
+      diagnostics: {
+        label: "Local performance diagnostics",
+        title: "Local Web Vitals",
+        waiting: "Awaiting browser measurement",
+        time: "{{value}} ms",
+        good: "Good",
+        improve: "Needs improvement",
+        poor: "Poor",
+      },
+      requestError: {
+        offline: "This needs a connection. Your saved closet is still available offline.",
+        login: "Sign in again to continue.",
+        missing: "This item is no longer available. Refresh and try again.",
+        invalid: "Check the details and try again.",
+        busy: "Too many requests. Try again in a minute.",
+        photo: "Choose a JPEG, PNG or WebP up to 12 MB.",
+        unavailable: "This service is temporarily unavailable. Try again shortly.",
+        swap: "Add another piece in this category to your closet to swap it.",
+      },
+
       photoGuide: {
         title: "Get a clear photo",
         light: "Use soft daylight and a plain background.",
@@ -563,6 +635,76 @@ export const resources = {
   },
   "fa-IR": {
     translation: {
+      stylistRequest: {
+        prompt: "برای {{occasion}} از لباس‌های کمدم یک ست با استایل {{style}} پیشنهاد بده.",
+        inspiration: "ایدهٔ من برای این ست: {{idea}}",
+      },
+      detection: {
+        trousers: "شلوار مشکی راسته",
+      },
+
+      samples: {
+        shirt: "پیراهن سفید آزاد",
+        tee: "تی‌شرت سرمه‌ای یقه‌گرد",
+        trousers: "شلوار مشکی راسته",
+        jeans: "شلوار جین سرمه‌ای جذب",
+        sneakers: "کتانی سفید",
+        jacket: "کت جین تیره",
+        blazer: "کت تک زغالی",
+        scarf: "شال بژ",
+        cottonShirt: "پیراهن نخی آبی روشن",
+        oliveTrousers: "شلوار راحت زیتونی",
+        loafers: "کفش کالج چرم قهوه‌ای",
+        blackSneakers: "کتانی مشکی روزمره",
+      },
+      lookNote: {
+        layer: "«{{layer}}» این ست را برای هوای خنک‌تر مناسب می‌کند.",
+        accessory: "برای هماهنگی بیشتر، رنگ کفش را در یکی از اکسسوری‌ها تکرار کنید.",
+      },
+
+      app: {
+        title: "کمدمن",
+        description: "لباس‌ها و ست‌های دلخواهتان را یک‌جا در کمدمن ببینید.",
+        shortDescription: "کمد لباس و استایلیست شخصی شما",
+        saved: "ست‌های ذخیره‌شده",
+        opening: "در حال باز کردن کمدمن",
+        slogan: "لباس تو، سلیقهٔ تو",
+        version: "نسخهٔ {{version}}",
+        shortVersion: "نسخهٔ {{version}}",
+        primary: "منوی اصلی",
+        loading: "در حال بارگذاری",
+        celsius: "°C",
+        fahrenheit: "°F",
+        demo: "نسخهٔ آزمایشی",
+        deviceHint: "هر کسی که از این دستگاه استفاده کند به کمدهای آزمایشی دسترسی دارد.",
+        secureSignIn: "برای ورود امن از نسخهٔ وب کمدمن استفاده کنید.",
+        unavailable: "فعلاً نمی‌توانید وارد شوید. کمی بعد دوباره تلاش کنید.",
+      },
+      celebration: {
+        like: "چه انتخاب خوبی!",
+        save: "ست ذخیره شد",
+        success: "عالی شد!",
+      },
+      diagnostics: {
+        label: "بررسی عملکرد روی این دستگاه",
+        title: "عملکرد وب روی این دستگاه",
+        waiting: "در انتظار نتیجهٔ مرورگر",
+        time: "{{value}} میلی‌ثانیه",
+        good: "خوب",
+        improve: "نیاز به بهبود",
+        poor: "ضعیف",
+      },
+      requestError: {
+        offline: "برای این کار به اینترنت وصل شوید. هنوز می‌توانید کمد ذخیره‌شده را ببینید.",
+        login: "برای ادامه دوباره وارد حساب شوید.",
+        missing: "این مورد دیگر در دسترس نیست. صفحه را تازه کنید و دوباره تلاش کنید.",
+        invalid: "اطلاعات را بررسی کنید و دوباره تلاش کنید.",
+        busy: "تعداد درخواست‌ها زیاد است. یک دقیقهٔ دیگر دوباره تلاش کنید.",
+        photo: "یک عکس با فرمت JPEG، PNG یا WebP و حجم حداکثر ۱۲ مگابایت انتخاب کنید.",
+        unavailable: "این سرویس فعلاً در دسترس نیست. کمی بعد دوباره تلاش کنید.",
+        swap: "برای تعویض این لباس، یک مورد دیگر از همین دسته به کمد اضافه کنید.",
+      },
+
       photoGuide: {
         title: "یک عکس واضح بگیر",
         light: "از نور طبیعی و پس‌زمینهٔ ساده استفاده کن.",
@@ -822,6 +964,8 @@ export const resources = {
         createSave: "ساخت مجموعه و ذخیرهٔ استایل",
         first: "روزهای کاری، آخر هفته یا مهمانی؛ برای استایل‌های محبوبتان یک مجموعه بسازید.",
         count: "{{count}} استایل",
+        count_one: "{{count}} استایل",
+        count_other: "{{count}} استایل",
         saved: "در «{{name}}» ذخیره شد",
         search: "جست‌وجوی مجموعه",
         retry: "تلاش دوباره",
@@ -1002,7 +1146,8 @@ export const resources = {
         name: "نام",
         all: "همه",
         count: "{{count}} لباس",
-        countOne: "{{count}} لباس",
+        count_one: "{{count}} لباس",
+        count_other: "{{count}} لباس",
         uploadHint: "عکس بگیرید یا از گالری انتخاب کنید",
         useSample: "استفاده از کاتالوگ نمونه",
         reviewTitle: "آنچه می‌بینید را نگه دارید",

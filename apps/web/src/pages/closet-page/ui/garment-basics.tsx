@@ -6,20 +6,17 @@ import { PhotoGuide } from "@/shared/ui/photo-guide.js";
 export function GarmentBasics({ state }: ClosetManualWizardSectionProps) {
   const {
     t,
-    editing,
-    review,
+    showDetails,
     setPhotoFile,
     guide,
     setGuide,
-    preview,
     setChoosing,
     category,
     color,
     setCustomName,
     type,
     name,
-    sampleChanged,
-    item,
+    imageUrl,
     detection,
   } = state;
   if (!category) {
@@ -33,11 +30,11 @@ export function GarmentBasics({ state }: ClosetManualWizardSectionProps) {
             slot={category.slot}
             category={category.slug}
             color={color || "grey"}
-            imageUrl={preview || (sampleChanged ? null : (item?.imageUrl ?? detection?.photo))}
+            imageUrl={imageUrl}
             className="h-full"
           />
         </div>
-        {!detection && (editing || review) && (
+        {!detection && showDetails && (
           <>
             {guide && (
               <PhotoGuide
@@ -58,7 +55,7 @@ export function GarmentBasics({ state }: ClosetManualWizardSectionProps) {
                 <path d="M3 7h4l2-3h6l2 3h4v13H3Z" />
                 <circle cx="12" cy="13" r="4" />
               </svg>
-              {t(preview || item?.imageUrl ? "studio.replace" : "studio.photo")}
+              {t(imageUrl ? "studio.replace" : "studio.photo")}
             </button>
           </>
         )}
@@ -81,7 +78,7 @@ export function GarmentBasics({ state }: ClosetManualWizardSectionProps) {
             <path d="m5 7 5 5 5-5" />
           </svg>
         </button>
-        {(editing || review) && (
+        {showDetails && (
           <TextField
             label={t("closet.name")}
             maxLength={160}

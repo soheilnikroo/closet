@@ -1,6 +1,8 @@
 import type { Season } from "@closet/shared";
+import { requestErrorMessage } from "@closet/shared/client";
 import { styleQuery } from "@closet/shared/state";
 import {
+  garmentName,
   pieceGuide,
   toggleSeason,
   materialValue,
@@ -20,7 +22,7 @@ import type { PieceEditorProps } from "@/features/editor/piece-editor.types";
 import { useSession } from "@/shared/session/session";
 
 export function usePieceEditor({ item, categories, saved, close }: PieceEditorProps) {
-  const { c, api, fa } = useSession();
+  const { c, api, fa, lang } = useSession();
   const [step, setStep] = useState<"start" | "type" | "color" | "review" | "photo">(
     item ? "review" : "start",
   );
@@ -33,7 +35,7 @@ export function usePieceEditor({ item, categories, saved, close }: PieceEditorPr
   const choices = categoryChoices(categories, preference, group, term);
   const [type, setType] = useState(categories.find((cat) => cat.id === item?.categoryId));
   const [color, setColor] = useState(item?.primaryColor ?? "");
-  const [custom, setCustom] = useState(item?.name);
+  const [custom, setCustom] = useState<string>();
   const [brand, setBrand] = useState(item?.brand ?? "");
   const [size, setSize] = useState(item?.size ?? "");
   const [material, setMaterial] = useState(() => materialLabel(item?.material, c.deck.materials));
@@ -46,12 +48,10 @@ export function usePieceEditor({ item, categories, saved, close }: PieceEditorPr
   const [error, setError] = useState("");
   const colors: Record<string, string> = c.closet.colors;
   const typeName = fa ? type?.nameFa : type?.name;
-  const name =
-    custom ??
-    (fa
-      ? [typeName, colors[color] ?? color]
-      : [colors[color] ?? color, typeName?.toLowerCase()]
-    ).join(" ");
+  const shade = colors[color] ?? color;
+  const parts = fa ? [typeName, shade] : [shade, typeName?.toLowerCase()];
+  const initialName = item ? garmentName(item, lang) : parts.filter(Boolean).join(" ");
+  const name = custom ?? initialName;
 
   async function processPhoto(asset: Picker.ImagePickerAsset) {
     const context = ImageManipulator.manipulate(asset.uri);
@@ -99,6 +99,8 @@ export function usePieceEditor({ item, categories, saved, close }: PieceEditorPr
     }
   }
 
+  const complete = Boolean(name.trim() && type && color);
+  const canSave = complete && !busy;
   async function commit(remove = false) {
     if (busy) {
       return;
@@ -108,10 +110,10 @@ export function usePieceEditor({ item, categories, saved, close }: PieceEditorPr
     try {
       if (remove && item) {
         await api.deleteItem(item.id);
-      } else if (type && name.trim() && color) {
+      } else if (type && canSave) {
         const media = photo ? await api.uploadMedia(await prepareForm(photo), "attach") : null;
         const body = {
-          name: name.trim(),
+          name: item && name.trim() === initialName ? item.name : name.trim(),
           brand: brand.trim() || null,
           material: materialValue(material, c.deck.materials),
           size: size.trim() || null,
@@ -131,8 +133,8 @@ export function usePieceEditor({ item, categories, saved, close }: PieceEditorPr
         return;
       }
       await saved();
-    } catch {
-      setError(c.common.error);
+    } catch (reason) {
+      setError(requestErrorMessage(reason, lang));
     } finally {
       setBusy(false);
     }
@@ -189,6 +191,7 @@ export function usePieceEditor({ item, categories, saved, close }: PieceEditorPr
     confirm,
     setConfirm,
     busy,
+    canSave,
     error,
     colors,
     typeName,

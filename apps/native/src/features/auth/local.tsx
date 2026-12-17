@@ -34,7 +34,7 @@ export function Local() {
         <View style={[s.row, { justifyContent: "space-between" }]}>
           <Text style={s.title}>{c.brand}</Text>
           <Action
-            label={lang === "fa-IR" ? "English" : "فارسی"}
+            label={lang === "fa-IR" ? c.locale.switchToEn : c.locale.switchToFa}
             tone="soft"
             press={toggleLanguage}
           />
@@ -42,16 +42,18 @@ export function Local() {
         <Text style={[s.title, { fontSize: 34, lineHeight: 44 }]}>{c.home.title}</Text>
         <Text style={s.copy}>{c.home.subtitle}</Text>
         {profiles.map((p) => (
-          <Action key={p.id} tone="soft" label={p.name} press={() => activate(p.id)} />
+          <Action
+            key={p.id}
+            tone="soft"
+            label={p.demo ? c.app.demo : p.name}
+            press={() => activate(p.id)}
+          />
         ))}
-        <Field label={lang === "fa-IR" ? "نام" : "Display name"} value={name} change={setName} />
+        <Field label={c.welcomeAuth.name} value={name} change={setName} />
         <Action disabled={!name.trim()} label={c.home.ctaStart} press={() => create(false)} />
         <Action label={c.experience.demoButton} tone="soft" press={() => create(true)} />
         <Text style={s.copy}>
-          {c.challenge.demo} ·{" "}
-          {lang === "fa-IR"
-            ? "همهٔ کاربران این دستگاه به کمدهای آزمایشی دسترسی دارند."
-            : "Anyone using this device can open local demo closets."}
+          {c.challenge.demo} · {c.app.deviceHint}
         </Text>
       </ScrollView>
     </SafeAreaView>

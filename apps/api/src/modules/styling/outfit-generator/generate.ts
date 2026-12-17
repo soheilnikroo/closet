@@ -20,7 +20,9 @@ export function generateOutfitCandidates(input: GeneratorInput): OutfitCandidate
   const accessories = bySlot(available, "accessory");
 
   const onePieces = bySlot(available, "one_piece");
-  if ((!onePieces.length && (!tops.length || !bottoms.length)) || !shoes.length) {
+  const hasSeparates = tops.length > 0 && bottoms.length > 0;
+  const hasBase = onePieces.length > 0 || hasSeparates;
+  if (!hasBase || shoes.length === 0) {
     return [];
   }
 

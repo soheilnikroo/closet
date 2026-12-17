@@ -1,4 +1,5 @@
 import type { OutfitItem } from "@closet/shared";
+import { requestErrorMessage } from "@closet/shared/client";
 import { useEffect, useState, useTransition } from "react";
 import { useTranslation } from "react-i18next";
 
@@ -33,6 +34,16 @@ export function useInteractiveOutfitCard(props: InteractiveOutfitCardProps) {
   const recommendation =
     swap?.source === props.recommendation.id ? swap.current : props.recommendation;
 
+  const showNotice = Boolean(message || (error && !previewOpen));
+  const canUndo = !savedId && !error && swap?.current.id === recommendation.id;
+  function undoSwap() {
+    if (!canUndo || !swap) {
+      return;
+    }
+    setSwap({ ...swap, current: swap.previous });
+    setMessage("");
+  }
+
   function run(action: () => Promise<void>) {
     startTransition(async () => {
       setError("");
@@ -41,7 +52,7 @@ export function useInteractiveOutfitCard(props: InteractiveOutfitCardProps) {
       try {
         await action();
       } catch (err) {
-        setError(err instanceof Error ? err.message : t("common.error"));
+        setError(requestErrorMessage(err, i18n.language));
       }
     });
   }
@@ -100,8 +111,9 @@ export function useInteractiveOutfitCard(props: InteractiveOutfitCardProps) {
     i18n,
     collect,
     setCollect,
-    swap,
-    setSwap,
+    showNotice,
+    canUndo,
+    undoSwap,
     quiet,
     reveal,
     choosing,

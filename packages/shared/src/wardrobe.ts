@@ -1,19 +1,22 @@
+import { resources } from "@/copy.js";
 import type { ClothingItem, ClothingCategory, Product, Recommendation, Season } from "@/index.js";
 import type { Filters, ClothingPreference, CategoryGroup } from "@/wardrobe.types.js";
 
+const englishSamples = resources["en-GB"].translation.samples;
+const persianSamples = resources["fa-IR"].translation.samples;
 const sampleNames = new Map([
-  ["White oversized shirt", "پیراهن سفید آزاد"],
-  ["Navy crew tee", "تی‌شرت سرمه‌ای یقه‌گرد"],
-  ["Black straight trousers", "شلوار مشکی راسته"],
-  ["Indigo slim jeans", "شلوار جین سرمه‌ای جذب"],
-  ["White sneakers", "کتانی سفید"],
-  ["Dark denim jacket", "کت جین تیره"],
-  ["Charcoal blazer", "کت تک زغالی"],
-  ["Beige scarf", "شال بژ"],
-  ["Sky blue cotton shirt", "پیراهن نخی آبی روشن"],
-  ["Olive relaxed trousers", "شلوار راحت زیتونی"],
-  ["Brown leather loafers", "کفش کالج چرم قهوه‌ای"],
-  ["Black everyday sneakers", "کتانی مشکی روزمره"],
+  [englishSamples.shirt, persianSamples.shirt],
+  [englishSamples.tee, persianSamples.tee],
+  [englishSamples.trousers, persianSamples.trousers],
+  [englishSamples.jeans, persianSamples.jeans],
+  [englishSamples.sneakers, persianSamples.sneakers],
+  [englishSamples.jacket, persianSamples.jacket],
+  [englishSamples.blazer, persianSamples.blazer],
+  [englishSamples.scarf, persianSamples.scarf],
+  [englishSamples.cottonShirt, persianSamples.cottonShirt],
+  [englishSamples.oliveTrousers, persianSamples.oliveTrousers],
+  [englishSamples.loafers, persianSamples.loafers],
+  [englishSamples.blackSneakers, persianSamples.blackSneakers],
 ]);
 
 export function isSampleName(item: ClothingItem) {
@@ -267,11 +270,25 @@ export function photoAllowed(type: string, size: number) {
 }
 
 export function conflictingLayers(a: ClothingItem["slot"], b: ClothingItem["slot"]) {
-  return (
-    (a === "one_piece" && (b === "top" || b === "bottom")) ||
-    (b === "one_piece" && (a === "top" || a === "bottom"))
-  );
+  if (a === "one_piece") {
+    return b === "top" || b === "bottom";
+  }
+  if (b === "one_piece") {
+    return a === "top" || a === "bottom";
+  }
+  return false;
 }
+
+export function hasOutfitBasics(slots: ReadonlySet<ClothingItem["slot"]>) {
+  if (!slots.has("shoes")) {
+    return false;
+  }
+  if (slots.has("one_piece")) {
+    return true;
+  }
+  return slots.has("top") && slots.has("bottom");
+}
+
 export const clothingPreferences: readonly ClothingPreference[] = ["women", "men", "all"];
 const common = [
   "t-shirt",
@@ -300,10 +317,12 @@ export function categoryChoices(
   query: string,
 ) {
   const term = compact(query);
-  const eligible = categories.filter(
-    (c) =>
-      !c.audience || c.audience === "unisex" || c.audience === preference || preference === "all",
-  );
+  const eligible = categories.filter(({ audience }) => {
+    if (preference === "all" || !audience) {
+      return true;
+    }
+    return audience === "unisex" || audience === preference;
+  });
   if (term) {
     return eligible.filter((c) =>
       [c.name, c.nameFa, c.slug].some((value) => compact(value).includes(term)),
@@ -450,11 +469,11 @@ export function typeSymbol(item: ClothingItem) {
   if (item.slot === "one_piece" && !["dress", "gown", "sundress"].includes(item.categorySlug)) {
     return "hanger";
   }
-  if (
-    item.slot === "essentials" ||
-    (item.slot === "accessory" &&
-      !["bag", "backpack", "handbag", "clutch"].includes(item.categorySlug))
-  ) {
+  if (item.slot === "essentials") {
+    return "hanger";
+  }
+  const isBag = ["bag", "backpack", "handbag", "clutch"].includes(item.categorySlug);
+  if (item.slot === "accessory" && !isBag) {
     return "hanger";
   }
   return item.slot;
@@ -479,24 +498,26 @@ export function swipeExit(width: number, distance: number, speed: number) {
   };
 }
 
+export function isManualOutfit(look: Recommendation) {
+  // Older saved snapshots used the user's title as their explanation.
+  return look.isManual ?? look.explanation === look.outfit.name;
+}
+
 export function lookExplanation(look: Recommendation, lang: string) {
   const text = look.explanation.trim();
-  if (text && lang.startsWith("fa") === /^[^a-zA-Z\u0600-\u06ff]*[\u0600-\u06ff]/u.test(text)) {
+  const persian = lang.startsWith("fa");
+  const persianText = /^[^a-zA-Z\u0600-\u06ff]*[\u0600-\u06ff]/u.test(text);
+  if (text && persian === persianText) {
     return text;
   }
+
   // Cached looks may have been generated before the user switched languages.
   const layer = look.outfit.items.find(({ item }) => item?.slot === "outerwear")?.item;
-  const fa = lang.startsWith("fa");
-  if (layer) {
-    if (fa) {
-      return `«${garmentName(layer, lang)}» این ست را برای هوای خنک‌تر مناسب می‌کند.`;
-    }
-    return `The ${garmentName(layer, lang)} adds warmth for cooler weather.`;
+  const copy = resources[persian ? "fa-IR" : "en-GB"].translation.lookNote;
+  if (!layer) {
+    return copy.accessory;
   }
-  if (fa) {
-    return "برای هماهنگی بیشتر، رنگ کفش را در یکی از اکسسوری‌ها تکرار کنید.";
-  }
-  return "Repeat the shoe colour in one accessory to tie the look together.";
+  return copy.layer.replace("{{layer}}", () => garmentName(layer, lang));
 }
 
 export type { Filters, ClothingPreference, CategoryGroup } from "@/wardrobe.types.js";

@@ -1,9 +1,10 @@
 import type { Product } from "@closet/shared";
+
+import { productNames } from "@/locales/discover.js";
 export const SAMPLE_PRODUCTS: Product[] = [
   {
     id: "idea-0",
-    name: "Denim jacket",
-    nameFa: "کت جین",
+    ...productNames.jacket,
     categorySlug: "jacket",
     color: "#384d67",
     imageUrl: "/catalog/piece-5.webp",
@@ -11,8 +12,7 @@ export const SAMPLE_PRODUCTS: Product[] = [
   },
   {
     id: "idea-1",
-    name: "Chocolate loafers",
-    nameFa: "کالج قهوه‌ای",
+    ...productNames.loafers,
     categorySlug: "loafers",
     color: "#795b48",
     imageUrl: "/catalog/piece-10.webp",
@@ -20,8 +20,7 @@ export const SAMPLE_PRODUCTS: Product[] = [
   },
   {
     id: "idea-2",
-    name: "White cotton shirt",
-    nameFa: "پیراهن نخی سفید",
+    ...productNames.shirt,
     categorySlug: "shirt",
     color: "#faf9ef",
     imageUrl: "/catalog/piece-0.webp",
@@ -29,8 +28,7 @@ export const SAMPLE_PRODUCTS: Product[] = [
   },
   {
     id: "idea-3",
-    name: "Easy tailored trousers",
-    nameFa: "شلوار راسته",
+    ...productNames.trousers,
     categorySlug: "trousers",
     color: "#202020",
     imageUrl: "/catalog/piece-2.webp",
@@ -38,8 +36,7 @@ export const SAMPLE_PRODUCTS: Product[] = [
   },
   {
     id: "idea-4",
-    name: "Sky-blue cotton shirt",
-    nameFa: "پیراهن نخی آبی",
+    ...productNames.cottonShirt,
     categorySlug: "shirt",
     color: "#a5becb",
     imageUrl: "/catalog/piece-8.webp",
@@ -47,8 +44,7 @@ export const SAMPLE_PRODUCTS: Product[] = [
   },
   {
     id: "idea-5",
-    name: "Soft charcoal jacket",
-    nameFa: "کت زغالی",
+    ...productNames.charcoalJacket,
     categorySlug: "jacket",
     color: "#5d6062",
     imageUrl: "/catalog/piece-6.webp",

@@ -1,3 +1,4 @@
+import { resources } from "@closet/shared/copy";
 import { Links, Meta, Scripts, ScrollRestoration } from "react-router";
 
 import type { LayoutProps } from "~/app/layout.types.js";
@@ -17,7 +18,7 @@ export function Layout({ children }: LayoutProps) {
         <meta name="mobile-web-app-capable" content="yes" />
         <meta name="apple-mobile-web-app-capable" content="yes" />
         <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-        <meta name="apple-mobile-web-app-title" content="Closet" />
+        <meta name="apple-mobile-web-app-title" content={resources["en-GB"].translation.brand} />
         <Meta />
         <Links />
       </head>

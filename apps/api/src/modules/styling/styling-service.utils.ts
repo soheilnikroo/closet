@@ -1,43 +1,37 @@
 import { type ClothingItem, type WeatherSnapshot } from "@closet/shared";
+import { garmentName } from "@closet/shared/wardrobe";
 
+import { stylingCopy } from "@/locales/styling.js";
+import { formatNote } from "@/locales/styling.utils.js";
 import { type OutfitCandidate } from "@/modules/styling/outfit-generator/index.js";
-
-const garmentLabels = {
-  "fa-IR": {
-    top: "یک بالاتنه مثل پیراهن یا تی‌شرت",
-    bottom: "یک پایین‌تنه مثل شلوار یا دامن",
-    shoes: "یک جفت کفش",
-  },
-  "en-GB": {
-    top: "a top (shirt or T-shirt)",
-    bottom: "a bottom (trousers, jeans or a skirt)",
-    shoes: "a pair of shoes",
-  },
-};
 
 export function missingClothesMessage(
   items: ClothingItem[],
   locale: "en-GB" | "fa-IR",
 ): string | null {
   const slots = new Set(items.filter((item) => item.status === "active").map((item) => item.slot));
-  const labels = garmentLabels[locale];
-  if (!slots.has("one_piece") && !slots.has("top") && !slots.has("bottom")) {
-    const shoes = slots.has("shoes");
-    if (locale === "fa-IR") {
-      return `یک لباس یک‌تکه یا یک بالاتنه و یک پایین‌تنه${shoes ? "" : " به همراه یک جفت کفش"} به کمدتان اضافه کنید.`;
-    }
-    return `Add a top and a bottom or a one-piece${shoes ? "" : " plus a pair of shoes"} to your closet.`;
+  const copy = stylingCopy[locale];
+  const hasShoes = slots.has("shoes");
+  const needsSeparates = !slots.has("one_piece");
+  const hasTop = slots.has("top");
+  const hasBottom = slots.has("bottom");
+  if (needsSeparates && !hasTop && !hasBottom) {
+    return hasShoes ? copy.basics : copy.basicsWithShoes;
   }
-  const missing = (["top", "bottom", "shoes"] satisfies (keyof typeof labels)[])
-    .filter((slot) => !slots.has(slot) && (slot === "shoes" || !slots.has("one_piece")))
-    .map((slot) => labels[slot]);
-  if (!missing.length) {
+  const missing: string[] = [];
+  if (needsSeparates && !hasTop) {
+    missing.push(copy.labels.top);
+  }
+  if (needsSeparates && !hasBottom) {
+    missing.push(copy.labels.bottom);
+  }
+  if (!hasShoes) {
+    missing.push(copy.labels.shoes);
+  }
+  if (missing.length === 0) {
     return null;
   }
-  if (locale === "fa-IR") {
-    return `برای پیشنهاد یک ست کامل، ${missing.join(" و ")} به کمدت اضافه کن.`;
-  }
-  return `Add ${missing.join(" and ")} to your closet so we can put together an outfit.`;
+  return formatNote(copy.missing, { pieces: missing.join(copy.joiner) });
 }
 
 export function templateExplanation(
@@ -46,21 +40,24 @@ export function templateExplanation(
   occasionName: string | null,
   locale: "en-GB" | "fa-IR",
 ): string {
-  const names = [
-    candidate.top.name,
-    candidate.bottom?.name,
-    candidate.shoes.name,
-    candidate.outerwear?.name,
-    candidate.accessory?.name,
-  ].filter(Boolean);
-
-  if (locale === "fa-IR") {
-    const weatherBit = weather ? ` مناسب برای حدود ${Math.round(weather.feelsLike)} درجه.` : "";
-    const occasionBit = occasionName ? ` مناسب ${occasionName}.` : "";
-    return `ترکیبی از ${names.join("، ")}.${occasionBit}${weatherBit}`;
+  const copy = stylingCopy[locale];
+  const pieces = [
+    candidate.top,
+    candidate.bottom,
+    candidate.shoes,
+    candidate.outerwear,
+    candidate.accessory,
+  ]
+    .filter((piece) => piece !== undefined)
+    .map((piece) => garmentName(piece, locale))
+    .join(copy.separator);
+  const sentences = [formatNote(copy.summary, { pieces })];
+  if (occasionName) {
+    sentences.push(formatNote(copy.occasion, { occasion: occasionName }));
   }
-
-  const weatherBit = weather ? ` Works around ${Math.round(weather.feelsLike)}°.` : "";
-  const occasionBit = occasionName ? ` Suited to ${occasionName}.` : "";
-  return `A combination of ${names.join(", ")}.${occasionBit}${weatherBit}`;
+  if (weather) {
+    const degrees = Math.round(weather.feelsLike).toLocaleString(locale);
+    sentences.push(formatNote(copy.weather, { degrees }));
+  }
+  return sentences.join(" ");
 }

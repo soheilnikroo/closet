@@ -12,6 +12,7 @@ export function BrandField({ value, onChange }: BrandFieldProps) {
   const matches = brands.filter((b) =>
     b.toLocaleLowerCase().includes(value.trim().toLocaleLowerCase()),
   );
+  const showSuggestions = matches.length > 0 && (focused || !value);
   return (
     <div
       className="brand-field"
@@ -38,7 +39,7 @@ export function BrandField({ value, onChange }: BrandFieldProps) {
       <span className="brand-tag">
         <PieceIcon name="tag" />
       </span>
-      {matches.length > 0 && (focused || !value) && (
+      {showSuggestions && (
         <div
           className="brand-list"
           data-open={focused}

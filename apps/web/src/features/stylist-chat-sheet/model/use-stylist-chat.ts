@@ -1,4 +1,5 @@
 import type { Recommendation } from "@closet/shared";
+import { requestErrorMessage } from "@closet/shared/client";
 import { useState, useTransition } from "react";
 import { useTranslation } from "react-i18next";
 
@@ -6,7 +7,7 @@ import { toChatLocale } from "@/features/stylist-chat-sheet/stylist-chat-sheet.u
 import { useApiClient } from "@/shared/hooks/use-api-client.js";
 
 export function useStylistChat() {
-  const { t, i18n } = useTranslation();
+  const { i18n } = useTranslation();
   const api = useApiClient();
   const [message, setMessage] = useState("");
   const [reply, setReply] = useState<string | null>(null);
@@ -34,7 +35,7 @@ export function useStylistChat() {
         setRecommendations(result.recommendations);
         setMessage("");
       } catch (err) {
-        setError(err instanceof Error ? err.message : t("common.error"));
+        setError(requestErrorMessage(err, i18n.language));
       }
     });
   }

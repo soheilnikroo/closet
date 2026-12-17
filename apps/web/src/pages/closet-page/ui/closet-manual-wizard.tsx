@@ -15,17 +15,17 @@ export function ClosetManualWizard(props: ClosetManualWizardProps) {
     review,
     setReview,
     choosing,
-    setChoosing,
+    previousStep,
+    showDetails,
+    canSave,
     category,
     color,
     step,
     heading,
-    name,
     save,
     busy,
     item,
     detection,
-    onBack,
   } = state;
   let saveLabel = item ? "closet.save" : "closet.confirm";
   if (busy) {
@@ -61,28 +61,16 @@ export function ClosetManualWizard(props: ClosetManualWizardProps) {
         <GarmentOptions state={state} />
       </fieldset>
       <div className="garment-footer">
-        <Button
-          variant="text"
-          disabled={busy}
-          onClick={() => {
-            if (editing) {
-              onBack();
-            } else if (review) {
-              setReview(false);
-            } else {
-              setChoosing(true);
-            }
-          }}
-        >
+        <Button variant="text" disabled={busy} onClick={previousStep}>
           {t(editing ? "profileEdit.cancel" : "closet.back")}
         </Button>
-        {!editing && !review && (
+        {!showDetails && (
           <Button fullWidth size="lg" disabled={busy || !color} onClick={() => setReview(true)}>
             {t("studio.next")}
           </Button>
         )}
-        {(editing || review) && (
-          <Button fullWidth size="lg" disabled={busy || !color || !name.trim()} onClick={save}>
+        {showDetails && (
+          <Button fullWidth size="lg" disabled={!canSave} onClick={save}>
             {t(saveLabel)}
           </Button>
         )}

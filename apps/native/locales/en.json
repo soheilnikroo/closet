@@ -1,0 +1,6 @@
+{
+  "ios": {
+    "NSCameraUsageDescription": "Take a photo of one garment to add it to your closet.",
+    "NSPhotoLibraryUsageDescription": "Choose a garment photo for your closet."
+  }
+}

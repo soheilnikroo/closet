@@ -1,3 +1,4 @@
+import { isManualOutfit } from "@closet/shared/wardrobe";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router";
 
@@ -23,7 +24,7 @@ export function SavedOutfits({ outfits, error }: SavedOutfitsProps) {
       <div className="saved-grid">
         {outfits?.map((rec) => (
           <div key={rec.id} className="min-w-0">
-            {rec.outfit.name && rec.explanation === rec.outfit.name && (
+            {isManualOutfit(rec) && rec.outfit.name && (
               <h3 className="manual-title" dir="auto">
                 {rec.outfit.name}
               </h3>

@@ -1,3 +1,4 @@
+import { resources } from "@/copy.js";
 import type { SnapshotStorage } from "@/snapshots.types.js";
 
 let deviceStore: SnapshotStorage | undefined;
@@ -9,8 +10,7 @@ const memory = new Map<string, Map<string, { savedAt: number; payload: unknown }
 const generations = new Map<string, number>();
 const maxEntries = 100;
 const maxAge = 30 * 24 * 60 * 60 * 1000;
-export const offlineMessage =
-  "This needs a connection. Your saved closet is still available offline.";
+export const offlineMessage = resources["en-GB"].translation.requestError.offline;
 export function snapshotScope(baseUrl: string, account: string) {
   return `${prefix}${encodeURIComponent(baseUrl || "same-origin")}-${encodeURIComponent(account)}`;
 }

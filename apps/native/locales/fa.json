@@ -1,0 +1,6 @@
+{
+  "ios": {
+    "NSCameraUsageDescription": "برای افزودن لباس به کمد، از آن عکس بگیرید.",
+    "NSPhotoLibraryUsageDescription": "برای افزودن لباس به کمد، عکس آن را انتخاب کنید."
+  }
+}

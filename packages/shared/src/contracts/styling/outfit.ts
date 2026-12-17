@@ -29,6 +29,7 @@ export const recommendationSchema = z.object({
   id: z.string().uuid(),
   outfit: outfitSchema,
   recommendationType: recommendationTypeSchema,
+  isManual: z.boolean().optional(),
   occasionId: z.string().uuid().nullable(),
   occasionName: z.string().nullable(),
   score: z.number(),

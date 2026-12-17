@@ -66,7 +66,10 @@ export function Discover(props: DiscoverProps) {
             style={[s.tile, { width: "48%" }]}
             key={look.id}
             accessibilityRole="button"
-            accessibilityLabel={c.inspiration.open.replace("{{number}}", String(index + 1))}
+            accessibilityLabel={c.inspiration.open.replace(
+              "{{number}}",
+              (index + 1).toLocaleString(lang),
+            )}
             onPress={() => {
               setSelected(look);
               setMine([]);
@@ -84,7 +87,7 @@ export function Discover(props: DiscoverProps) {
               {saved.includes(look.id) ? "♥ " : ""}
               {pieces
                 ? look.pieces.map((p) => p[nameKey]).join("")
-                : c.inspiration.look.replace("{{number}}", String(index + 1))}
+                : c.inspiration.look.replace("{{number}}", (index + 1).toLocaleString(lang))}
             </Text>
           </Pressable>
         ))}
@@ -112,6 +115,7 @@ export function Discover(props: DiscoverProps) {
               items.find((i) => i.categorySlug === p.categorySlug);
             const own = mine.includes(p.id) && match;
             const productName = p[nameKey];
+            const showOffers = offerId === p.id && !own;
             return (
               <View style={s.card} key={p.id}>
                 <Art
@@ -140,7 +144,7 @@ export function Discover(props: DiscoverProps) {
                     press={() => setMine(own ? mine.filter((id) => id !== p.id) : [...mine, p.id])}
                   />
                 )}
-                {offerId === p.id && !own && offers && (
+                {showOffers && offers && (
                   <>
                     <Text style={s.copy}>{offerStatus}</Text>
                     {offers.offers.map((offer) => (

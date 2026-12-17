@@ -21,7 +21,6 @@ export function Main(props: MainProps) {
     logout,
     c,
     offline,
-    fa,
     data,
     setup,
     name,
@@ -44,7 +43,7 @@ export function Main(props: MainProps) {
           <>
             <Text accessibilityRole="alert">{error}</Text>
             <Action label={c.experience.retry} press={() => setRetry(retry + 1)} />
-            <Action label={fa ? "خروج" : "Sign out"} tone="plain" press={logout} />
+            <Action label={c.welcomeAuth.leave} tone="plain" press={logout} />
           </>
         )}
         {!error && <ActivityIndicator color={green} />}

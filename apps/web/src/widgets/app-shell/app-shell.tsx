@@ -16,6 +16,7 @@ import { ViewerMenu } from "@/widgets/app-shell/viewer-menu.js";
 export function AppShell({ title, children, onRefresh, action }: AppShellProps) {
   const { t } = useTranslation();
   const { pathname, main, pull, toggleStylist } = useAppShell(onRefresh);
+  const showRefresh = onRefresh && (pull.distance > 0 || pull.refreshing);
   const releaseLabel = pull.ready ? t("refresh.release") : "";
   const pullLabel = pull.refreshing ? t("refresh.refreshing") : releaseLabel;
   let refreshStatus = "";
@@ -117,7 +118,7 @@ export function AppShell({ title, children, onRefresh, action }: AppShellProps) 
           paddingBottom: "calc(4.5rem + env(safe-area-inset-bottom, 0px) + 0.75rem)",
         }}
       >
-        {onRefresh && (pull.distance > 0 || pull.refreshing) && (
+        {showRefresh && (
           <div
             className="pointer-events-none fixed inset-x-0 top-[calc(4rem+env(safe-area-inset-top,0px))] z-40 mx-auto flex w-fit items-center gap-2 rounded-full bg-surface-container-lowest px-4 py-3 text-primary shadow-elevation-2"
             style={{ transform: `translateY(${Math.max(4, pull.distance / 2)}px)` }}

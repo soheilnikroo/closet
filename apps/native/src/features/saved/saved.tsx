@@ -1,4 +1,4 @@
-import { garmentName, toggleOutfitPiece } from "@closet/shared/wardrobe";
+import { garmentName, isManualOutfit, toggleOutfitPiece } from "@closet/shared/wardrobe";
 import { ScrollView, Text, Pressable, View } from "react-native";
 
 import type { SavedProps } from "@/features/saved/saved.types";
@@ -22,6 +22,7 @@ export function Saved(props: SavedProps) {
     name,
     setName,
     busy,
+    canSave,
     error,
     setError,
     open,
@@ -47,7 +48,9 @@ export function Saved(props: SavedProps) {
           <Text style={s.title}>{selected.name}</Text>
           {looks.map((look) => (
             <View key={look.id} style={s.card}>
-              <Text style={s.h}>{look.outfit.name}</Text>
+              {isManualOutfit(look) && look.outfit.name && (
+                <Text style={s.h}>{look.outfit.name}</Text>
+              )}
               <View style={s.grid}>
                 {look.outfit.items.map((entry) => (
                   <View style={{ width: "46%" }} key={entry.clothingItemId}>
@@ -84,13 +87,7 @@ export function Saved(props: SavedProps) {
               setName("");
             }
           }}
-          footer={
-            <Action
-              label={c.studio.save}
-              disabled={busy || picked.length < 2}
-              press={() => void save()}
-            />
-          }
+          footer={<Action label={c.studio.save} disabled={!canSave} press={() => void save()} />}
         >
           {error && <Text>{error}</Text>}
           <Field label={c.studio.outfit} value={name} change={setName} max={100} />

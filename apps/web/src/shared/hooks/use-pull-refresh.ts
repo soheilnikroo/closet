@@ -59,14 +59,13 @@ export function usePullRefresh(
     }
     function start(event: TouchEvent) {
       const touch = event.touches[0];
-      if (
-        !touch ||
-        event.touches.length !== 1 ||
-        node?.scrollTop !== 0 ||
-        locked.current ||
-        (event.target instanceof Element &&
-          event.target.closest('button,a,input,textarea,select,summary,[role="dialog"]'))
-      ) {
+      const singleTouch = event.touches.length === 1;
+      const atTop = node?.scrollTop === 0;
+      const interactive =
+        event.target instanceof Element &&
+        event.target.closest('button,a,input,textarea,select,summary,[role="dialog"]');
+      const canPull = atTop && !locked.current && !interactive;
+      if (!touch || !singleTouch || !canPull) {
         reset();
         return;
       }

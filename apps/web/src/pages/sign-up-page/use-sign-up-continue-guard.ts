@@ -20,7 +20,8 @@ export function useSignUpContinueGuard({ fallbackRedirectUrl }: SignUpContinueGu
   }, []);
 
   useEffect(() => {
-    if (!isLoaded || !signUp || started.current || showRecovery) {
+    const alreadyHandled = started.current || showRecovery;
+    if (!isLoaded || !signUp || alreadyHandled) {
       return undefined;
     }
     if (!isSatisfiedIncompleteSignUp(signUp)) {

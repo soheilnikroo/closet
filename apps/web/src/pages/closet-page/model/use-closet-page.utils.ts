@@ -1,11 +1,14 @@
-export function errorMessage(err: unknown, fallback: string) {
-  if (!(err instanceof Error)) {
-    return fallback;
+import type { ClosetViewMode } from "@/pages/closet-page/closet-page.types.js";
+
+export function closetView(loaded: boolean, total: number, visible: number): ClosetViewMode {
+  if (!loaded) {
+    return "loading";
   }
-  if (
-    /status 5\d\d|failed to fetch|network|ECONNREFUSED|unexpected server error/i.test(err.message)
-  ) {
-    return fallback;
+  if (total === 0) {
+    return "empty";
   }
-  return err.message;
+  if (visible === 0) {
+    return "filteredEmpty";
+  }
+  return "grid";
 }

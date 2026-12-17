@@ -48,8 +48,8 @@ export function EverydaySettings({ state }: SettingsPageSectionProps) {
           <span>
             {[
               i18n.language.startsWith("fa") ? city?.nameFa : city?.name,
-              i18n.language.startsWith("fa") ? "فارسی" : "English",
-              profile.temperaturePreference === "fahrenheit" ? "°F" : "°C",
+              i18n.language.startsWith("fa") ? t("locale.switchToFa") : t("locale.switchToEn"),
+              t(profile.temperaturePreference === "fahrenheit" ? "app.fahrenheit" : "app.celsius"),
             ]
               .filter(Boolean)
               .join(" · ")}
@@ -90,16 +90,16 @@ export function EverydaySettings({ state }: SettingsPageSectionProps) {
                 })
               }
             >
-              <option value="celsius">°C</option>
-              <option value="fahrenheit">°F</option>
+              <option value="celsius">{t("app.celsius")}</option>
+              <option value="fahrenheit">{t("app.fahrenheit")}</option>
             </SelectField>
             <SelectField
               label={t("experience.language")}
               value={preferences.locale}
               onValueChange={chooseLanguage}
             >
-              <option value="en-GB">English</option>
-              <option value="fa-IR">فارسی</option>
+              <option value="en-GB">{t("locale.switchToEn")}</option>
+              <option value="fa-IR">{t("locale.switchToFa")}</option>
             </SelectField>
           </div>
 

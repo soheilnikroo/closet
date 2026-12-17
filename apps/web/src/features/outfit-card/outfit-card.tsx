@@ -41,6 +41,7 @@ export function OutfitCard({
   const previewStyle = { scale: swipe.scale, zIndex: 0 };
   const blocked = busy || swipe.leaving;
   const deck = swipeable && onLike && onDislike;
+  const showPreview = onTryOn && (challenge || !deck);
   return (
     <section
       className={deck ? "look-deck" : "stored-look"}
@@ -79,7 +80,7 @@ export function OutfitCard({
         })}
         {deck && <SwipeBadges x={swipe.x} threshold={swipe.threshold} />}
         <div className="look-tools">
-          {onTryOn && (challenge || !deck) && (
+          {showPreview && (
             <button
               type="button"
               disabled={blocked}

@@ -1,9 +1,12 @@
+import { resources } from "@closet/shared/copy";
+
 import type { SampleItem } from "@/modules/wardrobe/sample-catalog.types.js";
 
+const names = resources["en-GB"].translation.samples;
 export const SAMPLE_CATALOG_ITEMS: SampleItem[] = [
   {
     categorySlug: "shirt",
-    name: "White oversized shirt",
+    name: names.shirt,
     primaryColor: "white",
     colors: ["white"],
     pattern: "solid",
@@ -16,7 +19,7 @@ export const SAMPLE_CATALOG_ITEMS: SampleItem[] = [
   },
   {
     categorySlug: "t-shirt",
-    name: "Navy crew tee",
+    name: names.tee,
     primaryColor: "navy",
     colors: ["navy"],
     pattern: "solid",
@@ -29,7 +32,7 @@ export const SAMPLE_CATALOG_ITEMS: SampleItem[] = [
   },
   {
     categorySlug: "trousers",
-    name: "Black straight trousers",
+    name: names.trousers,
     primaryColor: "black",
     colors: ["black"],
     pattern: "solid",
@@ -42,7 +45,7 @@ export const SAMPLE_CATALOG_ITEMS: SampleItem[] = [
   },
   {
     categorySlug: "jeans",
-    name: "Indigo slim jeans",
+    name: names.jeans,
     primaryColor: "indigo",
     colors: ["indigo", "blue"],
     pattern: "solid",
@@ -55,7 +58,7 @@ export const SAMPLE_CATALOG_ITEMS: SampleItem[] = [
   },
   {
     categorySlug: "sneakers",
-    name: "White sneakers",
+    name: names.sneakers,
     primaryColor: "white",
     colors: ["white"],
     pattern: "solid",
@@ -68,7 +71,7 @@ export const SAMPLE_CATALOG_ITEMS: SampleItem[] = [
   },
   {
     categorySlug: "jacket",
-    name: "Dark denim jacket",
+    name: names.jacket,
     primaryColor: "navy",
     colors: ["navy"],
     pattern: "solid",
@@ -81,7 +84,7 @@ export const SAMPLE_CATALOG_ITEMS: SampleItem[] = [
   },
   {
     categorySlug: "blazer",
-    name: "Charcoal blazer",
+    name: names.blazer,
     primaryColor: "charcoal",
     colors: ["charcoal", "grey"],
     pattern: "solid",
@@ -94,7 +97,7 @@ export const SAMPLE_CATALOG_ITEMS: SampleItem[] = [
   },
   {
     categorySlug: "scarf",
-    name: "Beige scarf",
+    name: names.scarf,
     primaryColor: "beige",
     colors: ["beige"],
     pattern: "solid",
@@ -108,25 +111,25 @@ export const SAMPLE_CATALOG_ITEMS: SampleItem[] = [
   ...[
     {
       categorySlug: "shirt",
-      name: "Sky blue cotton shirt",
+      name: names.cottonShirt,
       primaryColor: "blue",
       material: "cotton",
     },
     {
       categorySlug: "trousers",
-      name: "Olive relaxed trousers",
+      name: names.oliveTrousers,
       primaryColor: "olive",
       material: "cotton",
     },
     {
       categorySlug: "loafers",
-      name: "Brown leather loafers",
+      name: names.loafers,
       primaryColor: "brown",
       material: "leather",
     },
     {
       categorySlug: "sneakers",
-      name: "Black everyday sneakers",
+      name: names.blackSneakers,
       primaryColor: "black",
       material: "canvas",
     },

@@ -46,14 +46,16 @@ export function applyDocumentLocale(locale: SupportedLocale): void {
     return;
   }
 
-  const persian = locale === "fa-IR";
-  document.title = persian ? "کمدمن" : "Closet — your personal wardrobe";
-  document
-    .querySelector('meta[name="apple-mobile-web-app-title"]')
-    ?.setAttribute("content", persian ? "کمدمن" : "Closet");
+  const { app, brand } = resources[locale].translation;
+  document.title = app.title;
+  document.querySelector('meta[name="description"]')?.setAttribute("content", app.description);
+  document.querySelector('meta[name="apple-mobile-web-app-title"]')?.setAttribute("content", brand);
   document
     .querySelector('link[rel="manifest"]')
-    ?.setAttribute("href", persian ? "/manifest-fa.webmanifest" : "/manifest.webmanifest");
+    ?.setAttribute(
+      "href",
+      locale === "fa-IR" ? "/manifest-fa.webmanifest" : "/manifest.webmanifest",
+    );
   document.documentElement.lang = locale;
   document.documentElement.dir = getTextDirection(locale);
 }

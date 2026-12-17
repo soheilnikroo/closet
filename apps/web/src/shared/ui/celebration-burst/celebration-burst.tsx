@@ -1,8 +1,8 @@
 import { AnimatePresence, useReducedMotion } from "motion/react";
 import * as motion from "motion/react-m";
+import { useTranslation } from "react-i18next";
 
 import { softSpring } from "@/shared/lib";
-import { CELEBRATION_DEFAULT_LABELS } from "@/shared/ui/celebration-burst/celebration-burst.constants.js";
 import { useCelebrationTimeout } from "@/shared/ui/celebration-burst/celebration-burst.hooks.js";
 import type { CelebrationBurstProps } from "@/shared/ui/celebration-burst/celebration-burst.types.js";
 import { CelebrationIcon } from "@/shared/ui/celebration-burst/celebration-icon.js";
@@ -17,7 +17,8 @@ export function CelebrationBurst({ open, kind = "success", onDone, label }: Cele
 
   useCelebrationTimeout({ open, reduceMotion, onDone });
 
-  const message = label ?? CELEBRATION_DEFAULT_LABELS[kind];
+  const { t } = useTranslation();
+  const message = label ?? t("celebration." + kind);
   const isLike = kind === "like";
 
   return (

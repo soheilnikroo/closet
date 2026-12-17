@@ -3,6 +3,9 @@
   "version": "0.1.0",
   "private": true,
   "main": "expo-router/entry",
+  "imports": {
+    "#locales/*": "./locales/*"
+  },
   "scripts": {
     "dev": "expo start --dev-client",
     "dev:mock": "EXPO_PUBLIC_AUTH_PROVIDER=mock expo start --go",

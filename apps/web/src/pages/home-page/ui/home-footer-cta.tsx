@@ -8,7 +8,8 @@ import { useOfflineAccount, useOfflineOnly } from "@/shared/lib/offline/offline-
 export function HomeFooterCta({ clerkEnabled }: HomeFooterCtaProps) {
   const account = useOfflineAccount();
   const offline = useOfflineOnly();
-  if (offline || (!clerkEnabled && account && account !== guestId)) {
+  const localProfile = !clerkEnabled && account && account !== guestId;
+  if (offline || localProfile) {
     return <OpenCloset />;
   }
   if (clerkEnabled) {

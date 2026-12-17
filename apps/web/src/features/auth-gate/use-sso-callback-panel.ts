@@ -19,7 +19,8 @@ export function useSsoCallbackPanel({ fallbackRedirectUrl }: SsoCallbackPanelPro
   const [configBlocked, setConfigBlocked] = useState(false);
 
   useEffect(() => {
-    if (!isLoaded || isSignedIn || failed || configBlocked) {
+    const stopped = failed || configBlocked;
+    if (!isLoaded || isSignedIn || stopped) {
       return undefined;
     }
 

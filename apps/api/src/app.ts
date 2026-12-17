@@ -35,19 +35,9 @@ import {
   registerWeatherRoutes,
 } from "@/modules/index.js";
 import { updateIdentity } from "@/modules/users/update-identity.js";
-import { usesMockAuth } from "@/shared/auth/provider.js";
-import type { Env } from "@/shared/config/index.js";
+import { usesMockAuth, hasRealClerkKeys } from "@/shared/auth/provider.js";
 import { HttpError, serviceUnavailable } from "@/shared/errors/index.js";
 import { expandWebCorsOrigins } from "@/shared/http/cors-origins.js";
-
-function hasRealClerkKeys(env: Env): boolean {
-  return (
-    !env.CLERK_PUBLISHABLE_KEY.includes("replace_me") &&
-    !env.CLERK_SECRET_KEY.includes("replace_me") &&
-    env.CLERK_PUBLISHABLE_KEY.startsWith("pk_") &&
-    env.CLERK_SECRET_KEY.startsWith("sk_")
-  );
-}
 
 export async function buildApp(deps: AppDeps) {
   const app = Fastify({

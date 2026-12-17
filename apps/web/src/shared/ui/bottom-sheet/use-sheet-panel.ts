@@ -100,7 +100,8 @@ export function useSheetPanel(onClose: () => void, fullScreen = false) {
     void animate(y, 0, { duration: reduce ? 0 : 0.14, ease: "easeOut" });
   }
   function onPointerDown(e: PointerEvent<HTMLDivElement>) {
-    if (fullScreen || !open || !e.isPrimary || e.button !== 0) {
+    const draggable = open && !fullScreen;
+    if (!draggable || !e.isPrimary || e.button !== 0) {
       return;
     }
     y.stop();
@@ -119,10 +120,9 @@ export function useSheetPanel(onClose: () => void, fullScreen = false) {
     }
     const distance = e.clientY - gesture.top;
     start.current = null;
-    if (
-      distance > 64 ||
-      (distance > 10 && distance / Math.max(1, e.timeStamp - gesture.at) > 0.48)
-    ) {
+    const speed = distance / Math.max(1, e.timeStamp - gesture.at);
+    const flickedDown = distance > 10 && speed > 0.48;
+    if (distance > 64 || flickedDown) {
       onClose();
     } else {
       reset();

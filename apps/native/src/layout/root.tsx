@@ -1,3 +1,4 @@
+import { resources } from "@closet/shared/copy";
 import { StatusBar } from "expo-status-bar";
 import { lazy, Suspense } from "react";
 import { ActivityIndicator, Text } from "react-native";
@@ -5,6 +6,7 @@ import { GestureHandlerRootView } from "react-native-gesture-handler";
 import { SafeAreaView } from "react-native-safe-area-context";
 
 import { Local } from "@/features/auth/local";
+import { language } from "@/shared/session/language";
 import { mock, server } from "@/shared/session/server";
 
 const Live = lazy(() => import("@/features/auth/live"));
@@ -23,7 +25,7 @@ export default function RootLayout() {
   } else {
     sessionScreen = (
       <SafeAreaView>
-        <Text>Configure a secure API URL and Clerk publishable key.</Text>
+        <Text>{resources[language()].translation.app.unavailable}</Text>
       </SafeAreaView>
     );
   }

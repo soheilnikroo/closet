@@ -28,7 +28,10 @@ export function isAuthRoutePath(pathname: string): boolean {
  * Rejects absolute URLs, protocol-relative URLs, and auth routes (loop prevention).
  */
 export function resolvePostAuthRedirect(raw: string | null | undefined): string {
-  if (!raw || !raw.startsWith("/") || raw.startsWith("//") || /[\\\t\n\r]/.test(raw)) {
+  if (!raw || !raw.startsWith("/")) {
+    return POST_AUTH_REDIRECT;
+  }
+  if (raw.startsWith("//") || /[\\\t\n\r]/.test(raw)) {
     return POST_AUTH_REDIRECT;
   }
 

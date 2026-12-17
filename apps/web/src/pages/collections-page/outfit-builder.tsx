@@ -12,6 +12,8 @@ export function OutfitBuilder(props: OutfitBuilderProps) {
     navigate,
     items,
     picked,
+    canContinue,
+    canSave,
     slot,
     setSlot,
     review,
@@ -169,9 +171,7 @@ export function OutfitBuilder(props: OutfitBuilderProps) {
             )}
             <Button
               fullWidth
-              disabled={
-                busy || picked.length < 2 || (review && !destination && !collectionName.trim())
-              }
+              disabled={review ? !canSave : !canContinue}
               onClick={(event) => {
                 if (review) {
                   void save();

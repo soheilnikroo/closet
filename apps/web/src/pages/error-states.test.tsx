@@ -45,7 +45,8 @@ describe("page error states", () => {
         </I18nextProvider>
       </MemoryRouter>,
     );
-    expect(await screen.findByText(/closet failed/i)).toBeInTheDocument();
+    expect(await screen.findByText(i18n.t("common.error"))).toBeInTheDocument();
+    expect(screen.queryByText(/closet failed/i)).not.toBeInTheDocument();
     unmountCloset();
 
     const { unmount: unmountToday } = render(
@@ -85,7 +86,8 @@ describe("page error states", () => {
         </I18nextProvider>
       </MemoryRouter>,
     );
-    expect(await screen.findByText(/discover failed/i)).toBeInTheDocument();
+    expect(await screen.findByText(i18n.t("common.error"))).toBeInTheDocument();
+    expect(screen.queryByText(/discover failed/i)).not.toBeInTheDocument();
     unmountDiscover();
 
     render(
@@ -97,6 +99,7 @@ describe("page error states", () => {
     );
     await user.click(screen.getByRole("button", { name: "Work" }));
     await user.click(screen.getByRole("button", { name: "Minimal" }));
-    expect(await screen.findByText(/chat failed/i)).toBeInTheDocument();
+    expect(await screen.findByText(i18n.t("common.error"))).toBeInTheDocument();
+    expect(screen.queryByText(/chat failed/i)).not.toBeInTheDocument();
   });
 });

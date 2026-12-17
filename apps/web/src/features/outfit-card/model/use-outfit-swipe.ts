@@ -62,12 +62,12 @@ export function useOutfitSwipe({ enabled, onLike, onDislike, onAdvance, id, onRe
       // If the user swipes faster than the refill, keep the current outfit
       // in place until the next one is available underneath.
       if (onRefill) {
-        if (
-          (await action()) === false ||
-          current.current !== id ||
-          !(await onRefill()) ||
-          current.current !== id
-        ) {
+        const saved = await action();
+        if (saved === false || current.current !== id) {
+          return;
+        }
+        const refilled = await onRefill();
+        if (!refilled || current.current !== id) {
           return;
         }
         await exit();
@@ -100,7 +100,8 @@ export function useOutfitSwipe({ enabled, onLike, onDislike, onAdvance, id, onRe
   }
   const handlers = {
     onPointerDown(event: PointerEvent<HTMLDivElement>) {
-      if (!canSwipe || locked.current || !event.isPrimary || event.button !== 0) {
+      const primaryPress = event.isPrimary && event.button === 0;
+      if (!canSwipe || locked.current || !primaryPress) {
         return;
       }
       setWidth(event.currentTarget.clientWidth);

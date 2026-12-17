@@ -14,6 +14,17 @@ test.describe("closet foundation shell", () => {
 
     await expect(page.locator("html")).toHaveAttribute("dir", "rtl");
     await expect(page.locator("html")).toHaveAttribute("lang", "fa-IR");
+    await expect(page).toHaveTitle("کمدمن");
+    await page.reload();
+    await expect(page).toHaveTitle("کمدمن");
+    await expect(page.locator("meta[name=apple-mobile-web-app-title]")).toHaveAttribute(
+      "content",
+      "کمدمن",
+    );
+    await expect(page.locator("meta[name=description]")).toHaveAttribute("content", /کمدمن/);
+    await page.getByRole("button", { name: "English" }).click();
+    await expect(page.locator("html")).toHaveAttribute("dir", "ltr");
+    await expect(page).toHaveTitle(/Closet/);
   });
 
   test("guest mode can open shell routes", async ({ page }) => {

@@ -74,6 +74,8 @@ export function useSelectField({ value, onValueChange, children }: SelectFieldPr
   }
 
   function handleKey(event: KeyboardEvent<HTMLButtonElement>) {
+    const modified = event.ctrlKey || event.metaKey || event.altKey;
+    const typeAheadKey = event.key.length === 1 && event.key !== " " && !modified;
     if (event.key === "Escape" && open) {
       event.preventDefault();
       event.stopPropagation();
@@ -93,13 +95,7 @@ export function useSelectField({ value, onValueChange, children }: SelectFieldPr
     } else if ((event.key === "Enter" || event.key === " ") && open) {
       event.preventDefault();
       choose(active);
-    } else if (
-      event.key.length === 1 &&
-      event.key !== " " &&
-      !event.ctrlKey &&
-      !event.metaKey &&
-      !event.altKey
-    ) {
+    } else if (typeAheadKey) {
       const now = Date.now();
       const text =
         (now - typeahead.current.time < 700 ? typeahead.current.text : "") +

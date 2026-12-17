@@ -32,9 +32,14 @@ export function useGuidedStylist({ inspiration = "" }: GuidedStylistProps) {
     setIndex(0);
     setStep("looks");
 
-    chat.send(
-      `Suggest outfits from my own wardrobe for ${occasion}. My preferred style is ${style}.${inspiration ? ` Inspiration: ${inspiration.slice(0, 400)}.` : ""}`,
-    );
+    const persian = i18n.language.startsWith("fa");
+    const prompt = t("stylistRequest.prompt", {
+      occasion: persian ? t("guided.choices." + occasion) : occasion,
+      style: persian ? t("onboarding.styles." + style) : style,
+    });
+    const idea = inspiration.slice(0, 400);
+    const context = idea ? t("stylistRequest.inspiration", { idea }) : "";
+    chat.send([prompt, context].filter(Boolean).join(" "));
   }
   return {
     t,

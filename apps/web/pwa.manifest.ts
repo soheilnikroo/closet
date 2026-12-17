@@ -1,19 +1,22 @@
+import { resources } from "@closet/shared/copy";
 import type { ManifestOptions } from "vite-plugin-pwa";
+
+const { app, brand, welcomeAuth } = resources["en-GB"].translation;
 
 /** Shared web app manifest — used by VitePWA and kept in sync with root theme-color. */
 export const pwaManifest = {
   id: "/",
-  name: "Closet",
-  short_name: "Closet",
-  description: "Your personal AI stylist and digital closet",
+  name: brand,
+  short_name: brand,
+  description: app.shortDescription,
   theme_color: "#fafbf7",
   background_color: "#fafbf7",
   display: "standalone",
   orientation: "portrait-primary",
   start_url: "/today",
   shortcuts: [
-    { name: "My closet", url: "/closet" },
-    { name: "Saved outfits", url: "/collections" },
+    { name: welcomeAuth.profile, url: "/closet" },
+    { name: app.saved, url: "/collections" },
   ],
   scope: "/",
   lang: "en-GB",

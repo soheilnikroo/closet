@@ -18,6 +18,7 @@ import {
   outfitRecommendationsTable,
   outfitsTable,
 } from "@/infrastructure/database/index.js";
+import { stylingCopy } from "@/locales/styling.js";
 import { candidatePieces } from "@/modules/styling/outfit-generator/candidate.utils.js";
 import {
   generateOutfitCandidates,
@@ -270,21 +271,15 @@ export function createStylingService(deps: StylingServiceDeps): StylingService {
       (candidate) => !swapRole || candidatePieces(candidate).some((item) => item.slot === swapRole),
     );
 
+    const locale = profile.preferredLanguage;
+    const copy = stylingCopy[locale];
     if (candidates.length === 0) {
       if (swapRole) {
-        throw wardrobeTooLimited(
-          profile.preferredLanguage === "fa-IR"
-            ? "برای تعویض این لباس، یک مورد دیگر از همین دسته به کمد اضافه کنید."
-            : "Add another piece in this category to swap it.",
-        );
+        throw wardrobeTooLimited(copy.swap);
       }
-      throw wardrobeTooLimited(
-        missingClothesMessage(items, profile.preferredLanguage) ??
-          "No outfit matches these choices. Try including more clothes or changing your choices.",
-      );
+      throw wardrobeTooLimited(missingClothesMessage(items, locale) ?? copy.noMatch);
     }
-
-    const locale = profile.preferredLanguage;
+    const occasionName = locale === "fa-IR" ? occasion?.nameFa : occasion?.name;
     const selected = candidates.slice(0, swapRole ? 1 : 3);
     const persisted: Recommendation[] = [];
 
@@ -302,17 +297,10 @@ export function createStylingService(deps: StylingServiceDeps): StylingService {
           weatherSummary: weather
             ? `${weather.condition}, ${Math.round(weather.feelsLike)}°`
             : null,
-          occasion: locale === "fa-IR" ? (occasion?.nameFa ?? null) : (occasion?.name ?? null),
+          occasion: occasionName ?? null,
           locale,
         })
-        .catch(() =>
-          templateExplanation(
-            candidate,
-            weather,
-            locale === "fa-IR" ? (occasion?.nameFa ?? null) : (occasion?.name ?? null),
-            locale,
-          ),
-        );
+        .catch(() => templateExplanation(candidate, weather, occasionName ?? null, locale));
 
       persisted.push(
         await persistCandidate({
@@ -529,19 +517,8 @@ export function createStylingService(deps: StylingServiceDeps): StylingService {
         recommendations = [];
       }
 
-      let reply: string;
-      if (recommendations.length > 0) {
-        if (locale === "fa-IR") {
-          reply = `بر اساس کمد شما، این ترکیب‌ها را پیشنهاد می‌کنم.`;
-        } else {
-          reply = `Based on your wardrobe, here are combinations that fit your request.`;
-        }
-      } else if (locale === "fa-IR") {
-        reply = `هنوز لباس کافی برای این درخواست ندارید. یک لباس یک‌تکه یا یک بالاپوش و شلوار را با کفش امتحان کنید.`;
-      } else {
-        reply = `Your wardrobe is still too limited for that request. Try a one-piece or a top and bottom with shoes.`;
-      }
-
+      const copy = stylingCopy[locale];
+      const reply = recommendations.length > 0 ? copy.found : copy.limited;
       return {
         reply,
         constraints: {

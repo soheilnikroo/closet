@@ -34,9 +34,9 @@ export function Profile(props: ProfileProps) {
     <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={s.body}>
       {!setup && (
         <>
-          <Field value={name} change={setName} label={fa ? "نام" : "Display name"} />
+          <Field value={name} change={setName} label={c.welcomeAuth.name} />
           <Action
-            label={fa ? "English" : "فارسی"}
+            label={fa ? c.locale.switchToEn : c.locale.switchToFa}
             tone="soft"
             press={() => setLang(fa ? "en-GB" : "fa-IR")}
           />
@@ -104,7 +104,7 @@ export function Profile(props: ProfileProps) {
       {setup && step > 0 && (
         <Action tone="plain" label={c.closet.back} press={() => setStep(step - 1)} />
       )}
-      <Action tone="plain" label={fa ? "خروج" : "Sign out"} press={logout} />
+      <Action tone="plain" label={c.welcomeAuth.leave} press={logout} />
     </ScrollView>
   );
 }

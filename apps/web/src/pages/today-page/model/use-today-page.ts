@@ -6,20 +6,15 @@ import { useTranslation } from "react-i18next";
 import type { Celebration, PendingBatch } from "@/pages/today-page/model/use-today-page.types.js";
 import type { TodayViewMode } from "@/pages/today-page/today-page.types.js";
 import { useApiClient } from "@/shared/hooks";
+import { greetingName } from "@/shared/lib/profile-name.js";
 import type { CelebrationKind } from "@/shared/ui";
 
 export function useTodayPage() {
   const { t, i18n } = useTranslation();
   const api = useApiClient();
   const [displayName, setDisplayName] = useState(() => {
-    const name =
-      api
-        .cached("/v1/users/me", (payload) => meResponseSchema.parse(payload))
-        ?.user.displayName?.trim() ?? "";
-    if (name.toLowerCase() === "my closet") {
-      return "";
-    }
-    return name.split(/\s+/)[0] ?? "";
+    const saved = api.cached("/v1/users/me", (payload) => meResponseSchema.parse(payload));
+    return greetingName(saved?.user.displayName);
   });
   const [data, setData] = useState<TodayResponse | null>(
     () => api.cached("/v1/styling/today", (payload) => todayResponseSchema.parse(payload)) ?? null,
@@ -66,8 +61,7 @@ export function useTodayPage() {
       .getMe()
       .then(({ user }) => {
         if (active) {
-          const name = user.displayName?.trim() ?? "";
-          setDisplayName(name.toLowerCase() === "my closet" ? "" : (name.split(/\s+/)[0] ?? ""));
+          setDisplayName(greetingName(user.displayName));
         }
       })
       .catch(() => undefined);

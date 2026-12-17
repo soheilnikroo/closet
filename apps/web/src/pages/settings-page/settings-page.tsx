@@ -39,7 +39,7 @@ export function SettingsPage() {
         <p role="alert" className="text-sm text-error empty:hidden">
           {!editing && error}
         </p>
-        {error && (!profile || !style || !preferences) && (
+        {error && !ready && (
           <Button onClick={() => setRevision(revision + 1)}>{t("experience.retry")}</Button>
         )}
         {!ready && !error && <PageSkeleton variant="profile" label={t("experience.loading")} />}

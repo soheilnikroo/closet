@@ -21,18 +21,20 @@ export function useProfileIdentity({ onChange }: ProfileIdentityProps) {
     if (busy || !value) {
       return;
     }
-    if (
-      account &&
-      account !== guestId &&
-      demoProfiles().some((p) => p.id !== account && p.name.toLowerCase() === value.toLowerCase())
-    ) {
+    const isLocalProfile = account && account !== guestId;
+    const duplicate =
+      isLocalProfile &&
+      demoProfiles().some(
+        (profile) => profile.id !== account && profile.name.toLowerCase() === value.toLowerCase(),
+      );
+    if (duplicate) {
       setError(t("welcomeAuth.exists"));
       return;
     }
     setBusy(true);
     try {
       await api.updateMe({ displayName: value });
-      if (account && account !== guestId) {
+      if (isLocalProfile) {
         rememberDemoProfile({ id: account, name: value });
       }
       onChange(value);

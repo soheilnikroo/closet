@@ -140,29 +140,60 @@ export function useClosetManualWizard({
   const type = category ? categoryName(category) : "";
   const colorName = color ? t("closet.colors." + color.toLowerCase(), color) : "";
   const changed = category?.id !== initialCategory?.id || color !== source?.primaryColor;
-  const generated =
-    !!detection ||
-    (item && isSampleName(item)) ||
-    (initialCategory &&
-      item &&
-      item.name === autoName(categoryName(initialCategory), item.primaryColor));
+  function hasGeneratedName() {
+    if (detection) {
+      return true;
+    }
+    if (!item) {
+      return false;
+    }
+    if (isSampleName(item)) {
+      return true;
+    }
+    if (!initialCategory) {
+      return false;
+    }
+    return item.name === autoName(categoryName(initialCategory), item.primaryColor);
+  }
 
-  const name =
-    customName ??
-    (changed && generated ? autoName(type, color) : (originalName ?? autoName(type, color)));
+  function suggestedName() {
+    if (customName !== null) {
+      return customName;
+    }
+    if (changed && hasGeneratedName()) {
+      return autoName(type, color);
+    }
+    return originalName ?? autoName(type, color);
+  }
+
+  const name = suggestedName();
+  const showDetails = editing || review;
+  const canSave = Boolean(category && color && name.trim()) && !busy;
+  function previousStep() {
+    if (editing) {
+      onBack();
+      return;
+    }
+    if (review) {
+      setReview(false);
+      return;
+    }
+    setChoosing(true);
+  }
 
   const colorOptions: string[] =
     color && !MANUAL_COLORS.some((c) => c === color)
       ? [color, ...MANUAL_COLORS]
       : [...MANUAL_COLORS];
 
-  const sampleChanged =
-    item?.sourceType === "sample_catalog" &&
-    item.imageUrl?.startsWith("/catalog/") &&
-    (item.primaryColor !== color || item.categoryId !== category?.id);
+  const samplePhoto =
+    item?.sourceType === "sample_catalog" && item.imageUrl?.startsWith("/catalog/");
+  const sampleChanged = samplePhoto && changed;
+  const originalPhoto = sampleChanged ? null : (item?.imageUrl ?? detection?.photo);
+  const imageUrl = preview || originalPhoto;
 
   function save() {
-    if (!category || !color || !name.trim() || busy) {
+    if (!category || !canSave) {
       return;
     }
     onCreate({
@@ -229,7 +260,10 @@ export function useClosetManualWizard({
     colorName,
     name,
     colorOptions,
-    sampleChanged,
+    imageUrl,
+    showDetails,
+    canSave,
+    previousStep,
     save,
     chooseCategory,
     chooseSeason,

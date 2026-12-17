@@ -1,3 +1,4 @@
+import { resources } from "@closet/shared/copy";
 import { Outlet } from "react-router";
 
 import { AppProviders } from "@/app/providers";
@@ -7,11 +8,12 @@ import { OfflineBoundary, OfflineStatus } from "@/features/pwa-reload-prompt/off
 
 import appStyles from "@/app/styles/app.css?url";
 
+const { app } = resources["en-GB"].translation;
 export const meta = () => [
-  { title: "Closet — your personal wardrobe" },
+  { title: app.title },
   {
     name: "description",
-    content: "Your clothes, favourite outfits and personal style, together in one simple closet.",
+    content: app.description,
   },
 ];
 

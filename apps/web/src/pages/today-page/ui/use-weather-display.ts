@@ -6,7 +6,7 @@ import { useApiClient } from "@/shared/hooks";
 
 export function useWeatherDisplay(weather: WeatherSnapshot) {
   const api = useApiClient();
-  const { i18n } = useTranslation();
+  const { t, i18n } = useTranslation();
   const persian = i18n.language.startsWith("fa");
   const cities = useQuery({
     queryKey: ["cities"],
@@ -22,7 +22,11 @@ export function useWeatherDisplay(weather: WeatherSnapshot) {
     ? cities.data?.find((entry) => entry.id === weather.cityId)?.nameFa
     : undefined;
   const unit = profile.data?.profile.temperaturePreference;
-  const temperature = (value: number) =>
-    `${Math.round(unit === "fahrenheit" ? (value * 9) / 5 + 32 : value).toLocaleString(i18n.language)}°${unit === "fahrenheit" ? "F" : "C"}`;
+  const fahrenheit = unit === "fahrenheit";
+  const symbol = t(fahrenheit ? "app.fahrenheit" : "app.celsius");
+  function temperature(value: number) {
+    const degrees = fahrenheit ? (value * 9) / 5 + 32 : value;
+    return Math.round(degrees).toLocaleString(i18n.language) + symbol;
+  }
   return { city: localName ?? weather.cityName, temperature };
 }

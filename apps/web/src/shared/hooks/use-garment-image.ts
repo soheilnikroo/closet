@@ -36,7 +36,8 @@ export function useGarmentImage(imageUrl?: string | null) {
   const privatePhoto = imageUrl?.startsWith("/v1/wardrobe/media/");
   const identity = `${account}:${imageUrl}`;
   useEffect(() => {
-    if (!visible || !privatePhoto || !imageUrl || !account) {
+    const needsPhoto = visible && privatePhoto;
+    if (!needsPhoto || !imageUrl || !account) {
       return undefined;
     }
     let active = true;

@@ -1,7 +1,9 @@
+import { RequestError } from "@/request-error.js";
+export { requestErrorMessage } from "@/request-error.js";
 import { z } from "zod";
 
 import type { ApiClientOptions, ApiClient } from "@/client.types.js";
-import { requestDeadline } from "@/client.utils.js";
+import { requestDeadline, isNetworkFailure } from "@/client.utils.js";
 import {
   shopOffersResponseSchema,
   collectionsResponseSchema,
@@ -59,10 +61,23 @@ export function createApiClient(options: ApiClientOptions): ApiClient {
     ? snapshotScope(options.baseUrl, options.offlineAccount)
     : null;
   function offline() {
-    return (
-      options.offlineOnly ||
-      (typeof navigator !== "undefined" && "onLine" in navigator && !navigator.onLine)
-    );
+    if (options.offlineOnly) {
+      return true;
+    }
+    if (typeof navigator === "undefined" || !("onLine" in navigator)) {
+      return false;
+    }
+    return !navigator.onLine;
+  }
+  function canReadSnapshot(account: string, path: string, savedAt: number) {
+    if (offline()) {
+      return true;
+    }
+    if (options.fresh || snapshotsDirty(account, savedAt)) {
+      return false;
+    }
+    const todayExpired = path === "/v1/styling/today" && Date.now() - savedAt >= 60_000;
+    return !todayExpired;
   }
   async function requestJson<T>(
     path: string,
@@ -72,7 +87,7 @@ export function createApiClient(options: ApiClientOptions): ApiClient {
   ): Promise<T> {
     if (!scope || init.method !== "GET" || path === "/health") {
       if (offline()) {
-        throw new Error(offlineMessage);
+        throw new RequestError("offline", offlineMessage);
       }
       const result = await networkJson(path, init, parse, authenticated);
       if (scope && init.method !== "GET") {
@@ -81,16 +96,10 @@ export function createApiClient(options: ApiClientOptions): ApiClient {
       return result;
     }
     if (options.fresh && offline()) {
-      throw new Error(offlineMessage);
+      throw new RequestError("offline", offlineMessage);
     }
     const cached = await readSnapshot(scope, path);
-    if (
-      cached &&
-      (offline() ||
-        (!options.fresh &&
-          !snapshotsDirty(scope, cached.savedAt) &&
-          (path !== "/v1/styling/today" || Date.now() - cached.savedAt < 60_000)))
-    ) {
+    if (cached && canReadSnapshot(scope, path, cached.savedAt)) {
       try {
         // Old snapshots predate the expanded catalog. Keep them available offline.
         if (
@@ -123,7 +132,7 @@ export function createApiClient(options: ApiClientOptions): ApiClient {
       }
     }
     if (offline()) {
-      throw new Error(offlineMessage);
+      throw new RequestError("offline", offlineMessage);
     }
     const generation = snapshotGeneration(scope);
     try {
@@ -140,13 +149,7 @@ export function createApiClient(options: ApiClientOptions): ApiClient {
       return parse(data);
     } catch (error) {
       // Authentication/validation errors must never resurrect an old account's data.
-      if (
-        !options.fresh &&
-        cached &&
-        (error instanceof TypeError ||
-          (error instanceof Error &&
-            (error.name === "TimeoutError" || error.name === "AbortError")))
-      ) {
+      if (!options.fresh && cached && isNetworkFailure(error)) {
         return parse(cached.payload);
       }
       throw error;
@@ -167,7 +170,7 @@ export function createApiClient(options: ApiClientOptions): ApiClient {
     if (authenticated) {
       const token = await options.getToken();
       if (!token) {
-        throw new Error("Authentication token is required");
+        throw new RequestError("unauthorized", "Authentication token is required");
       }
       headers.set("Authorization", `Bearer ${token}`);
     }
@@ -186,7 +189,7 @@ export function createApiClient(options: ApiClientOptions): ApiClient {
       }
       const parsedError = apiErrorSchema.safeParse(payload);
       if (parsedError.success) {
-        throw new Error(parsedError.data.error.message);
+        throw new RequestError(parsedError.data.error.code, parsedError.data.error.message);
       }
       throw new Error(`Request failed with status ${response.status}`);
     }
@@ -200,13 +203,13 @@ export function createApiClient(options: ApiClientOptions): ApiClient {
     authenticated: boolean,
   ): Promise<void> {
     if (offline()) {
-      throw new Error(offlineMessage);
+      throw new RequestError("offline", offlineMessage);
     }
     const headers = new Headers(init.headers);
     if (authenticated) {
       const token = await options.getToken();
       if (!token) {
-        throw new Error("Authentication token is required");
+        throw new RequestError("unauthorized", "Authentication token is required");
       }
       headers.set("Authorization", `Bearer ${token}`);
     }
@@ -224,7 +227,7 @@ export function createApiClient(options: ApiClientOptions): ApiClient {
       const payload: unknown = await response.json().catch(() => null);
       const parsedError = apiErrorSchema.safeParse(payload);
       if (parsedError.success) {
-        throw new Error(parsedError.data.error.message);
+        throw new RequestError(parsedError.data.error.code, parsedError.data.error.message);
       }
       throw new Error(`Request failed with status ${response.status}`);
     }
@@ -492,11 +495,11 @@ export function createApiClient(options: ApiClientOptions): ApiClient {
     },
     async uploadMedia(file, mode) {
       if (offline()) {
-        throw new Error(offlineMessage);
+        throw new RequestError("offline", offlineMessage);
       }
       const token = await options.getToken();
       if (!token) {
-        throw new Error("Authentication token is required");
+        throw new RequestError("unauthorized", "Authentication token is required");
       }
       const form = file instanceof FormData ? file : new FormData();
       if (!(file instanceof FormData)) {
@@ -517,7 +520,10 @@ export function createApiClient(options: ApiClientOptions): ApiClient {
           await clearSnapshots(scope);
         }
         const parsedError = apiErrorSchema.safeParse(payload);
-        throw new Error(parsedError.success ? parsedError.data.error.message : "Upload failed");
+        if (parsedError.success) {
+          throw new RequestError(parsedError.data.error.code, parsedError.data.error.message);
+        }
+        throw new RequestError("media_processing_failed", "Upload failed");
       }
       return mediaAssetResponseSchema.parse(payload);
     },

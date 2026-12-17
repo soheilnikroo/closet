@@ -1,4 +1,5 @@
 import type { ClothingItem } from "@closet/shared";
+import { requestErrorMessage } from "@closet/shared/client";
 import { saveFavourite } from "@closet/shared/client";
 import { resources } from "@closet/shared/copy";
 import { itemsQuery, categoryQuery } from "@closet/shared/state";
@@ -97,7 +98,7 @@ export function useMain({ local, demo }: MainProps) {
     setBusy(true);
     setError("");
     void task()
-      .catch(() => setError(c.common.error))
+      .catch((reason: unknown) => setError(requestErrorMessage(reason, lang)))
       .finally(() => {
         working.current = false;
         setBusy(false);
@@ -237,7 +238,8 @@ export function useMain({ local, demo }: MainProps) {
     setupDone,
     profileSaved,
 
-    logout: () => void session.logout().catch(() => setError(c.common.error)),
+    logout: () =>
+      void session.logout().catch((reason: unknown) => setError(requestErrorMessage(reason, lang))),
     c,
     lang,
     offline,

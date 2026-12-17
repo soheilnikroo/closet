@@ -1,3 +1,4 @@
+import { requestErrorMessage } from "@closet/shared/client";
 import { discoverQuery } from "@closet/shared/state";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
@@ -10,7 +11,7 @@ export function useDiscoverPage() {
   const api = useApiClient();
   const client = useQueryClient();
   const { data, error: failure, isFetching } = useQuery(discoverQuery(api));
-  const error = failure ? failure.message || t("common.error") : null;
+  const error = failure ? requestErrorMessage(failure, i18n.language) : null;
   async function reload() {
     await client.fetchQuery(discoverQuery(api.fresh()));
   }

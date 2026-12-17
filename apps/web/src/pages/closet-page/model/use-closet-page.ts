@@ -1,5 +1,6 @@
 import type { ClothingItemsResponse } from "@closet/shared";
 import type { ClothingItem } from "@closet/shared";
+import { requestErrorMessage } from "@closet/shared/client";
 import { itemsQuery, categoryQuery } from "@closet/shared/state";
 import { filterCloset } from "@closet/shared/wardrobe";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
@@ -7,13 +8,13 @@ import { useEffect, useRef, useState, useTransition } from "react";
 import { useTranslation } from "react-i18next";
 import { useSearchParams } from "react-router";
 
-import type { ClosetViewMode } from "@/pages/closet-page/closet-page.types.js";
 import type { ReviewDraft } from "@/pages/closet-page/model/use-closet-page.types.js";
-import { errorMessage } from "@/pages/closet-page/model/use-closet-page.utils.js";
+import { closetView } from "@/pages/closet-page/model/use-closet-page.utils.js";
 import type { ManualClothingDraft } from "@/pages/closet-page/ui/closet-add-sheet.types.js";
 import type { ReviewGarment } from "@/pages/closet-page/ui/closet-review-sheet.types.js";
 import { useApiClient, useDisclosure } from "@/shared/hooks";
 import { useClosetStore } from "@/shared/hooks/use-closet-store.js";
+import { localizeDetection } from "@/shared/lib/localize-detection.js";
 
 export function useClosetPage() {
   const { t, i18n } = useTranslation();
@@ -105,11 +106,11 @@ export function useClosetPage() {
           mediaId: uploaded.media.id,
           photo: uploaded.media.contentUrl,
           garments: uploaded.media.detections.map((garment) =>
-            Object.assign({}, garment, { accepted: true }),
+            Object.assign({}, localizeDetection(garment, i18n.language), { accepted: true }),
           ),
         });
       } catch (err) {
-        setError(errorMessage(err, t("common.error")));
+        setError(requestErrorMessage(err, i18n.language));
       }
     });
   }
@@ -147,7 +148,7 @@ export function useClosetPage() {
         await refresh();
         setNotice(t("garment.added"));
       } catch (err) {
-        setError(errorMessage(err, t("common.error")));
+        setError(requestErrorMessage(err, i18n.language));
       }
     });
   }
@@ -173,7 +174,7 @@ export function useClosetPage() {
         await refresh();
         setNotice(t("garment.added"));
       } catch (err) {
-        setError(errorMessage(err, t("common.error")));
+        setError(requestErrorMessage(err, i18n.language));
       }
     });
   }
@@ -187,7 +188,7 @@ export function useClosetPage() {
         await refresh();
         setNotice(t("garment.added"));
       } catch (err) {
-        setError(errorMessage(err, t("common.error")));
+        setError(requestErrorMessage(err, i18n.language));
       }
     });
   }
@@ -223,7 +224,7 @@ export function useClosetPage() {
         );
         setSelected(null);
       } catch (err) {
-        setError(errorMessage(err, t("common.error")));
+        setError(requestErrorMessage(err, i18n.language));
       }
     });
   }
@@ -243,7 +244,7 @@ export function useClosetPage() {
         await setItems((current) => current.filter((item) => item.id !== selected.id));
         setSelected(null);
       } catch (err) {
-        setError(errorMessage(err, t("common.error")));
+        setError(requestErrorMessage(err, i18n.language));
       }
     });
   }
@@ -251,16 +252,9 @@ export function useClosetPage() {
   const filtered = filterCloset(items, categories, filters, query, i18n.language, (key, fallback) =>
     t(key, fallback ?? key),
   );
-  let viewMode: ClosetViewMode;
-  if (!loaded) {
-    viewMode = "loading";
-  } else if (items.length === 0) {
-    viewMode = "empty";
-  } else if (filtered.length === 0) {
-    viewMode = "filteredEmpty";
-  } else {
-    viewMode = "grid";
-  }
+  const viewMode = closetView(loaded, items.length, filtered.length);
+  const loadError = itemsResult.error ?? categoriesResult.error;
+  const loadMessage = loadError ? requestErrorMessage(loadError, i18n.language) : null;
 
   return {
     t,
@@ -269,10 +263,7 @@ export function useClosetPage() {
     setQuery,
     reload,
     busy: isPending,
-    error:
-      error ??
-      (itemsResult.error ? errorMessage(itemsResult.error, t("common.error")) : null) ??
-      (categoriesResult.error ? errorMessage(categoriesResult.error, t("common.error")) : null),
+    error: error ?? loadMessage,
     items,
     filters,
     setFilters,

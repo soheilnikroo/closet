@@ -1,5 +1,6 @@
 import { createClerkClient } from "@clerk/fastify";
 import type { User } from "@closet/shared";
+import { resources } from "@closet/shared/copy";
 
 import type { UsersService } from "@/modules/users/users-service.js";
 import { usesMockAuth } from "@/shared/auth/provider.js";
@@ -25,7 +26,7 @@ export async function ensureUserFromClerkId(
       clerkUserId,
       email: null,
       phone: null,
-      displayName: "My closet",
+      displayName: resources["en-GB"].translation.welcomeAuth.profile,
       avatarUrl: null,
     });
   }

@@ -3,7 +3,7 @@ import { useTranslation } from "react-i18next";
 import type { TodayWeatherCardProps } from "@/pages/today-page/ui/today-weather-card.types.js";
 import { useWeatherDisplay } from "@/pages/today-page/ui/use-weather-display.js";
 export function TodayWeatherCard({ weather }: TodayWeatherCardProps) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const { city, temperature } = useWeatherDisplay(weather);
   return (
     <details className="weather-summary">
@@ -26,7 +26,10 @@ export function TodayWeatherCard({ weather }: TodayWeatherCardProps) {
           {temperature(weather.minTemperature)} / {temperature(weather.maxTemperature)}
         </span>
         <span>
-          {t("today.rain")}: {weather.precipitationProbability}%
+          {t("today.rain")}:{" "}
+          {(weather.precipitationProbability / 100).toLocaleString(i18n.language, {
+            style: "percent",
+          })}
         </span>
       </div>
     </details>

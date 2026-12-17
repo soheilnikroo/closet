@@ -7,19 +7,21 @@ import type { GarmentSummaryProps } from "@/shared/ui/garment-summary.types.js";
 export function GarmentSummary({ item, slot }: GarmentSummaryProps) {
   const { t } = useTranslation();
   const details = [
-    [
-      t("deck.colour"),
-      item?.primaryColor &&
+    {
+      key: "deck.colour",
+      value:
+        item?.primaryColor &&
         t("closet.colors." + item.primaryColor.toLowerCase(), item.primaryColor),
-    ],
-    [
-      t("experience.material"),
-      item?.material && t("deck.materials." + item.material.toLowerCase(), item.material),
-    ],
-    [t("deck.fit"), item?.fit && t("experience." + item.fit)],
-    [t("experience.size"), item?.size],
-    [t("experience.brand"), item?.brand],
-  ].filter(([, value]) => value?.trim());
+      swatch: item?.primaryColor,
+    },
+    {
+      key: "experience.material",
+      value: item?.material && t("deck.materials." + item.material.toLowerCase(), item.material),
+    },
+    { key: "deck.fit", value: item?.fit && t("experience." + item.fit) },
+    { key: "experience.size", value: item?.size },
+    { key: "experience.brand", value: item?.brand },
+  ].filter(({ value }) => value?.trim());
 
   return (
     <>
@@ -34,15 +36,12 @@ export function GarmentSummary({ item, slot }: GarmentSummaryProps) {
       </div>
       {details.length > 0 && (
         <dl>
-          {details.map(([label, value]) => (
-            <div key={label}>
-              <dt>{label}</dt>
+          {details.map(({ key, value, swatch }) => (
+            <div key={key}>
+              <dt>{t(key)}</dt>
               <dd>
-                {label === t("deck.colour") && item && (
-                  <i
-                    aria-hidden="true"
-                    style={{ backgroundColor: clothingColor(item.primaryColor) }}
-                  />
+                {swatch && (
+                  <i aria-hidden="true" style={{ backgroundColor: clothingColor(swatch) }} />
                 )}
                 <bdi>{value}</bdi>
               </dd>
