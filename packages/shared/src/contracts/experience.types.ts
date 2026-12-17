@@ -1,6 +1,10 @@
 import type { z } from "zod";
 
-import type { preferencesSchema, tryOnRequestSchema, tryOnResultSchema } from "./experience.js";
+import type {
+  preferencesSchema,
+  tryOnRequestSchema,
+  tryOnResultSchema,
+} from "@/contracts/experience.js";
 
 export type Preferences = z.infer<typeof preferencesSchema>;
 

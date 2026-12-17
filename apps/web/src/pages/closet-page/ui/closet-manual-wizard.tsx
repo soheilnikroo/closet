@@ -1,11 +1,10 @@
 import type { ClosetManualWizardProps } from "@/pages/closet-page/ui/closet-manual-wizard.types.js";
+import { GarmentBasics } from "@/pages/closet-page/ui/garment-basics.js";
+import { GarmentOptions } from "@/pages/closet-page/ui/garment-options.js";
+import { GarmentSwatches } from "@/pages/closet-page/ui/garment-swatches.js";
+import { GarmentTypeStep } from "@/pages/closet-page/ui/garment-type-step.js";
+import { useClosetManualWizard } from "@/pages/closet-page/ui/use-closet-manual-wizard.js";
 import { Button } from "@/shared/ui";
-
-import { GarmentBasics } from "./garment-basics.js";
-import { GarmentOptions } from "./garment-options.js";
-import { GarmentSwatches } from "./garment-swatches.js";
-import { GarmentTypeStep } from "./garment-type-step.js";
-import { useClosetManualWizard } from "./use-closet-manual-wizard.js";
 
 export function ClosetManualWizard(props: ClosetManualWizardProps) {
   const state = useClosetManualWizard(props);
@@ -28,7 +27,13 @@ export function ClosetManualWizard(props: ClosetManualWizardProps) {
     detection,
     onBack,
   } = state;
-  const progress = editing ? null : (
+  let saveLabel = item ? "closet.save" : "closet.confirm";
+  if (busy) {
+    saveLabel = "experience.saving";
+  } else if (detection) {
+    saveLabel = "garment.apply";
+  }
+  const progress = !editing && (
     <div className="step-count">
       <span>{t("studio.step", { n: step.toLocaleString(i18n.language) })}</span>
       <progress max="3" value={step} />
@@ -42,14 +47,14 @@ export function ClosetManualWizard(props: ClosetManualWizardProps) {
   return (
     <div className="garment-editor" data-step={editing ? 0 : step}>
       {progress}
-      {!editing ? (
+      {!editing && (
         <div className="studio-intro">
           <h3 ref={heading} tabIndex={-1}>
             {t(review ? "studio.review" : "closet.colorQuestion")}
           </h3>
           <p>{t(review ? "studio.reviewHint" : "studio.colourHint")}</p>
         </div>
-      ) : null}
+      )}
       <fieldset disabled={busy}>
         <GarmentBasics state={state} />
         <GarmentSwatches state={state} />
@@ -71,21 +76,14 @@ export function ClosetManualWizard(props: ClosetManualWizardProps) {
         >
           {t(editing ? "profileEdit.cancel" : "closet.back")}
         </Button>
-        {!editing && !review ? (
+        {!editing && !review && (
           <Button fullWidth size="lg" disabled={busy || !color} onClick={() => setReview(true)}>
             {t("studio.next")}
           </Button>
-        ) : (
+        )}
+        {(editing || review) && (
           <Button fullWidth size="lg" disabled={busy || !color || !name.trim()} onClick={save}>
-            {t(
-              busy
-                ? "experience.saving"
-                : detection
-                  ? "garment.apply"
-                  : item
-                    ? "closet.save"
-                    : "closet.confirm",
-            )}
+            {t(saveLabel)}
           </Button>
         )}
       </div>

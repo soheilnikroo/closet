@@ -36,5 +36,5 @@ export default function App() {
   );
 }
 
-export { Layout } from "./layout.js";
-export { HydrateFallback } from "./hydrate-fallback.js";
+export { Layout } from "~/app/layout.js";
+export { HydrateFallback } from "~/app/hydrate-fallback.js";

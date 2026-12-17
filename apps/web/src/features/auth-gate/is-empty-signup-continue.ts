@@ -1,4 +1,4 @@
-import type { SignUpLike } from "./is-empty-signup-continue.types.js";
+import type { SignUpLike } from "@/features/auth-gate/is-empty-signup-continue.types.js";
 
 function isOAuthStrategy(strategy: string | null | undefined): boolean {
   return typeof strategy === "string" && strategy.includes("oauth");

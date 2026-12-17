@@ -7,9 +7,8 @@ import {
   userStyleProfilesTable,
   type Database,
 } from "@/infrastructure/database/index.js";
+import type { ProfileService } from "@/modules/users/profile-service.types.js";
 import { notFound } from "@/shared/errors/index.js";
-
-import type { ProfileService } from "./profile-service.types.js";
 
 export function createProfileService(db: Database): ProfileService {
   return {
@@ -158,4 +157,4 @@ export function createProfileService(db: Database): ProfileService {
   };
 }
 
-export type { ProfileService } from "./profile-service.types.js";
+export type { ProfileService } from "@/modules/users/profile-service.types.js";

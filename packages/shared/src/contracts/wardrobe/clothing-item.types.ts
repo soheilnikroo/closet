@@ -8,7 +8,7 @@ import type {
   clothingItemsResponseSchema,
   clothingItemResponseSchema,
   clothingCategoriesResponseSchema,
-} from "./clothing-item.js";
+} from "@/contracts/wardrobe/clothing-item.js";
 
 export type ClothingCategory = z.infer<typeof clothingCategorySchema>;
 

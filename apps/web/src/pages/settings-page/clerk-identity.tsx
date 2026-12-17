@@ -1,6 +1,6 @@
 import { useClerk, useUser } from "@clerk/clerk-react";
 
-import { Identity } from "./identity.js";
+import { Identity } from "@/pages/settings-page/identity.js";
 
 export function ClerkIdentity() {
   const { user } = useUser();

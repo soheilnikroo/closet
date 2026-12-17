@@ -1,7 +1,7 @@
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import { SelectField } from "./select-field.js";
+import { SelectField } from "@/shared/ui/select-field/select-field.js";
 
 afterEach(cleanup);
 

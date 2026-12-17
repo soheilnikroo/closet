@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import { createPublicShop, parsePublicOffers } from "./public-shop.js";
+import { createPublicShop, parsePublicOffers } from "@/modules/shopping/public-shop.js";
 
 const item = {
   id: 123,

@@ -1,6 +1,6 @@
-import { useScreen } from "../../layout/screen-context";
-import { ScreenFrame } from "../../layout/screen-frame";
-import { Closet } from "./closet";
+import { Closet } from "@/features/closet/closet";
+import { useScreen } from "@/layout/screen-context";
+import { ScreenFrame } from "@/layout/screen-frame";
 export function ClosetScreen() {
   const { data, setEditor } = useScreen();
   return (

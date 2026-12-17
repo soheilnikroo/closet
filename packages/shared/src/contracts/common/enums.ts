@@ -62,4 +62,4 @@ export type {
   RecommendationType,
   AiJobType,
   AiJobStatus,
-} from "./enums.types.js";
+} from "@/contracts/common/enums.types.js";

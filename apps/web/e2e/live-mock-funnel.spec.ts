@@ -6,11 +6,12 @@ test.skip(process.env["CLOSET_LIVE_E2E"] !== "1", "Run with pnpm check:mock");
 test.beforeEach(async ({ page }) => {
   // Exercise the real API without changing anyone's interactive demo account.
   const authorization = "Bearer mock:e2e-" + randomUUID();
-  await page.route("**/v1/**", (route) =>
-    route.request().headers()["authorization"]?.startsWith("Bearer mock:local-")
-      ? route.continue()
-      : route.continue({ headers: { ...route.request().headers(), authorization } }),
-  );
+  await page.route("**/v1/**", (route) => {
+    if (route.request().headers()["authorization"]?.startsWith("Bearer mock:local-")) {
+      return route.continue();
+    }
+    return route.continue({ headers: { ...route.request().headers(), authorization } });
+  });
   await page.setViewportSize({ width: 375, height: 812 });
 });
 

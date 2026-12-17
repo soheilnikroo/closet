@@ -46,12 +46,12 @@ export function NavigationBar({ items, className }: NavigationBarProps) {
               {({ isActive }) => (
                 <>
                   <span className="relative flex h-8 w-14 items-center justify-center">
-                    {isActive ? (
+                    {isActive && (
                       <span
                         className="absolute inset-0 rounded-full bg-primary"
                         style={{ viewTransitionName: "bottom-nav-indicator" }}
                       />
-                    ) : null}
+                    )}
                     <span
                       className={cn(
                         "relative z-10 size-6 transition-transform duration-100",

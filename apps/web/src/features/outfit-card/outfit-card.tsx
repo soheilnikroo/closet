@@ -37,6 +37,8 @@ export function OutfitCard({
     onRefill: queued ? undefined : onRefill,
     id: recommendation.id,
   });
+  const activeStyle = { x: swipe.x, rotate: swipe.rotate, scale: 1, zIndex: 1 };
+  const previewStyle = { scale: swipe.scale, zIndex: 0 };
   const blocked = busy || swipe.leaving;
   const deck = swipeable && onLike && onDislike;
   return (
@@ -58,16 +60,7 @@ export function OutfitCard({
               data-look={look.id}
               inert={!active}
               aria-hidden={!active || undefined}
-              style={
-                active
-                  ? {
-                      x: swipe.x,
-                      rotate: swipe.rotate,
-                      scale: 1,
-                      zIndex: 1,
-                    }
-                  : { scale: swipe.scale, zIndex: 0 }
-              }
+              style={active ? activeStyle : previewStyle}
             >
               <div
                 className={active ? "drag-area" : "look-preview"}
@@ -79,14 +72,14 @@ export function OutfitCard({
                   onInspect={setSelected}
                   showNames={!onReplace}
                 />
-                {onReplace && !deck ? <p className="swap-tip">{t("deck.tap")}</p> : null}
+                {onReplace && !deck && <p className="swap-tip">{t("deck.tap")}</p>}
               </div>
             </motion.div>
           );
         })}
-        {deck ? <SwipeBadges x={swipe.x} threshold={swipe.threshold} /> : null}
+        {deck && <SwipeBadges x={swipe.x} threshold={swipe.threshold} />}
         <div className="look-tools">
-          {onTryOn && (challenge || !deck) ? (
+          {onTryOn && (challenge || !deck) && (
             <button
               type="button"
               disabled={blocked}
@@ -99,8 +92,8 @@ export function OutfitCard({
                 <circle cx="12" cy="12" r="3" />
               </svg>
             </button>
-          ) : null}
-          {onSave ? (
+          )}
+          {onSave && (
             <button
               type="button"
               disabled={blocked}
@@ -112,10 +105,10 @@ export function OutfitCard({
                 <path d="M5 4a1 1 0 0 1 1-1h12a1 1 0 0 1 1 1v17l-7-5-7 5ZM9 9h6m-3-3v6" />
               </svg>
             </button>
-          ) : null}
+          )}
         </div>
       </div>
-      {deck ? (
+      {deck && (
         <>
           <span className="sr-only">
             {t("guided.swipe")} {t("deck.tap")}
@@ -130,8 +123,8 @@ export function OutfitCard({
             onLike={() => swipe.decide("like")}
           />
         </>
-      ) : null}
-      {challenge ? (
+      )}
+      {challenge && (
         <div className="weekly-progress" data-worn={challenge.count > 0} role="status">
           <svg viewBox="0 0 24 24" aria-hidden="true">
             <path d="M7 3h10v6a5 5 0 0 1-10 0ZM7 5H3v2a5 5 0 0 0 5 5m9-7h4v2a5 5 0 0 1-5 5m-4 2v6m-4 1h8" />
@@ -146,16 +139,16 @@ export function OutfitCard({
             {challenge.goal.toLocaleString(i18n.language)}
           </bdi>
         </div>
-      ) : null}
+      )}
       <AnimatePresence>
-        {selected ? (
+        {selected && (
           <PieceDetails
             entry={selected}
             busy={blocked}
             onClose={() => setSelected(null)}
             onReplace={onReplace}
           />
-        ) : null}
+        )}
       </AnimatePresence>
     </section>
   );

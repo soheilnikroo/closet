@@ -66,7 +66,10 @@ export default function tsconfigPaths(): Plugin {
       }
 
       const resolved = resolveFile(absolute);
-      return resolved ? `${resolved}${query}` : null;
+      if (resolved) {
+        return `${resolved}${query}`;
+      }
+      return null;
     },
   };
 }

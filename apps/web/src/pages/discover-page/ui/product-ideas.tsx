@@ -1,8 +1,7 @@
+import { Listing, Price } from "@/pages/discover-page/ui/look-shop.js";
+import type { ProductIdeasProps } from "@/pages/discover-page/ui/product-ideas.types.js";
+import { useProductIdeas } from "@/pages/discover-page/ui/use-product-ideas.js";
 import { Button, BottomSheet } from "@/shared/ui";
-
-import { Listing, Price } from "./look-shop.js";
-import type { ProductIdeasProps } from "./product-ideas.types.js";
-import { useProductIdeas } from "./use-product-ideas.js";
 
 export function ProductIdeas(props: ProductIdeasProps) {
   const { products, query } = props;
@@ -38,13 +37,13 @@ export function ProductIdeas(props: ProductIdeasProps) {
       <p role="alert" className="text-sm text-error empty:hidden">
         {error}
       </p>
-      {query && !visible.length ? <p role="status">{t("studio.empty")}</p> : null}
-      {!query && onlySaved && !visible.length ? (
+      {query && !visible.length && <p role="status">{t("studio.empty")}</p>}
+      {!query && onlySaved && !visible.length && (
         <p className="text-sm">{t("experience.noSaved")}</p>
-      ) : null}
-      {products.some((product) => product.demoOffer) ? (
+      )}
+      {products.some((product) => product.demoOffer) && (
         <p className="text-sm text-on-surface-variant">{t("studio.example")}</p>
-      ) : null}
+      )}
       <div className="grid grid-cols-2 gap-3 md:grid-cols-3">
         {visible.map((product) => (
           <article className="piece-idea" key={product.id}>
@@ -62,11 +61,11 @@ export function ProductIdeas(props: ProductIdeasProps) {
               <span className="block p-2 text-sm font-semibold">
                 {i18n.language.startsWith("fa") ? product.nameFa : product.name}
               </span>
-              {product.demoOffer ? (
+              {product.demoOffer && (
                 <span className="block px-2 pb-3 text-sm text-primary">
                   <Price rial={product.demoOffer.priceRial} />
                 </span>
-              ) : null}
+              )}
             </button>
             <button
               type="button"
@@ -93,7 +92,7 @@ export function ProductIdeas(props: ProductIdeasProps) {
           </article>
         ))}
       </div>
-      {selected ? (
+      {selected && (
         <BottomSheet
           title={i18n.language.startsWith("fa") ? selected.nameFa : selected.name}
           open
@@ -104,12 +103,12 @@ export function ProductIdeas(props: ProductIdeasProps) {
             className="mx-auto mb-4 max-h-[34dvh] object-contain mix-blend-multiply"
             src={selected.imageUrl}
           />
-          {selected.demoOffer ? (
+          {selected.demoOffer && (
             <div className="shop-total">
               <span>{t("studio.example")}</span>
               <Price rial={selected.demoOffer.priceRial} />
             </div>
-          ) : null}
+          )}
           <Listing product={selected} />
           <Button
             fullWidth
@@ -120,7 +119,7 @@ export function ProductIdeas(props: ProductIdeasProps) {
             {t("experience.ownThis")}
           </Button>
         </BottomSheet>
-      ) : null}
+      )}
     </section>
   );
 }

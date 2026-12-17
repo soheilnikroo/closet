@@ -2,8 +2,8 @@ import { pieceSymbols } from "@closet/shared/wardrobe";
 import { fromByteArray } from "base64-js";
 import { Image } from "expo-image";
 
-import type { PieceIconProps } from "./piece-icon.types";
-import { green } from "./theme";
+import type { PieceIconProps } from "@/shared/ui/piece-icon.types";
+import { green } from "@/shared/ui/theme";
 
 export function PieceIcon({ name, ink = green }: PieceIconProps) {
   const svg =

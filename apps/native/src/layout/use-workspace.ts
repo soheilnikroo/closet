@@ -4,11 +4,11 @@ import { QueryClient } from "@tanstack/react-query";
 import { useNetworkState } from "expo-network";
 import { useMemo, useState } from "react";
 
-import { language } from "../shared/session/language";
-import { server } from "../shared/session/server";
-import { newClosetStore, type Language } from "../shared/session/session";
-import { storage } from "../shared/session/storage";
-import type { WorkspaceProps } from "./workspace.types";
+import type { WorkspaceProps } from "@/layout/workspace.types";
+import { language } from "@/shared/session/language";
+import { server } from "@/shared/session/server";
+import { newClosetStore, type Language } from "@/shared/session/session";
+import { storage } from "@/shared/session/storage";
 
 export function useWorkspace({ session }: WorkspaceProps) {
   const [store] = useState(newClosetStore);

@@ -1,4 +1,4 @@
-import type { usersTable } from "./users.js";
+import type { usersTable } from "@/infrastructure/database/schema/users.js";
 
 export type UserRow = typeof usersTable.$inferSelect;
 

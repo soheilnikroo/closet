@@ -2,10 +2,9 @@ import { swipeExit, swipeThreshold } from "@closet/shared/wardrobe";
 import { animate, useMotionValue, useReducedMotion, useTransform } from "motion/react";
 import { useLayoutEffect, useRef, useState, type PointerEvent, type MouseEvent } from "react";
 
+import type { Choice, Props } from "@/features/outfit-card/model/use-outfit-swipe.types.js";
+import type { SwipeOrigin } from "@/features/outfit-card/model/use-outfit-swipe.types.js";
 import { SWIPE_RETURN_SECONDS } from "@/features/outfit-card/outfit-card.constants.js";
-
-import type { Choice, Props } from "./use-outfit-swipe.types.js";
-import type { SwipeOrigin } from "./use-outfit-swipe.types.js";
 
 export function useOutfitSwipe({ enabled, onLike, onDislike, onAdvance, id, onRefill }: Props) {
   const reduce = useReducedMotion();

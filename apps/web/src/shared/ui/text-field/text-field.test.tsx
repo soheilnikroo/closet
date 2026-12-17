@@ -1,7 +1,7 @@
 import { render, screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
-import { TextField } from "./text-field.js";
+import { TextField } from "@/shared/ui/text-field/text-field.js";
 
 describe("accessible fields", () => {
   it("keeps a visible search label and fallback placeholder when a caller passes undefined", () => {

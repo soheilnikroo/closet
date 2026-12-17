@@ -1,4 +1,4 @@
-import type { MatchProps } from "./match.types.js";
+import type { MatchProps } from "@/shared/lib/match.types.js";
 
 /**
  * Renders one of a keyed case map instead of stacking ternaries.

@@ -6,4 +6,4 @@ export const healthResponseSchema = z.object({
   timestamp: z.string().datetime(),
 });
 
-export type { HealthResponse } from "./health-response.types.js";
+export type { HealthResponse } from "@/contracts/health/health-response.types.js";

@@ -7,7 +7,7 @@ import type {
   confirmMediaRequestSchema,
   confirmMediaResponseSchema,
   sampleCatalogResponseSchema,
-} from "./media.js";
+} from "@/contracts/wardrobe/media.js";
 
 export type DetectedGarment = z.infer<typeof detectedGarmentSchema>;
 

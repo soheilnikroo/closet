@@ -4,10 +4,9 @@ import { AuthLoading } from "@/features/auth-gate/auth-loading.js";
 import { SignUpContinueRecovery } from "@/features/auth-gate/signup-continue-recovery.js";
 import { authAppearance } from "@/features/auth-welcome/auth-appearance.js";
 import { AuthWelcome } from "@/features/auth-welcome/auth-welcome.js";
+import type { SignUpContinueGuardProps } from "@/pages/sign-up-page/sign-up-continue-guard.types.js";
+import { useSignUpContinueGuard } from "@/pages/sign-up-page/use-sign-up-continue-guard.js";
 import { buildSignInHref } from "@/shared/config";
-
-import type { SignUpContinueGuardProps } from "./sign-up-continue-guard.types.js";
-import { useSignUpContinueGuard } from "./use-sign-up-continue-guard.js";
 
 export function SignUpContinueGuard(props: SignUpContinueGuardProps) {
   const { fallbackRedirectUrl } = props;

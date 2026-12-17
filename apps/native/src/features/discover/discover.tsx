@@ -1,10 +1,10 @@
 import { garmentName } from "@closet/shared/wardrobe";
 import { ScrollView, Text, Pressable, View } from "react-native";
 
-import { s } from "../../shared/ui/theme";
-import { Art, Action, Field, Sheet } from "../../shared/ui/ui";
-import type { DiscoverProps } from "./discover.types";
-import { useDiscover } from "./use-discover";
+import type { DiscoverProps } from "@/features/discover/discover.types";
+import { useDiscover } from "@/features/discover/use-discover";
+import { s } from "@/shared/ui/theme";
+import { Art, Action, Field, Sheet } from "@/shared/ui/ui";
 
 export function Discover(props: DiscoverProps) {
   const { items } = props;
@@ -35,6 +35,13 @@ export function Discover(props: DiscoverProps) {
     openOffer,
   } = useDiscover();
 
+  const nameKey = fa ? "nameFa" : "name";
+  let offerStatus = c.shopping.unavailable;
+  if (offers?.checkedAt) {
+    const date = new Date(offers.checkedAt).toLocaleString(lang);
+    offerStatus = c.shopping.cached.replace("{{date}}", date);
+  }
+
   return (
     <ScrollView contentContainerStyle={s.body}>
       <View style={s.row}>
@@ -51,8 +58,8 @@ export function Discover(props: DiscoverProps) {
       </View>
       <Field label={c.studio.find} value={query} change={setQuery} />
       <Text style={s.copy}>{products[0]?.demoOffer ? c.studio.example : c.inspiration.sample}</Text>
-      {error ? <Text>{error}</Text> : null}
-      {!visible.length && query ? <Text>{c.studio.empty}</Text> : null}
+      {error && <Text>{error}</Text>}
+      {!visible.length && query && <Text>{c.studio.empty}</Text>}
       <View style={s.grid}>
         {visible.map((look, index) => (
           <Pressable
@@ -76,13 +83,13 @@ export function Discover(props: DiscoverProps) {
             <Text style={s.label}>
               {saved.includes(look.id) ? "♥ " : ""}
               {pieces
-                ? look.pieces.map((p) => (fa ? p.nameFa : p.name)).join("")
+                ? look.pieces.map((p) => p[nameKey]).join("")
                 : c.inspiration.look.replace("{{number}}", String(index + 1))}
             </Text>
           </Pressable>
         ))}
       </View>
-      {selected ? (
+      {selected && (
         <Sheet
           title={c.inspiration.details}
           close={() => setSelected(undefined)}
@@ -98,12 +105,13 @@ export function Discover(props: DiscoverProps) {
           <Text style={s.copy}>
             {selected.pieces[0]?.demoOffer ? c.studio.example : c.inspiration.sampleHint}
           </Text>
-          {error ? <Text>{error}</Text> : null}
+          {error && <Text>{error}</Text>}
           {selected.pieces.map((p) => {
             const match =
               items.find((i) => i.imageUrl === p.imageUrl) ??
               items.find((i) => i.categorySlug === p.categorySlug);
             const own = mine.includes(p.id) && match;
+            const productName = p[nameKey];
             return (
               <View style={s.card} key={p.id}>
                 <Art
@@ -111,8 +119,8 @@ export function Discover(props: DiscoverProps) {
                   color={own ? own.primaryColor : undefined}
                   height={118}
                 />
-                <Text style={s.h}>{own ? garmentName(own, lang) : fa ? p.nameFa : p.name}</Text>
-                {own ? null : p.demoOffer ? (
+                <Text style={s.h}>{own ? garmentName(own, lang) : productName}</Text>
+                {!own && p.demoOffer && (
                   <Text style={s.copy}>
                     {[
                       price(p.demoOffer.priceRial),
@@ -121,26 +129,20 @@ export function Discover(props: DiscoverProps) {
                       p.demoOffer.sizes,
                     ].join(" · ")}
                   </Text>
-                ) : (
+                )}
+                {!own && !p.demoOffer && (
                   <Action label={c.studio.suggest} disabled={busy} press={() => void similar(p)} />
                 )}
-                {match ? (
+                {match && (
                   <Action
                     tone="soft"
                     label={own ? c.studio.undoMine : c.studio.useMine}
                     press={() => setMine(own ? mine.filter((id) => id !== p.id) : [...mine, p.id])}
                   />
-                ) : null}
-                {offerId === p.id && !own && offers ? (
+                )}
+                {offerId === p.id && !own && offers && (
                   <>
-                    <Text style={s.copy}>
-                      {offers.checkedAt
-                        ? c.shopping.cached.replace(
-                            "{{date}}",
-                            new Date(offers.checkedAt).toLocaleString(lang),
-                          )
-                        : c.shopping.unavailable}
-                    </Text>
+                    <Text style={s.copy}>{offerStatus}</Text>
                     {offers.offers.map((offer) => (
                       <View key={offer.id}>
                         <Art uri={offer.imageUrl} />
@@ -159,11 +161,11 @@ export function Discover(props: DiscoverProps) {
                       </View>
                     ))}
                   </>
-                ) : null}
+                )}
               </View>
             );
           })}
-          {selected.pieces.every((p) => p.demoOffer) ? (
+          {selected.pieces.every((p) => p.demoOffer) && (
             <Text style={s.h}>
               {mine.length ? c.studio.remaining : c.studio.total} ·{" "}
               {price(
@@ -173,9 +175,9 @@ export function Discover(props: DiscoverProps) {
                 ),
               )}
             </Text>
-          ) : null}
+          )}
         </Sheet>
-      ) : null}
+      )}
     </ScrollView>
   );
 }

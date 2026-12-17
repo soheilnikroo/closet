@@ -91,4 +91,4 @@ export type {
   ClothingItemsResponse,
   ClothingItemResponse,
   ClothingCategoriesResponse,
-} from "./clothing-item.types.js";
+} from "@/contracts/wardrobe/clothing-item.types.js";

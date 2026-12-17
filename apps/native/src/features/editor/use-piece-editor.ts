@@ -15,9 +15,9 @@ import * as Picker from "expo-image-picker";
 import { useState } from "react";
 import { Platform } from "react-native";
 
-import { useSession } from "../../shared/session/session";
-import { prepareForm } from "./photo";
-import type { PieceEditorProps } from "./piece-editor.types";
+import { prepareForm } from "@/features/editor/photo";
+import type { PieceEditorProps } from "@/features/editor/piece-editor.types";
+import { useSession } from "@/shared/session/session";
 
 export function usePieceEditor({ item, categories, saved, close }: PieceEditorProps) {
   const { c, api, fa } = useSession();

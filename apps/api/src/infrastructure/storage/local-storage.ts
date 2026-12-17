@@ -1,7 +1,7 @@
 import { mkdir, unlink, writeFile, readFile } from "node:fs/promises";
 import path from "node:path";
 
-import type { LocalObjectStorage } from "./local-storage.types.js";
+import type { LocalObjectStorage } from "@/infrastructure/storage/local-storage.types.js";
 
 export function createLocalObjectStorage(baseDir: string): LocalObjectStorage {
   const root = path.resolve(baseDir);
@@ -39,4 +39,4 @@ export function createLocalObjectStorage(baseDir: string): LocalObjectStorage {
   };
 }
 
-export type { LocalObjectStorage } from "./local-storage.types.js";
+export type { LocalObjectStorage } from "@/infrastructure/storage/local-storage.types.js";

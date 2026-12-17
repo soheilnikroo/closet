@@ -3,10 +3,9 @@ import { I18nextProvider } from "react-i18next";
 import { MemoryRouter } from "react-router";
 import { beforeEach, expect, it, vi } from "vitest";
 
+import { SettingsPage } from "@/pages/settings-page/settings-page.js";
 import { i18n, initI18n } from "@/shared/i18n/i18n.js";
 import { createMockApiClient } from "@/shared/testing/mock-api.js";
-
-import { SettingsPage } from "./settings-page.js";
 const api = createMockApiClient();
 vi.mock("@/shared/hooks/use-api-client.js", () => ({ useApiClient: () => api }));
 vi.mock("@/features/user-auth-controls", () => ({ UserAuthControls: () => null }));

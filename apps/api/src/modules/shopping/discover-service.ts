@@ -1,9 +1,8 @@
 import type { WardrobeGap } from "@closet/shared";
 
+import type { DiscoverService } from "@/modules/shopping/discover-service.types.js";
 import { SAMPLE_PRODUCTS } from "@/modules/shopping/sample-products.js";
 import type { WardrobeService } from "@/modules/wardrobe/wardrobe-service.js";
-
-import type { DiscoverService } from "./discover-service.types.js";
 
 const GAP_RULES: Array<{
   slot: "top" | "bottom" | "shoes" | "outerwear" | "accessory";
@@ -106,4 +105,4 @@ export function createDiscoverService(
   };
 }
 
-export type { DiscoverService } from "./discover-service.types.js";
+export type { DiscoverService } from "@/modules/shopping/discover-service.types.js";

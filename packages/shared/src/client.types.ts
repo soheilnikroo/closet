@@ -39,7 +39,7 @@ import type {
   UpdateUserProfileRequest,
   UserProfileResponse,
   WeatherResponse,
-} from "./index.js";
+} from "@/index.js";
 
 export type ApiClientOptions = {
   baseUrl: string;

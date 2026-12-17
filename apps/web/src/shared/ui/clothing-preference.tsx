@@ -1,7 +1,7 @@
 import { clothingPreferences } from "@closet/shared/wardrobe";
 import { useTranslation } from "react-i18next";
 
-import type { ClothingChoicesProps } from "./clothing-preference.types.js";
+import type { ClothingChoicesProps } from "@/shared/ui/clothing-preference.types.js";
 
 export function ClothingChoices({ value, choose, disabled = false }: ClothingChoicesProps) {
   const { t } = useTranslation();

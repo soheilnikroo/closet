@@ -1,11 +1,11 @@
 import { Text, View, ScrollView, Modal, KeyboardAvoidingView, Platform } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
-import { useSession } from "../session/session";
-import { Action } from "./action";
-import type { SheetProps } from "./sheet.types";
-import { s } from "./theme";
-import { useReduceMotion } from "./use-reduce-motion";
+import { useSession } from "@/shared/session/session";
+import { Action } from "@/shared/ui/action";
+import type { SheetProps } from "@/shared/ui/sheet.types";
+import { s } from "@/shared/ui/theme";
+import { useReduceMotion } from "@/shared/ui/use-reduce-motion";
 
 export function Sheet({ title, close, children, footer }: SheetProps) {
   const { c, fa } = useSession();
@@ -26,7 +26,7 @@ export function Sheet({ title, close, children, footer }: SheetProps) {
           <ScrollView contentContainerStyle={s.body} keyboardShouldPersistTaps="handled">
             {children}
           </ScrollView>
-          {footer ? <View style={s.foot}>{footer}</View> : null}
+          {!!footer && <View style={s.foot}>{footer}</View>}
         </KeyboardAvoidingView>
       </SafeAreaView>
     </Modal>

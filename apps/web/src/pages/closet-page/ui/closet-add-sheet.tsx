@@ -32,12 +32,12 @@ export function ClosetAddSheet({
         }
       }}
     >
-      {error ? (
+      {error && (
         <p role="alert" className="mb-3 text-sm text-error">
           {error}
         </p>
-      ) : null}
-      {manual ? (
+      )}
+      {manual && (
         <ClosetManualWizard
           categories={categories}
           busy={busy}
@@ -45,7 +45,8 @@ export function ClosetAddSheet({
           onBack={() => setManual(false)}
           onCreate={onCreate}
         />
-      ) : (
+      )}
+      {!manual && (
         <div className="add-choices">
           <div className="studio-intro">
             <div className="studio-still" aria-hidden="true">
@@ -100,10 +101,10 @@ export function ClosetAddSheet({
           <Button fullWidth variant="text" disabled={busy} onClick={onSample}>
             {t("closet.useSample")}
           </Button>
-          {busy ? <p role="status">{t("experience.loading")}</p> : null}
+          {busy && <p role="status">{t("experience.loading")}</p>}
         </div>
       )}
-      {guide ? <PhotoGuide onPick={onUpload} onClose={() => setGuide(false)} /> : null}
+      {guide && <PhotoGuide onPick={onUpload} onClose={() => setGuide(false)} />}
     </BottomSheet>
   );
 }

@@ -1,11 +1,10 @@
 import { desc, eq } from "drizzle-orm";
 
 import { citiesTable, weatherSnapshotsTable } from "@/infrastructure/database/index.js";
+import type { WeatherService } from "@/modules/weather/weather-service.types.js";
+import type { WeatherServiceDeps } from "@/modules/weather/weather-service.types.js";
+import { mapSnapshot } from "@/modules/weather/weather-service.utils.js";
 import { notFound } from "@/shared/errors/index.js";
-
-import type { WeatherService } from "./weather-service.types.js";
-import type { WeatherServiceDeps } from "./weather-service.types.js";
-import { mapSnapshot } from "./weather-service.utils.js";
 
 const CACHE_MS = 45 * 60 * 1000;
 
@@ -76,4 +75,4 @@ export function createWeatherService(deps: WeatherServiceDeps): WeatherService {
   };
 }
 
-export type { WeatherService } from "./weather-service.types.js";
+export type { WeatherService } from "@/modules/weather/weather-service.types.js";

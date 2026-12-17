@@ -20,4 +20,7 @@ export const weatherResponseSchema = z.object({
   weather: weatherSnapshotSchema.nullable(),
 });
 
-export type { WeatherSnapshot, WeatherResponse } from "./weather-snapshot.types.js";
+export type {
+  WeatherSnapshot,
+  WeatherResponse,
+} from "@/contracts/weather/weather-snapshot.types.js";

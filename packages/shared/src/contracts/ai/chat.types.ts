@@ -4,7 +4,7 @@ import type {
   stylistChatRequestSchema,
   stylistChatResponseSchema,
   aiProcessingJobSchema,
-} from "./chat.js";
+} from "@/contracts/ai/chat.js";
 
 export type StylistChatRequest = z.infer<typeof stylistChatRequestSchema>;
 

@@ -31,5 +31,8 @@ export const idParamSchema = z.object({
 });
 
 export function asString(value: unknown, fallback = ""): string {
-  return typeof value === "string" ? value : fallback;
+  if (typeof value === "string") {
+    return value;
+  }
+  return fallback;
 }

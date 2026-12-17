@@ -1,9 +1,9 @@
 import { clothingPreferences } from "@closet/shared/wardrobe";
 import { Pressable, Text, View } from "react-native";
 
-import { useSession } from "../session/session";
-import type { ClothingChoicesProps } from "./clothing-choices.types";
-import { green, s } from "./theme";
+import { useSession } from "@/shared/session/session";
+import type { ClothingChoicesProps } from "@/shared/ui/clothing-choices.types";
+import { green, s } from "@/shared/ui/theme";
 
 export function ClothingChoices({ value, choose }: ClothingChoicesProps) {
   const { c } = useSession();

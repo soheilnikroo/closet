@@ -92,9 +92,10 @@ export function createPublicShop(fetcher: typeof fetch = fetch) {
           return data;
         } catch {
           // Limit stale prices to one day; the client always labels the observation time.
-          return cached && Date.now() - cached.at < 86_400_000
-            ? { ...cached.data, stale: true }
-            : { offers: [], checkedAt: null, stale: true };
+          if (cached && Date.now() - cached.at < 86_400_000) {
+            return { ...cached.data, stale: true };
+          }
+          return { offers: [], checkedAt: null, stale: true };
         } finally {
           pending.delete(category);
         }

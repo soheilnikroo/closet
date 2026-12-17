@@ -1,5 +1,5 @@
-import type { ClosetBrandProps } from "./closet-brand.types.js";
-import { ClosetMark } from "./closet-mark.js";
+import type { ClosetBrandProps } from "@/shared/ui/closet-brand.types.js";
+import { ClosetMark } from "@/shared/ui/closet-mark.js";
 
 export function ClosetBrand({ label = "Closet" }: ClosetBrandProps) {
   return (
@@ -10,4 +10,4 @@ export function ClosetBrand({ label = "Closet" }: ClosetBrandProps) {
   );
 }
 
-export { ClosetMark } from "./closet-mark.js";
+export { ClosetMark } from "@/shared/ui/closet-mark.js";

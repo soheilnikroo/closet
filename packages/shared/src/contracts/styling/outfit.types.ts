@@ -13,7 +13,7 @@ import type {
   replaceItemResponseSchema,
   occasionSchema,
   occasionsResponseSchema,
-} from "./outfit.js";
+} from "@/contracts/styling/outfit.js";
 
 export type OutfitItem = z.infer<typeof outfitItemSchema>;
 

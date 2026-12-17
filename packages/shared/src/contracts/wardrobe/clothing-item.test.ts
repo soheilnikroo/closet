@@ -5,8 +5,8 @@ import {
   createClothingItemRequestSchema,
   updateClothingItemRequestSchema,
 } from "@/contracts/wardrobe/clothing-item.js";
-
-import { resources } from "../../copy.js";
+import type { ClothingCategory } from "@/contracts/wardrobe/clothing-item.js";
+import { resources } from "@/copy.js";
 import {
   toggleOutfitPiece,
   cardDetails,
@@ -14,8 +14,7 @@ import {
   pieceGuide,
   materialValue,
   materialLabel,
-} from "../../wardrobe.js";
-import type { ClothingCategory } from "./clothing-item.js";
+} from "@/wardrobe.js";
 
 const validItem = {
   id: "00000000-0000-4000-8000-000000000001",

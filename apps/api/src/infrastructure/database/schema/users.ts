@@ -16,4 +16,4 @@ export const usersTable = pgTable("users", {
   updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
 });
 
-export type { UserRow, NewUserRow } from "./users.types.js";
+export type { UserRow, NewUserRow } from "@/infrastructure/database/schema/users.types.js";

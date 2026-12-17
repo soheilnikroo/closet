@@ -1,6 +1,6 @@
 import type { ClothingItem } from "@closet/shared";
 
-import type { OutfitCandidate } from "./types.js";
+import type { OutfitCandidate } from "@/modules/styling/outfit-generator/types.js";
 export const SCORE_WEIGHTS = {
   style: 0.2,
   color: 0.2,

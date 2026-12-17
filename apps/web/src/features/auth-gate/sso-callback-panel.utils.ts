@@ -1,12 +1,11 @@
 import { isStuckOAuthSignUp } from "@/features/auth-gate/is-empty-signup-continue.js";
+import type { ClerkClient } from "@/features/auth-gate/reset-clerk-auth-attempts.types.js";
 import {
   SIGN_IN_PATH,
   SIGN_UP_CONTINUE_PATH,
   SIGN_UP_PATH,
 } from "@/features/auth-gate/sso-callback-panel.constants.js";
-
-import type { ClerkClient } from "./reset-clerk-auth-attempts.types.js";
-import type { CallbackOutcome } from "./sso-callback-panel.types.js";
+import type { CallbackOutcome } from "@/features/auth-gate/sso-callback-panel.types.js";
 
 /**
  * One in-flight callback per URL. Strict Mode remounts share this promise so

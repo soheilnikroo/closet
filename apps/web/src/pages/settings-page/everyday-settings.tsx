@@ -1,7 +1,6 @@
+import type { SettingsPageSectionProps } from "@/pages/settings-page/settings-page.types.js";
 import { BottomSheet, Button } from "@/shared/ui";
 import { SelectField } from "@/shared/ui/select-field/select-field.js";
-
-import type { SettingsPageSectionProps } from "./settings-page.types.js";
 
 export function EverydaySettings({ state }: SettingsPageSectionProps) {
   const {
@@ -48,7 +47,7 @@ export function EverydaySettings({ state }: SettingsPageSectionProps) {
           <strong>{t("refine.everydaySettings")}</strong>
           <span>
             {[
-              city ? (i18n.language.startsWith("fa") ? city.nameFa : city.name) : null,
+              i18n.language.startsWith("fa") ? city?.nameFa : city?.name,
               i18n.language.startsWith("fa") ? "فارسی" : "English",
               profile.temperaturePreference === "fahrenheit" ? "°F" : "°C",
             ]

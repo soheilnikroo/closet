@@ -2,9 +2,8 @@ import type { CollectionInput, OutfitCollection } from "@closet/shared";
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 
+import type { CollectionPickerProps } from "@/features/collection-picker/collection-picker.types.js";
 import { useApiClient } from "@/shared/hooks";
-
-import type { CollectionPickerProps } from "./collection-picker.types.js";
 
 export function useCollectionPicker({ recommendation, action, onSaved }: CollectionPickerProps) {
   const api = useApiClient();

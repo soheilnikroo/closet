@@ -36,4 +36,4 @@ export const aiProcessingJobsTable = pgTable("ai_processing_jobs", {
   completedAt: timestamp("completed_at", { withTimezone: true }),
 });
 
-export type { AiProcessingJobRow } from "./ai.types.js";
+export type { AiProcessingJobRow } from "@/infrastructure/database/schema/ai.types.js";

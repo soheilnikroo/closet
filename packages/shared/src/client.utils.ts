@@ -1,5 +1,5 @@
-import type { ApiClient } from "./client.types.js";
-import type { SaveCollectionOutfit } from "./index.js";
+import type { ApiClient } from "@/client.types.js";
+import type { SaveCollectionOutfit } from "@/index.js";
 
 export function requestDeadline(ms: number) {
   if (typeof AbortSignal.timeout === "function") {

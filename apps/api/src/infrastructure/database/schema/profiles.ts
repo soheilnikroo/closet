@@ -73,4 +73,7 @@ export const userPreferencesTable = pgTable("user_preferences", {
   updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
 });
 
-export type { UserProfileRow, UserStyleProfileRow } from "./profiles.types.js";
+export type {
+  UserProfileRow,
+  UserStyleProfileRow,
+} from "@/infrastructure/database/schema/profiles.types.js";

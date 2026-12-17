@@ -3,12 +3,12 @@ import { useTranslation } from "react-i18next";
 
 import { softSpring } from "@/shared/lib";
 import type { BottomSheetProps } from "@/shared/ui/bottom-sheet/bottom-sheet.types.js";
-
-import { useSheetPanel } from "./use-sheet-panel.js";
+import { useSheetPanel } from "@/shared/ui/bottom-sheet/use-sheet-panel.js";
 
 export function SheetPanel({ title, onClose, children, fullScreen = false }: BottomSheetProps) {
   const { t } = useTranslation();
   const { dialog, open, y, reduce, handle } = useSheetPanel(onClose, fullScreen);
+  const entryOffset = fullScreen ? 16 : 36;
   return (
     <div
       inert={!open}
@@ -38,7 +38,7 @@ export function SheetPanel({ title, onClose, children, fullScreen = false }: Bot
         aria-label={title}
         className="relative z-10 flex max-h-[90dvh] w-full max-w-lg flex-col overflow-hidden rounded-t-[1.75rem] bg-surface px-5 pt-3 pb-[calc(1.5rem+env(safe-area-inset-bottom,0px))] shadow-elevation-3 sm:rounded-[1.75rem]"
         style={{ y }}
-        initial={reduce ? false : { y: fullScreen ? 16 : 36, opacity: 0 }}
+        initial={reduce ? false : { y: entryOffset, opacity: 0 }}
         animate={{ y: 0, opacity: 1 }}
         exit={{
           y: reduce ? 0 : y.get() + 24,

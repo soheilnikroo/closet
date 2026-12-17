@@ -1,7 +1,14 @@
 import { Pressable, Text } from "react-native";
 
-import type { ActionProps } from "./action.types";
-import { green, s } from "./theme";
+import type { ActionProps } from "@/shared/ui/action.types";
+import { green, s } from "@/shared/ui/theme";
+
+const colors = {
+  primary: { background: green, text: "white" },
+  soft: { background: "#e9eee5", text: green },
+  danger: { background: "#fbe7df", text: "#9b3024" },
+  plain: { background: "transparent", text: green },
+};
 
 export function Action({
   label,
@@ -11,6 +18,8 @@ export function Action({
   selected,
   icon,
 }: ActionProps) {
+  const { background, text } = colors[tone];
+  const opacity = disabled ? 0.45 : 1;
   return (
     <Pressable
       accessibilityRole="button"
@@ -21,15 +30,8 @@ export function Action({
       style={({ pressed }) => [
         s.btn,
         {
-          backgroundColor:
-            tone === "plain"
-              ? "transparent"
-              : tone === "danger"
-                ? "#fbe7df"
-                : tone === "soft"
-                  ? "#e9eee5"
-                  : green,
-          opacity: disabled ? 0.45 : pressed ? 0.7 : 1,
+          backgroundColor: background,
+          opacity: pressed && !disabled ? 0.7 : opacity,
         },
       ]}
     >
@@ -39,7 +41,7 @@ export function Action({
           {
             fontSize: 15,
             textAlign: "center",
-            color: tone === "primary" ? "white" : tone === "danger" ? "#9b3024" : green,
+            color: text,
           },
         ]}
       >

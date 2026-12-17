@@ -2,13 +2,12 @@ import { discoverGapsResponseSchema, shopCategorySchema } from "@closet/shared";
 import type { FastifyInstance } from "fastify";
 import { z } from "zod";
 
+import type { DiscoverRoutesDeps } from "@/modules/shopping/discover-routes.types.js";
 import { createPublicShop } from "@/modules/shopping/public-shop.js";
+import { demoOffers } from "@/modules/shopping/sample-products.js";
 import { ensureUserFromClerkId } from "@/modules/users/ensure-user.js";
 import { getAuthFromRequest } from "@/shared/auth/index.js";
 import { usesMockAuth } from "@/shared/auth/provider.js";
-
-import type { DiscoverRoutesDeps } from "./discover-routes.types.js";
-import { demoOffers } from "./sample-products.js";
 
 export async function registerDiscoverRoutes(
   app: FastifyInstance,
@@ -44,4 +43,4 @@ export async function registerDiscoverRoutes(
   });
 }
 
-export type { DiscoverRoutesDeps } from "./discover-routes.types.js";
+export type { DiscoverRoutesDeps } from "@/modules/shopping/discover-routes.types.js";

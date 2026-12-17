@@ -3,10 +3,9 @@ import { I18nextProvider } from "react-i18next";
 import { MemoryRouter } from "react-router";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
+import { DemoWelcome } from "@/features/auth-welcome/auth-welcome.js";
 import { i18n, initI18n } from "@/shared/i18n/i18n.js";
 import { createDemoProfile, openDemoProfile } from "@/shared/lib/demo-session.js";
-
-import { DemoWelcome } from "./auth-welcome.js";
 
 vi.mock("@/shared/lib/demo-session.js", () => ({
   createDemoProfile: vi.fn(),

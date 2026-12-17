@@ -3,9 +3,8 @@ import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 
+import type { LookShopProps } from "@/pages/discover-page/ui/look-shop.types.js";
 import { useApiClient } from "@/shared/hooks";
-
-import type { LookShopProps } from "./look-shop.types.js";
 
 export function useLookShop({ pieces }: LookShopProps) {
   const { t, i18n } = useTranslation();

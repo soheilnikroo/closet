@@ -1,7 +1,7 @@
 import { z } from "zod";
 
-import type { ApiClientOptions, ApiClient } from "./client.types.js";
-import { requestDeadline } from "./client.utils.js";
+import type { ApiClientOptions, ApiClient } from "@/client.types.js";
+import { requestDeadline } from "@/client.utils.js";
 import {
   shopOffersResponseSchema,
   collectionsResponseSchema,
@@ -40,7 +40,7 @@ import {
   userProfileResponseSchema,
   weatherResponseSchema,
   citySchema,
-} from "./index.js";
+} from "@/index.js";
 import {
   readSnapshot,
   peekSnapshot,
@@ -51,7 +51,7 @@ import {
   snapshotsDirty,
   clearSnapshots,
   offlineMessage,
-} from "./snapshots.js";
+} from "@/snapshots.js";
 
 export function createApiClient(options: ApiClientOptions): ApiClient {
   const fetchImpl = options.fetchImpl ?? fetch;
@@ -638,6 +638,6 @@ export function createApiClient(options: ApiClientOptions): ApiClient {
   };
 }
 
-export type { ApiClientOptions, ApiClient } from "./client.types.js";
+export type { ApiClientOptions, ApiClient } from "@/client.types.js";
 
-export { buildAuthHeader, saveFavourite } from "./client.utils.js";
+export { buildAuthHeader, saveFavourite } from "@/client.utils.js";

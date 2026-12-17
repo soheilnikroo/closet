@@ -1,2 +1,2 @@
-import type { DeckDecision } from "./deck.types";
+import type { DeckDecision } from "@/features/today/deck.types";
 export type DeckActionsProps = { disabled: boolean; decide: (action: DeckDecision) => void };

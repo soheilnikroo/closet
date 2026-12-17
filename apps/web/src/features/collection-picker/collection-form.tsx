@@ -1,10 +1,9 @@
 import { useTranslation } from "react-i18next";
 
+import type { CollectionFormProps } from "@/features/collection-picker/collection-form.types.js";
+import { useCollectionForm } from "@/features/collection-picker/use-collection-form.js";
 import { Button, TextField } from "@/shared/ui";
 import { SelectField } from "@/shared/ui/select-field/select-field.js";
-
-import type { CollectionFormProps } from "./collection-form.types.js";
-import { useCollectionForm } from "./use-collection-form.js";
 
 export function CollectionForm({ initial, busy, submitLabel, onSubmit }: CollectionFormProps) {
   const { t } = useTranslation();

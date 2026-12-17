@@ -1,4 +1,4 @@
-import type { SnapshotStorage } from "./snapshots.types.js";
+import type { SnapshotStorage } from "@/snapshots.types.js";
 
 let deviceStore: SnapshotStorage | undefined;
 export function configureSnapshotStorage(adapter: SnapshotStorage) {
@@ -19,7 +19,10 @@ function key(path: string) {
 }
 async function storage(scope: string) {
   try {
-    return typeof caches === "undefined" ? null : await caches.open(scope);
+    if (typeof caches === "undefined") {
+      return null;
+    }
+    return await caches.open(scope);
   } catch {
     return null;
   }
@@ -149,9 +152,10 @@ export function snapshotsDirty(scope: string, savedAt: number) {
 
 export function peekSnapshot(scope: string, path: string): unknown {
   const entry = memory.get(scope)?.get(path);
-  return entry && !snapshotsDirty(scope, entry.savedAt) && Date.now() - entry.savedAt <= maxAge
-    ? entry.payload
-    : undefined;
+  if (entry && !snapshotsDirty(scope, entry.savedAt) && Date.now() - entry.savedAt <= maxAge) {
+    return entry.payload;
+  }
+  return undefined;
 }
 
-export type { SnapshotStorage } from "./snapshots.types.js";
+export type { SnapshotStorage } from "@/snapshots.types.js";

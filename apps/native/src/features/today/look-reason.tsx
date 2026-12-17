@@ -2,9 +2,9 @@ import { lookExplanation } from "@closet/shared/wardrobe";
 import { useState } from "react";
 import { Pressable, ScrollView, Text, View } from "react-native";
 
-import { useSession } from "../../shared/session/session";
-import { green, s } from "../../shared/ui/theme";
-import type { LookReasonProps } from "./look-reason.types";
+import type { LookReasonProps } from "@/features/today/look-reason.types";
+import { useSession } from "@/shared/session/session";
+import { green, s } from "@/shared/ui/theme";
 
 export function LookReason({ look }: LookReasonProps) {
   const { lang, c } = useSession();
@@ -22,7 +22,7 @@ export function LookReason({ look }: LookReasonProps) {
       }}
       pointerEvents="box-none"
     >
-      {open ? (
+      {open && (
         <View
           style={{
             backgroundColor: "#183d30",
@@ -38,7 +38,7 @@ export function LookReason({ look }: LookReasonProps) {
             </Text>
           </ScrollView>
         </View>
-      ) : null}
+      )}
       <Pressable
         onPress={() => setOpen(!open)}
         accessibilityRole="button"

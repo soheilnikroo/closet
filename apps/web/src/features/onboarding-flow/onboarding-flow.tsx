@@ -12,19 +12,20 @@ export function OnboardingFlow({ onComplete }: OnboardingFlowProps) {
   const flow = useOnboardingFlow({ onComplete });
 
   if (flow.loading) {
-    return flow.error ? (
-      <div role="alert">
-        <p>{flow.error}</p>
-        <Button onClick={flow.retry}>{flow.t("experience.retry")}</Button>
-      </div>
-    ) : (
-      <Progress label={flow.t("experience.loading")} />
-    );
+    if (flow.error) {
+      return (
+        <div role="alert">
+          <p>{flow.error}</p>
+          <Button onClick={flow.retry}>{flow.t("experience.retry")}</Button>
+        </div>
+      );
+    }
+    return <Progress label={flow.t("experience.loading")} />;
   }
   return (
     <div className="setup-flow" data-step={flow.step}>
       <div className="setup-progress">
-        {flow.step === "city" || flow.step === "clothing" ? (
+        {(flow.step === "city" || flow.step === "clothing") && (
           <button
             type="button"
             aria-label={flow.t("welcomeAuth.backStep")}
@@ -44,14 +45,14 @@ export function OnboardingFlow({ onComplete }: OnboardingFlowProps) {
               <path d="M20 12H4m7-7-7 7 7 7" />
             </svg>
           </button>
-        ) : null}
+        )}
         <Progress className="flex-1" value={flow.progress} label={flow.t("onboarding.title")} />
       </div>
-      {flow.error ? (
+      {flow.error && (
         <p role="alert" className="text-sm text-error">
           {flow.error}
         </p>
-      ) : null}
+      )}
       <Match
         value={flow.step}
         cases={{
@@ -97,14 +98,14 @@ export function OnboardingFlow({ onComplete }: OnboardingFlowProps) {
               onBack={flow.back}
             />
           ),
-          first_outfit: flow.recommendation ? (
+          first_outfit: flow.recommendation && (
             <FirstOutfitStep
               busy={flow.busy}
               t={flow.t}
               recommendation={flow.recommendation}
               onFeedback={flow.sendFeedback}
             />
-          ) : null,
+          ),
         }}
       />
     </div>

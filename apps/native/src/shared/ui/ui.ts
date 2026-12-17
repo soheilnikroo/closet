@@ -1,6 +1,6 @@
-export { Action } from "./action";
-export { PieceIcon } from "./piece-icon";
-export { Field } from "./field";
-export { Sheet } from "./sheet";
-export { Art } from "./art";
-export { ClothingChoices } from "./clothing-choices";
+export { Action } from "@/shared/ui/action";
+export { PieceIcon } from "@/shared/ui/piece-icon";
+export { Field } from "@/shared/ui/field";
+export { Sheet } from "@/shared/ui/sheet";
+export { Art } from "@/shared/ui/art";
+export { ClothingChoices } from "@/shared/ui/clothing-choices";

@@ -1,13 +1,12 @@
+import type { ClosetManualWizardSectionProps } from "@/pages/closet-page/ui/closet-manual-wizard.types.js";
 import { clothingColor } from "@/shared/lib/clothing-color.js";
-
-import type { ClosetManualWizardSectionProps } from "./closet-manual-wizard.types.js";
 
 export function GarmentSwatches({ state }: ClosetManualWizardSectionProps) {
   const { t, editing, review, color, setColor, colorName, colorOptions } = state;
 
   return (
     <>
-      {!review ? (
+      {!review && (
         <>
           <div className="colour-heading">
             <h3>{t(editing ? "closet.colorQuestion" : "deck.colour")}</h3>
@@ -24,7 +23,7 @@ export function GarmentSwatches({ state }: ClosetManualWizardSectionProps) {
                 onClick={() => setColor(swatch)}
               >
                 <span style={{ backgroundColor: clothingColor(swatch) }}>
-                  {color === swatch ? (
+                  {color === swatch && (
                     <svg
                       aria-hidden="true"
                       viewBox="0 0 20 20"
@@ -36,13 +35,13 @@ export function GarmentSwatches({ state }: ClosetManualWizardSectionProps) {
                     >
                       <path d="m5 10 3 3 7-7" />
                     </svg>
-                  ) : null}
+                  )}
                 </span>
               </button>
             ))}
           </div>
         </>
-      ) : null}
+      )}
     </>
   );
 }

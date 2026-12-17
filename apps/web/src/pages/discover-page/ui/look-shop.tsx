@@ -1,10 +1,9 @@
+import { Listing } from "@/pages/discover-page/ui/listing.js";
+import type { LookShopProps } from "@/pages/discover-page/ui/look-shop.types.js";
+import { Price } from "@/pages/discover-page/ui/price.js";
+import { useLookShop } from "@/pages/discover-page/ui/use-look-shop.js";
 import { garmentName } from "@/shared/lib/garment-name.js";
 import { GarmentArt } from "@/shared/ui/garment-art.js";
-
-import { Listing } from "./listing.js";
-import type { LookShopProps } from "./look-shop.types.js";
-import { Price } from "./price.js";
-import { useLookShop } from "./use-look-shop.js";
 
 export function LookShop(props: LookShopProps) {
   const { pieces } = props;
@@ -24,25 +23,21 @@ export function LookShop(props: LookShopProps) {
         return (
           <article key={product.id}>
             <div className="shop-row">
-              {owned ? (
+              {owned && (
                 <GarmentArt
                   category={owned.categorySlug}
                   slot={owned.slot}
                   color={owned.primaryColor}
                   imageUrl={owned.imageUrl}
                 />
-              ) : (
-                <img src={product.imageUrl} alt="" />
               )}
+              {!owned && <img src={product.imageUrl} alt="" />}
               <div>
                 <strong>{owned ? garmentName(owned, i18n.language) : name}</strong>
-                {owned ? (
-                  <small>{t("nav.closet")}</small>
-                ) : product.demoOffer ? (
-                  <Price rial={product.demoOffer.priceRial} />
-                ) : null}
+                {owned && <small>{t("nav.closet")}</small>}
+                {!owned && product.demoOffer && <Price rial={product.demoOffer.priceRial} />}
               </div>
-              {match ? (
+              {match && (
                 <button
                   type="button"
                   aria-pressed={!!owned}
@@ -52,26 +47,26 @@ export function LookShop(props: LookShopProps) {
                 >
                   {t(owned ? "studio.undoMine" : "studio.useMine")}
                 </button>
-              ) : null}
+              )}
             </div>
-            {!owned && product.demoOffer ? (
+            {!owned && product.demoOffer && (
               <details>
                 <summary>{t("studio.shopDetails")}</summary>
                 <Listing product={product} />
               </details>
-            ) : null}
-            {!owned && !product.demoOffer ? <Listing product={product} /> : null}
+            )}
+            {!owned && !product.demoOffer && <Listing product={product} />}
           </article>
         );
       })}
-      {demo ? (
+      {demo && (
         <div className="shop-total">
           <span>{t(mine.length ? "studio.remaining" : "studio.total")}</span>
           <Price rial={total} />
         </div>
-      ) : null}
+      )}
     </div>
   );
 }
-export { Price } from "./price.js";
-export { Listing } from "./listing.js";
+export { Price } from "@/pages/discover-page/ui/price.js";
+export { Listing } from "@/pages/discover-page/ui/listing.js";

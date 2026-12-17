@@ -26,4 +26,4 @@ export const tryOnResultSchema = z.object({
 });
 export const demoSeedResponseSchema = z.object({ count: z.number().int().nonnegative() });
 
-export type { Preferences, TryOnRequest, TryOnResult } from "./experience.types.js";
+export type { Preferences, TryOnRequest, TryOnResult } from "@/contracts/experience.types.js";

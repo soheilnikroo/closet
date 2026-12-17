@@ -1,6 +1,6 @@
-import { useScreen } from "../../layout/screen-context";
-import { ScreenFrame } from "../../layout/screen-frame";
-import { Saved } from "./saved";
+import { Saved } from "@/features/saved/saved";
+import { useScreen } from "@/layout/screen-context";
+import { ScreenFrame } from "@/layout/screen-frame";
 export function SavedScreen() {
   const { data, refresh } = useScreen();
   return (

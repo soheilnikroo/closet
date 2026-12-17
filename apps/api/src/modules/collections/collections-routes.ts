@@ -21,11 +21,10 @@ import {
   outfitFeedbackTable,
   type Database,
 } from "@/infrastructure/database/index.js";
+import type { Deps } from "@/modules/collections/collections-routes.types.js";
 import { ensureUserFromClerkId } from "@/modules/users/ensure-user.js";
 import { getAuthFromRequest } from "@/shared/auth/index.js";
 import { notFound, validationError } from "@/shared/errors/index.js";
-
-import type { Deps } from "./collections-routes.types.js";
 
 function parse<T>(schema: z.ZodType<T>, value: unknown): T {
   const result = schema.safeParse(value);

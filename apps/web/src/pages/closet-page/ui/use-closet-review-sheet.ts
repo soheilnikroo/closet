@@ -1,9 +1,8 @@
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 
+import type { ManualClothingDraft } from "@/pages/closet-page/ui/closet-add-sheet.types.js";
 import type { ClosetReviewSheetProps } from "@/pages/closet-page/ui/closet-review-sheet.types.js";
-
-import type { ManualClothingDraft } from "./closet-add-sheet.types.js";
 
 export function useClosetReviewSheet({ garments, categories, onCorrect }: ClosetReviewSheetProps) {
   const { t } = useTranslation();

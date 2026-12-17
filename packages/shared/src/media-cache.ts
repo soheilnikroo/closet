@@ -1,4 +1,4 @@
-import { snapshotGeneration } from "./snapshots.js";
+import { snapshotGeneration } from "@/snapshots.js";
 
 export async function garmentBlob(
   scope: string,

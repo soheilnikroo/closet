@@ -8,6 +8,7 @@ import multipart from "@fastify/multipart";
 import rateLimit from "@fastify/rate-limit";
 import Fastify from "fastify";
 
+import type { AppDeps } from "@/app.types.js";
 import {
   createAiProviders,
   createDatabase,
@@ -39,8 +40,6 @@ import type { Env } from "@/shared/config/index.js";
 import { HttpError, serviceUnavailable } from "@/shared/errors/index.js";
 import { expandWebCorsOrigins } from "@/shared/http/cors-origins.js";
 
-import type { AppDeps } from "./app.types.js";
-
 function hasRealClerkKeys(env: Env): boolean {
   return (
     !env.CLERK_PUBLISHABLE_KEY.includes("replace_me") &&
@@ -65,11 +64,7 @@ export async function buildApp(deps: AppDeps) {
   const db = deps.db ?? createDatabase(deps.env.DATABASE_URL);
   await runSeeds(db);
 
-  const storage = createLocalObjectStorage(
-    path.isAbsolute(deps.env.LOCAL_STORAGE_DIR)
-      ? deps.env.LOCAL_STORAGE_DIR
-      : path.resolve(process.cwd(), deps.env.LOCAL_STORAGE_DIR),
-  );
+  const storage = createLocalObjectStorage(path.resolve(deps.env.LOCAL_STORAGE_DIR));
   const queue = createInProcessJobQueue();
   const ai = createAiProviders(deps.env);
   const weatherClient = createWeatherClient(deps.env);
@@ -220,4 +215,4 @@ export async function buildApp(deps: AppDeps) {
   return app;
 }
 
-export type { AppDeps } from "./app.types.js";
+export type { AppDeps } from "@/app.types.js";

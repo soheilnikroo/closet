@@ -2,11 +2,10 @@ import type { CategoryGroup } from "@closet/shared/wardrobe";
 import { CLOSET_SLOTS } from "@closet/shared/wardrobe";
 import type { PropsWithChildren } from "react";
 
+import type { ClosetManualWizardSectionProps } from "@/pages/closet-page/ui/closet-manual-wizard.types.js";
+import { palette } from "@/pages/closet-page/ui/closet-manual-wizard.utils.js";
 import { ClothingChoices } from "@/shared/ui/clothing-preference.js";
 import { GarmentArt } from "@/shared/ui/garment-art.js";
-
-import type { ClosetManualWizardSectionProps } from "./closet-manual-wizard.types.js";
-import { palette } from "./closet-manual-wizard.utils.js";
 
 export function GarmentTypeStep({
   state,
@@ -52,7 +51,7 @@ export function GarmentTypeStep({
           <h3 ref={heading} tabIndex={-1}>
             {t("closet.typeQuestion")}
           </h3>
-          {!editing ? <p className="step-hint">{t("studio.typeHint")}</p> : null}
+          {!editing && <p className="step-hint">{t("studio.typeHint")}</p>}
         </div>
       </div>
       <ClothingChoices value={preference} choose={setOverride} disabled={busy} />
@@ -65,7 +64,7 @@ export function GarmentTypeStep({
         value={term}
         onChange={(event) => setTerm(event.currentTarget.value)}
       />
-      {!term.trim() ? (
+      {!term.trim() && (
         <div className="type-groups" role="group" aria-label={t("studio.category")}>
           {(["popular", ...CLOSET_SLOTS] satisfies CategoryGroup[]).map((slot) => (
             <button
@@ -78,9 +77,9 @@ export function GarmentTypeStep({
             </button>
           ))}
         </div>
-      ) : null}
-      {!!categories.length && !choices.length ? <p role="status">{t("studio.noTypes")}</p> : null}
-      {!categories.length ? <p role="status">{t("experience.loading")}</p> : null}
+      )}
+      {!!categories.length && !choices.length && <p role="status">{t("studio.noTypes")}</p>}
+      {!categories.length && <p role="status">{t("experience.loading")}</p>}
       <div className={group === "popular" && !term.trim() ? "garment-types" : "type-results"}>
         {choices.map((option, index) => (
           <button
@@ -90,13 +89,13 @@ export function GarmentTypeStep({
             disabled={busy}
             onClick={() => chooseCategory(option.id)}
           >
-            {group === "popular" && !term.trim() ? (
+            {group === "popular" && !term.trim() && (
               <GarmentArt
                 category={option.slug}
                 slot={option.slot}
                 color={palette[index % palette.length]}
               />
-            ) : null}
+            )}
             <span>{categoryName(option)}</span>
           </button>
         ))}

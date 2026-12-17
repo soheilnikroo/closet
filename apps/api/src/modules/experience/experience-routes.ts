@@ -11,13 +11,12 @@ import {
   clothingItemsTable,
   clothingCategoriesTable,
 } from "@/infrastructure/database/index.js";
+import type { Deps } from "@/modules/experience/experience-routes.types.js";
 import { renderTryOn } from "@/modules/experience/render-try-on.js";
 import { ensureUserFromClerkId } from "@/modules/users/ensure-user.js";
 import { getAuthFromRequest } from "@/shared/auth/index.js";
 import { usesMockAuth } from "@/shared/auth/provider.js";
 import { notFound, validationError } from "@/shared/errors/index.js";
-
-import type { Deps } from "./experience-routes.types.js";
 export async function registerExperienceRoutes(app: FastifyInstance, deps: Deps) {
   const { db, env, usersService, profileService, wardrobeService } = deps;
   async function readPreferences(userId: string) {

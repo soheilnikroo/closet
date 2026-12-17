@@ -8,13 +8,12 @@ import { useTranslation } from "react-i18next";
 import { useSearchParams } from "react-router";
 
 import type { ClosetViewMode } from "@/pages/closet-page/closet-page.types.js";
+import type { ReviewDraft } from "@/pages/closet-page/model/use-closet-page.types.js";
+import { errorMessage } from "@/pages/closet-page/model/use-closet-page.utils.js";
 import type { ManualClothingDraft } from "@/pages/closet-page/ui/closet-add-sheet.types.js";
 import type { ReviewGarment } from "@/pages/closet-page/ui/closet-review-sheet.types.js";
 import { useApiClient, useDisclosure } from "@/shared/hooks";
 import { useClosetStore } from "@/shared/hooks/use-closet-store.js";
-
-import type { ReviewDraft } from "./use-closet-page.types.js";
-import { errorMessage } from "./use-closet-page.utils.js";
 
 export function useClosetPage() {
   const { t, i18n } = useTranslation();
@@ -116,18 +115,19 @@ export function useClosetPage() {
   }
 
   function toggleReviewGarment(tempId: string) {
-    setReview((current) =>
-      current
-        ? {
-            ...current,
-            garments: current.garments.map((garment) =>
-              garment.tempId === tempId
-                ? Object.assign({}, garment, { accepted: !garment.accepted })
-                : garment,
-            ),
-          }
-        : current,
-    );
+    setReview((current) => {
+      if (current) {
+        return {
+          ...current,
+          garments: current.garments.map((garment) =>
+            garment.tempId === tempId
+              ? Object.assign({}, garment, { accepted: !garment.accepted })
+              : garment,
+          ),
+        };
+      }
+      return current;
+    });
   }
 
   function confirmReview() {
@@ -199,15 +199,13 @@ export function useClosetPage() {
     startTransition(async () => {
       setError(null);
       try {
-        const colors =
-          selected.primaryColor === draft.primaryColor
-            ? selected.colors
-            : [
-                draft.primaryColor,
-                ...selected.colors.filter(
-                  (c) => c !== draft.primaryColor && c !== selected.primaryColor,
-                ),
-              ];
+        let colors = selected.colors;
+        if (selected.primaryColor !== draft.primaryColor) {
+          const remaining = selected.colors.filter(
+            (color) => color !== draft.primaryColor && color !== selected.primaryColor,
+          );
+          colors = [draft.primaryColor, ...remaining];
+        }
         const { photoFile, ...fields } = draft;
         const photo = photoFile ? await api.uploadMedia(photoFile, "attach") : null;
         const updated = await api.updateItem(selected.id, {
@@ -253,13 +251,16 @@ export function useClosetPage() {
   const filtered = filterCloset(items, categories, filters, query, i18n.language, (key, fallback) =>
     t(key, fallback ?? key),
   );
-  const viewMode: ClosetViewMode = !loaded
-    ? "loading"
-    : items.length === 0
-      ? "empty"
-      : filtered.length === 0
-        ? "filteredEmpty"
-        : "grid";
+  let viewMode: ClosetViewMode;
+  if (!loaded) {
+    viewMode = "loading";
+  } else if (items.length === 0) {
+    viewMode = "empty";
+  } else if (filtered.length === 0) {
+    viewMode = "filteredEmpty";
+  } else {
+    viewMode = "grid";
+  }
 
   return {
     t,
@@ -307,14 +308,15 @@ export function useClosetPage() {
     },
     toggleReviewGarment,
     correctReviewGarment: (updated: ReviewGarment) =>
-      setReview((current) =>
-        current
-          ? {
-              ...current,
-              garments: current.garments.map((g) => (g.tempId === updated.tempId ? updated : g)),
-            }
-          : null,
-      ),
+      setReview((current) => {
+        if (current) {
+          return {
+            ...current,
+            garments: current.garments.map((g) => (g.tempId === updated.tempId ? updated : g)),
+          };
+        }
+        return null;
+      }),
     confirmReview,
     selected,
     openItem: (item: ClothingItem) => {

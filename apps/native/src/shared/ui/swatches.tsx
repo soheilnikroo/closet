@@ -1,9 +1,9 @@
 import { MANUAL_COLORS, clothingColor } from "@closet/shared/wardrobe";
 import { View, Pressable } from "react-native";
 
-import { useSession } from "../session/session";
-import type { SwatchesProps } from "./swatches.types";
-import { s } from "./theme";
+import { useSession } from "@/shared/session/session";
+import type { SwatchesProps } from "@/shared/ui/swatches.types";
+import { s } from "@/shared/ui/theme";
 
 export function Swatches({ color, choose }: SwatchesProps) {
   const { c } = useSession();

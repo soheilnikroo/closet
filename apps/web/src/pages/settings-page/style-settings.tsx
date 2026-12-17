@@ -1,9 +1,8 @@
+import type { SettingsPageSectionProps } from "@/pages/settings-page/settings-page.types.js";
+import { styles } from "@/pages/settings-page/settings-page.utils.js";
 import { BottomSheet, Button } from "@/shared/ui";
 import { ClothingChoices } from "@/shared/ui/clothing-preference.js";
 import { SelectField } from "@/shared/ui/select-field/select-field.js";
-
-import type { SettingsPageSectionProps } from "./settings-page.types.js";
-import { styles } from "./settings-page.utils.js";
 
 export function StyleSettings({ state }: SettingsPageSectionProps) {
   const {
@@ -24,6 +23,11 @@ export function StyleSettings({ state }: SettingsPageSectionProps) {
   if (!profile || !style || !preferences) {
     return null;
   }
+  const styleLabels = style.preferredStyles.map((value) => {
+    const key = value === "smart_casual" ? "smartCasual" : value;
+    return t("onboarding.styles." + key);
+  });
+  const styleSummary = styleLabels.length ? styleLabels.join(" · ") : t("refine.styleHint");
   return (
     <>
       <button
@@ -46,15 +50,7 @@ export function StyleSettings({ state }: SettingsPageSectionProps) {
         </span>
         <span>
           <strong>{t("experience.yourStyle")}</strong>
-          <span>
-            {style.preferredStyles.length
-              ? style.preferredStyles
-                  .map((value) =>
-                    t(`onboarding.styles.${value === "smart_casual" ? "smartCasual" : value}`),
-                  )
-                  .join(" · ")
-              : t("refine.styleHint")}
-          </span>
+          <span>{styleSummary}</span>
         </span>
         <span aria-hidden="true" className="profile-row-arrow">
           ›

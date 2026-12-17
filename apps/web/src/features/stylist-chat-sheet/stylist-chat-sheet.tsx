@@ -1,9 +1,8 @@
 import { useTranslation } from "react-i18next";
 
 import { GuidedStylist } from "@/features/guided-stylist/guided-stylist.js";
+import type { StylistChatSheetProps } from "@/features/stylist-chat-sheet/stylist-chat-sheet.types.js";
 import { BottomSheet } from "@/shared/ui";
-
-import type { StylistChatSheetProps } from "./stylist-chat-sheet.types.js";
 export function StylistChatSheet({ open, onClose }: StylistChatSheetProps) {
   const { t } = useTranslation();
   return (

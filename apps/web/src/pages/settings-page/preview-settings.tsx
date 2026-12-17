@@ -1,7 +1,6 @@
+import type { SettingsPageSectionProps } from "@/pages/settings-page/settings-page.types.js";
 import { BottomSheet, Button } from "@/shared/ui";
 import { SelectField } from "@/shared/ui/select-field/select-field.js";
-
-import type { SettingsPageSectionProps } from "./settings-page.types.js";
 
 export function PreviewSettings({ state }: SettingsPageSectionProps) {
   const {

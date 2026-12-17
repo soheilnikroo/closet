@@ -1,8 +1,7 @@
 import { useEffect } from "react";
 
 import { CELEBRATION_DURATION_MS } from "@/shared/ui/celebration-burst/celebration-burst.constants.js";
-
-import type { UseCelebrationTimeoutOptions } from "./celebration-burst.hooks.types.js";
+import type { UseCelebrationTimeoutOptions } from "@/shared/ui/celebration-burst/celebration-burst.hooks.types.js";
 
 export function useCelebrationTimeout({
   open,

@@ -1,12 +1,11 @@
 import { useEffect, useState, useRef, useCallback } from "react";
 
 import { getApiBaseUrl } from "@/shared/config";
+import { useAuthToken } from "@/shared/hooks/auth-token-context.js";
+import type { LoadedImage } from "@/shared/hooks/use-garment-image.types.js";
 import { garmentBlob } from "@/shared/lib/offline/media-cache.js";
 import { useOfflineAccount, useOfflineOnly } from "@/shared/lib/offline/offline-context.js";
 import { snapshotScope } from "@/shared/lib/offline/snapshot-cache.js";
-
-import { useAuthToken } from "./auth-token-context.js";
-import type { LoadedImage } from "./use-garment-image.types.js";
 
 export function useGarmentImage(imageUrl?: string | null) {
   const element = useRef<Element | null>(null);
@@ -62,8 +61,9 @@ export function useGarmentImage(imageUrl?: string | null) {
       }
     };
   }, [account, getToken, identity, imageUrl, offlineOnly, privatePhoto, visible]);
+  const photoUrl = loaded?.key === identity ? loaded.url : null;
   return {
-    source: privatePhoto ? (loaded?.key === identity ? loaded.url : null) : imageUrl,
+    source: privatePhoto ? photoUrl : imageUrl,
     observe,
   };
 }

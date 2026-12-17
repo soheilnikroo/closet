@@ -1,6 +1,6 @@
 import { pieceSymbols } from "@closet/shared/wardrobe";
 
-import type { PieceIconProps } from "./piece-icon.types.js";
+import type { PieceIconProps } from "@/shared/ui/piece-icon.types.js";
 
 export function PieceIcon({ name, ink }: PieceIconProps) {
   return (

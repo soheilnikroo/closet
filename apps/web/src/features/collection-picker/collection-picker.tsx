@@ -1,9 +1,8 @@
 import { CollectionForm } from "@/features/collection-picker/collection-form.js";
+import type { CollectionPickerProps } from "@/features/collection-picker/collection-picker.types.js";
+import { useCollectionPicker } from "@/features/collection-picker/use-collection-picker.js";
 import { BottomSheet, Button, TextField } from "@/shared/ui";
 import { PageSkeleton } from "@/shared/ui/page-skeleton.js";
-
-import type { CollectionPickerProps } from "./collection-picker.types.js";
-import { useCollectionPicker } from "./use-collection-picker.js";
 
 export function CollectionPicker(props: CollectionPickerProps) {
   const { onClose } = props;
@@ -32,17 +31,17 @@ export function CollectionPicker(props: CollectionPickerProps) {
       }}
     >
       <div className="space-y-4">
-        {error ? (
+        {error && (
           <div role="alert" className="rounded-md bg-error-container p-3 text-on-error-container">
             {error}
-            {!collections ? (
+            {!collections && (
               <Button variant="text" onClick={() => setRevision(revision + 1)}>
                 {t("collections.retry")}
               </Button>
-            ) : null}
+            )}
           </div>
-        ) : null}
-        {creating ? (
+        )}
+        {creating && (
           <>
             <Button variant="text" disabled={busy} onClick={() => setCreating(false)}>
               {t("closet.back")}
@@ -55,22 +54,23 @@ export function CollectionPicker(props: CollectionPickerProps) {
               }}
             />
           </>
-        ) : (
+        )}
+        {!creating && (
           <>
             <Button fullWidth variant="tonal" disabled={busy} onClick={() => setCreating(true)}>
               + {t("collections.new")}
             </Button>
-            {collections === null && !error ? (
+            {collections === null && !error && (
               <PageSkeleton variant="list" label={t("experience.loading")} />
-            ) : null}
-            {(collections?.length ?? 0) > 5 ? (
+            )}
+            {(collections?.length ?? 0) > 5 && (
               <TextField
                 label={t("collections.search")}
                 type="search"
                 value={query}
                 onChange={(event) => setQuery(event.target.value)}
               />
-            ) : null}
+            )}
             <div className="space-y-2">
               {collections
                 ?.filter((collection) =>
@@ -102,7 +102,7 @@ export function CollectionPicker(props: CollectionPickerProps) {
                   </button>
                 ))}
             </div>
-            {busy ? <p role="status">{t("experience.loading")}</p> : null}
+            {busy && <p role="status">{t("experience.loading")}</p>}
           </>
         )}
       </div>

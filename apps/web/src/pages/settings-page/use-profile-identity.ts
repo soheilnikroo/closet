@@ -1,11 +1,10 @@
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 
+import type { ProfileIdentityProps } from "@/pages/settings-page/profile-identity.types.js";
 import { useApiClient } from "@/shared/hooks";
 import { demoProfiles, guestId, rememberDemoProfile } from "@/shared/lib/demo-session.js";
 import { useOfflineAccount, useOfflineOnly } from "@/shared/lib/offline/offline-context.js";
-
-import type { ProfileIdentityProps } from "./profile-identity.types.js";
 
 export function useProfileIdentity({ onChange }: ProfileIdentityProps) {
   const { t } = useTranslation();

@@ -116,7 +116,9 @@ Shared versions are pinned via `pnpm-workspace.yaml` `catalog` (`typescript`, `z
 - Every public module lives in a **folder** and re-exports via `index.ts`
 - Keep one component per TSX file. Put domain actions in adjacent `use-*.ts` hooks, pure helpers in `*.utils.ts`, and named types in `*.types.ts`. Validate external data using the shared schemas.
 - Web and Expo create a Zustand store and a TanStack Query client for each signed-in account. Zustand holds the closet search and filters. Query options in `@closet/shared/state` use the API client’s account-specific offline snapshots. Keep transient UI state local.
-- `pnpm check:architecture` runs inside `pnpm check`. It checks for explicit `any`, type assertions, non-null assertions, misplaced type declarations, multiple components, inline props and direct API calls in components.
+- Use `@/` for files in the current workspace’s `src` directory, including re-exports and dynamic imports. Import shared modules through `@closet/shared` from the apps. Web also uses `~/` for project files and `#config/` and `#styles/` for build-time imports. Expo uses `@catalog/` for shared images.
+- Keep ternaries to simple two-way choices. Use guard clauses, named values or lookup tables for multiple outcomes. Use a boolean condition for optional JSX, such as `items.length > 0 && <List />`.
+- `pnpm check:architecture` rejects relative imports and nested ternaries. It runs inside `pnpm check`. It checks for explicit `any`, type assertions, non-null assertions, misplaced type declarations, multiple components, inline props and direct API calls in components.
 - React Router route modules stay thin and compose FSD pages
 - Child routes use **`clientLoader` / `clientAction`** (CSR SPA mode)
 - Commits follow Conventional Commits (`feat:`, `fix:`, `chore:`, …)

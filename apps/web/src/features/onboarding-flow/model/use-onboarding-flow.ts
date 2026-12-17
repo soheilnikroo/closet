@@ -12,6 +12,12 @@ import { saveFavourite } from "@/features/outfit-card/model/save-favourite.js";
 import { useApiClient } from "@/shared/hooks";
 import { acceptDetectedGarments } from "@/shared/lib";
 
+const previousStep = {
+  city: "styles",
+  clothing: "city",
+  review: "clothing",
+} satisfies Partial<Record<OnboardingStep, OnboardingStep>>;
+
 export function useOnboardingFlow({ onComplete }: OnboardingFlowProps) {
   const { t, i18n } = useTranslation();
   const api = useApiClient();
@@ -64,7 +70,7 @@ export function useOnboardingFlow({ onComplete }: OnboardingFlowProps) {
         }
       }
       // A pending photo must be selected again after a reload.
-      setStep(next === "styles" ? "styles" : next === "city" ? "city" : "clothing");
+      setStep(next === "styles" || next === "city" ? next : "clothing");
     }
     void resume()
       .then(() => {
@@ -85,7 +91,7 @@ export function useOnboardingFlow({ onComplete }: OnboardingFlowProps) {
     if (step === "styles" || step === "first_outfit") {
       return;
     }
-    const target = step === "city" ? "styles" : step === "clothing" ? "city" : "clothing";
+    const target = previousStep[step];
     startTransition(async () => {
       setError(null);
       try {
@@ -106,9 +112,12 @@ export function useOnboardingFlow({ onComplete }: OnboardingFlowProps) {
   }
 
   function toggleStyle(style: StyleTag) {
-    setStyles((current) =>
-      current.includes(style) ? current.filter((entry) => entry !== style) : [...current, style],
-    );
+    setStyles((current) => {
+      if (current.includes(style)) {
+        return current.filter((entry) => entry !== style);
+      }
+      return [...current, style];
+    });
   }
 
   function saveStyles(skip = false) {

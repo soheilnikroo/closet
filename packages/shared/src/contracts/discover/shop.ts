@@ -18,4 +18,4 @@ export const shopOffersResponseSchema = z.object({
   stale: z.boolean(),
 });
 
-export type { ShopCategory, ShopOffersResponse } from "./shop.types.js";
+export type { ShopCategory, ShopOffersResponse } from "@/contracts/discover/shop.types.js";

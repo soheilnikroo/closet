@@ -1,4 +1,4 @@
-import type { ClerkClient } from "./reset-clerk-auth-attempts.types.js";
+import type { ClerkClient } from "@/features/auth-gate/reset-clerk-auth-attempts.types.js";
 
 /** Drop a stuck OAuth sign-up / sign-in so email+password can start clean. */
 export async function resetClerkAuthAttempts(clerk: ClerkClient): Promise<void> {

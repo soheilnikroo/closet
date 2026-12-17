@@ -1,10 +1,10 @@
 import { cardDetails, seasonInk, typeSymbol, garmentName } from "@closet/shared/wardrobe";
 import { Pressable, Text, View } from "react-native";
 
-import { useSession } from "../../shared/session/session";
-import { s } from "../../shared/ui/theme";
-import { Art, PieceIcon } from "../../shared/ui/ui";
-import type { GarmentTileProps } from "./garment-tile.types";
+import type { GarmentTileProps } from "@/features/closet/garment-tile.types";
+import { useSession } from "@/shared/session/session";
+import { s } from "@/shared/ui/theme";
+import { Art, PieceIcon } from "@/shared/ui/ui";
 
 export function GarmentTile({ item, label, columns, open }: GarmentTileProps) {
   const { lang, c } = useSession();
@@ -26,11 +26,12 @@ export function GarmentTile({ item, label, columns, open }: GarmentTileProps) {
         </Text>
         <View style={{ flexDirection: "row", alignItems: "center", gap: 4 }}>
           <PieceIcon name={typeSymbol(item)} />
-          {caption ? (
+          {caption && (
             <Text numberOfLines={1} style={[s.copy, { flex: 1, fontSize: 12 }]}>
               {caption}
             </Text>
-          ) : icons.length ? (
+          )}
+          {!caption && icons.length > 0 && (
             <View
               style={{
                 width: 1,
@@ -39,7 +40,7 @@ export function GarmentTile({ item, label, columns, open }: GarmentTileProps) {
                 backgroundColor: "#d5ded6",
               }}
             />
-          ) : null}
+          )}
           {icons.map((key) => (
             <PieceIcon key={key} name={key} ink={seasonInk[key]} />
           ))}

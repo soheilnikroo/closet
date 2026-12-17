@@ -1,6 +1,6 @@
 import { useTranslation } from "react-i18next";
 
-import type { PriceProps } from "./price.types.js";
+import type { PriceProps } from "@/pages/discover-page/ui/price.types.js";
 
 export function Price({ rial }: PriceProps) {
   const { t, i18n } = useTranslation();

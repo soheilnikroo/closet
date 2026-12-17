@@ -3,9 +3,9 @@ import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router";
 
-import { matchesCatalog } from "../model/matches-catalog.js";
-import type { ProductIdeasProps } from "./product-ideas.types.js";
-import { useSavedIdeas } from "./use-saved-ideas.js";
+import { matchesCatalog } from "@/pages/discover-page/model/matches-catalog.js";
+import type { ProductIdeasProps } from "@/pages/discover-page/ui/product-ideas.types.js";
+import { useSavedIdeas } from "@/pages/discover-page/ui/use-saved-ideas.js";
 
 export function useProductIdeas({ products, query }: ProductIdeasProps) {
   const { t, i18n } = useTranslation();

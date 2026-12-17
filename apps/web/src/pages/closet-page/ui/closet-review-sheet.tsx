@@ -1,10 +1,9 @@
 import { ClosetManualWizard } from "@/pages/closet-page/ui/closet-manual-wizard.js";
 import type { ClosetReviewSheetProps } from "@/pages/closet-page/ui/closet-review-sheet.types.js";
+import { ReviewPhoto } from "@/pages/closet-page/ui/review-photo.js";
+import { useClosetReviewSheet } from "@/pages/closet-page/ui/use-closet-review-sheet.js";
 import { clothingColor } from "@/shared/lib/clothing-color.js";
 import { BottomSheet, Button } from "@/shared/ui";
-
-import { ReviewPhoto } from "./review-photo.js";
-import { useClosetReviewSheet } from "./use-closet-review-sheet.js";
 
 export function ClosetReviewSheet(props: ClosetReviewSheetProps) {
   const {
@@ -55,7 +54,7 @@ export function ClosetReviewSheet(props: ClosetReviewSheetProps) {
       }}
     >
       <div className="photo-review">
-        {photo ? <ReviewPhoto url={photo} /> : null}
+        {photo && <ReviewPhoto url={photo} />}
         <p className="text-sm text-on-surface-variant">{hint}</p>
         {garments.map((garment) => (
           <div className="detection-row" key={garment.tempId}>
@@ -85,7 +84,7 @@ export function ClosetReviewSheet(props: ClosetReviewSheetProps) {
                 strokeLinejoin="round"
                 aria-hidden="true"
               >
-                {garment.accepted ? <path d="m6 12 4 4 8-8" /> : null}
+                {garment.accepted && <path d="m6 12 4 4 8-8" />}
               </svg>
             </button>
             <button
@@ -110,11 +109,11 @@ export function ClosetReviewSheet(props: ClosetReviewSheetProps) {
             </button>
           </div>
         ))}
-        {error ? (
+        {error && (
           <p role="alert" className="text-error">
             {error}
           </p>
-        ) : null}
+        )}
         <div className="garment-footer">
           <Button
             fullWidth

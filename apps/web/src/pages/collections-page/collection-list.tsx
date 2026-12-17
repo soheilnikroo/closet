@@ -3,18 +3,17 @@ import { ViewTransition } from "react";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router";
 
+import { CollectionCover } from "@/pages/collections-page/collection-cover.js";
+import type { CollectionListProps } from "@/pages/collections-page/collection-list.types.js";
 import { PageSkeleton } from "@/shared/ui/page-skeleton.js";
-
-import { CollectionCover } from "./collection-cover.js";
-import type { CollectionListProps } from "./collection-list.types.js";
 export function CollectionList({ collections, error }: CollectionListProps) {
   const { t } = useTranslation();
   return (
     <>
-      {collections === null && !error ? (
+      {collections === null && !error && (
         <PageSkeleton variant="collections" label={t("experience.loading")} />
-      ) : null}
-      {collections?.length === 0 ? (
+      )}
+      {collections?.length === 0 && (
         <div className="py-12 text-center">
           <p className="mb-5 text-on-surface-variant">{t("collections.first")}</p>
           <Link
@@ -24,7 +23,7 @@ export function CollectionList({ collections, error }: CollectionListProps) {
             {t("collections.findOutfit")}
           </Link>
         </div>
-      ) : null}
+      )}
       <div className="space-y-4">
         {collections?.map((collection) => (
           <ViewTransition key={collection.id} name={`collection-${collection.id}`}>

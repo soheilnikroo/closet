@@ -93,13 +93,12 @@ describe("private outfit collections", () => {
     );
     expect(list.collections.find((item) => item.id === collection.id)?.name).toBe("Slow Sundays");
     for (const method of ["GET", "PATCH", "PUT"] satisfies ("GET" | "PATCH" | "PUT")[]) {
+      const payload = method === "PUT" ? { recommendationId } : { name: "Not mine" };
       const result = await app.inject({
         method,
         url: `/v1/collections/${collection.id}${method === "PUT" ? "/outfits" : ""}`,
         headers: stranger,
-        ...(method === "GET"
-          ? {}
-          : { payload: method === "PUT" ? { recommendationId } : { name: "Not mine" } }),
+        ...(method === "GET" ? {} : { payload }),
       });
       expect(result.statusCode).toBe(404);
     }

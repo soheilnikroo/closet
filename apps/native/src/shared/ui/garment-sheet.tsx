@@ -1,11 +1,11 @@
 import { garmentName, materialLabel } from "@closet/shared/wardrobe";
 import { Text } from "react-native";
 
-import { useSession } from "../session/session";
-import type { GarmentSheetProps } from "./garment-sheet.types";
-import { colorName } from "./garment-sheet.utils";
-import { s } from "./theme";
-import { Action, Art, Sheet } from "./ui";
+import { useSession } from "@/shared/session/session";
+import type { GarmentSheetProps } from "@/shared/ui/garment-sheet.types";
+import { colorName } from "@/shared/ui/garment-sheet.utils";
+import { s } from "@/shared/ui/theme";
+import { Action, Art, Sheet } from "@/shared/ui/ui";
 
 export function GarmentSheet({ item, category, close, actionLabel, onAction }: GarmentSheetProps) {
   const { c, lang, offline } = useSession();
@@ -29,8 +29,8 @@ export function GarmentSheet({ item, category, close, actionLabel, onAction }: G
       footer={<Action label={actionLabel} disabled={offline} press={onAction} />}
     >
       <Art uri={item.imageUrl} color={item.primaryColor} height={260} />
-      {description ? <Text style={s.h}>{description}</Text> : null}
-      {labels.length ? <Text style={s.copy}>{labels.join(" · ")}</Text> : null}
+      {!!description && <Text style={s.h}>{description}</Text>}
+      {labels.length > 0 && <Text style={s.copy}>{labels.join(" · ")}</Text>}
     </Sheet>
   );
 }

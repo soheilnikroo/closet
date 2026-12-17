@@ -1,4 +1,4 @@
-import type { Category } from "./clothing-categories.types.js";
+import type { Category } from "@/infrastructure/database/seeds/clothing-categories.types.js";
 function category(
   slug: string,
   name: string,

@@ -13,4 +13,4 @@ export const userSchema = z.object({
   updatedAt: z.string().datetime(),
 });
 
-export type { User } from "./user.types.js";
+export type { User } from "@/contracts/users/user.types.js";

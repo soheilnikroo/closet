@@ -1,4 +1,4 @@
-import type { Run } from "../../layout/workspace.types";
+import type { Run } from "@/layout/workspace.types";
 
 export type ProfileProps = {
   setup?: boolean;

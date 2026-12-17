@@ -9,12 +9,9 @@ export function useClosetItemSheet({ item, categories }: ClosetItemSheetProps) {
   const [mode, setMode] = useState<"view" | "edit" | "delete">("view");
   const name = garmentName(item, i18n.language);
   const category = categories.find((c) => c.id === item.categoryId);
+  const categoryName = i18n.language.startsWith("fa") ? category?.nameFa : category?.name;
   const more = [
-    category
-      ? i18n.language.startsWith("fa")
-        ? category.nameFa
-        : category.name
-      : t("closet.slots." + item.slot),
+    categoryName ?? t("closet.slots." + item.slot),
     ...item.seasons.map((season) => t("closet.seasons." + season)),
     ...(item.labels ?? []),
   ];

@@ -1,8 +1,8 @@
 import { AuthView } from "@clerk/expo-native-components";
 import { ActivityIndicator } from "react-native";
 
-import { Workspace } from "../../layout/workspace";
-import { useGate } from "./use-gate";
+import { useGate } from "@/features/auth/use-gate";
+import { Workspace } from "@/layout/workspace";
 
 export function Gate() {
   const { isLoaded, session } = useGate();
@@ -11,5 +11,8 @@ export function Gate() {
     return <ActivityIndicator />;
   }
 
-  return session ? <Workspace key={session.id} session={session} /> : <AuthView />;
+  if (session) {
+    return <Workspace key={session.id} session={session} />;
+  }
+  return <AuthView />;
 }

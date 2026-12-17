@@ -2,7 +2,7 @@ import { collectionInputSchema, type CollectionInput } from "@closet/shared";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 
-import type { CollectionFormProps } from "./collection-form.types.js";
+import type { CollectionFormProps } from "@/features/collection-picker/collection-form.types.js";
 
 export function useCollectionForm(
   initial: CollectionFormProps["initial"],

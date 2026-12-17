@@ -1,11 +1,10 @@
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 
+import { ShopResults } from "@/features/shop-suggestions/shop-results.js";
+import type { ShopSuggestionsProps } from "@/features/shop-suggestions/shop-suggestions.types.js";
+import { categories } from "@/features/shop-suggestions/shop-suggestions.utils.js";
 import { Button } from "@/shared/ui";
-
-import { ShopResults } from "./shop-results.js";
-import type { ShopSuggestionsProps } from "./shop-suggestions.types.js";
-import { categories } from "./shop-suggestions.utils.js";
 
 export function ShopSuggestions({
   initialCategory = "basics",
@@ -16,12 +15,12 @@ export function ShopSuggestions({
   const [category, setCategory] = useState(initialCategory);
   return (
     <section className="space-y-4" aria-label={t("shopping.title")}>
-      {!compact ? (
+      {!compact && (
         <div>
           <h2 className="text-xl font-semibold">{t("shopping.title")}</h2>
           <p className="mt-2 text-sm text-on-surface-variant">{t("shopping.hint")}</p>
         </div>
-      ) : null}
+      )}
       <div className="flex flex-wrap gap-2" aria-label={t("shopping.categories")}>
         {categories.map((value) => (
           <Button
@@ -40,4 +39,4 @@ export function ShopSuggestions({
   );
 }
 
-export { ShopResults } from "./shop-results.js";
+export { ShopResults } from "@/features/shop-suggestions/shop-results.js";

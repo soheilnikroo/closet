@@ -1,4 +1,8 @@
-import type { occasionsTable, outfitsTable, outfitRecommendationsTable } from "./styling.js";
+import type {
+  occasionsTable,
+  outfitsTable,
+  outfitRecommendationsTable,
+} from "@/infrastructure/database/schema/styling.js";
 
 export type OccasionRow = typeof occasionsTable.$inferSelect;
 

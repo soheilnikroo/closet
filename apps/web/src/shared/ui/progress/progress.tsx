@@ -19,9 +19,10 @@ export function Progress({ value, label = "Loading", className }: ProgressProps)
         className,
       )}
     >
-      {isIndeterminate ? (
+      {isIndeterminate && (
         <span className="absolute inset-y-0 w-1/3 animate-pulse rounded-full bg-primary" />
-      ) : (
+      )}
+      {!isIndeterminate && (
         <motion.span
           className="absolute inset-y-0 start-0 rounded-full bg-primary"
           initial={false}

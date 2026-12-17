@@ -18,11 +18,12 @@ export function TextField({
 }: TextFieldProps) {
   const generatedId = useId();
   const fieldId = id ?? generatedId;
-  const describedBy = errorText
-    ? `${fieldId}-error`
-    : supportingText
-      ? `${fieldId}-support`
-      : undefined;
+  let describedBy: string | undefined;
+  if (errorText) {
+    describedBy = `${fieldId}-error`;
+  } else if (supportingText) {
+    describedBy = `${fieldId}-support`;
+  }
 
   return (
     <label className="flex w-full flex-col gap-1">
@@ -41,15 +42,16 @@ export function TextField({
         )}
         {...props}
       />
-      {errorText ? (
+      {errorText && (
         <span id={`${fieldId}-error`} className="md-body-medium px-1 text-error">
           {errorText}
         </span>
-      ) : supportingText ? (
+      )}
+      {!errorText && supportingText && (
         <span id={`${fieldId}-support`} className={"field-label"}>
           {supportingText}
         </span>
-      ) : null}
+      )}
     </label>
   );
 }

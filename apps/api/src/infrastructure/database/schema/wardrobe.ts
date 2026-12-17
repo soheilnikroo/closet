@@ -134,4 +134,4 @@ export type {
   ClothingCategoryRow,
   ClothingItemRow,
   MediaAssetRow,
-} from "./wardrobe.types.js";
+} from "@/infrastructure/database/schema/wardrobe.types.js";

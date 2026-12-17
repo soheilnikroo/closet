@@ -1,4 +1,7 @@
-import type { userProfilesTable, userStyleProfilesTable } from "./profiles.js";
+import type {
+  userProfilesTable,
+  userStyleProfilesTable,
+} from "@/infrastructure/database/schema/profiles.js";
 
 export type UserProfileRow = typeof userProfilesTable.$inferSelect;
 

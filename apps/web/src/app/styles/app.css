@@ -1,5 +1,5 @@
 @import "tailwindcss";
-@import "./tokens.css";
+@import "#styles/tokens.css";
 @font-face {
   font-family: "Manrope";
   font-style: normal;

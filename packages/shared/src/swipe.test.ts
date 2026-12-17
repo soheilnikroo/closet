@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { swipeExit, swipeThreshold } from "./wardrobe.js";
+import { swipeExit, swipeThreshold } from "@/wardrobe.js";
 
 describe("outfit gestures", () => {
   it("uses a short, bounded drag threshold", () => {

@@ -1,5 +1,5 @@
-import { version } from "../../../package.json";
-import { ClosetMark } from "./closet-brand.js";
+import { ClosetMark } from "@/shared/ui/closet-brand.js";
+import { version } from "~/package.json";
 
 /** Startup only: never adds a timer or delays a cached route. */
 export function ClosetSplash() {

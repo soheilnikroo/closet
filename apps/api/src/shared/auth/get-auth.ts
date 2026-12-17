@@ -1,4 +1,4 @@
-import { readUserId } from "./get-auth.utils.js";
+import { readUserId } from "@/shared/auth/get-auth.utils.js";
 
 /**
  * Clerk's Fastify plugin sets `request.auth` to an object (`toAuth()`).
@@ -14,4 +14,4 @@ export function getAuthFromRequest(request: object): { userId: string | null } {
   return readUserId(authValue) ?? { userId: null };
 }
 
-export type { AuthGetter } from "./get-auth.types.js";
+export type { AuthGetter } from "@/shared/auth/get-auth.types.js";

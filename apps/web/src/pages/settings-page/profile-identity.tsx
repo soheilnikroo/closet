@@ -1,10 +1,9 @@
+import { ClerkIdentity } from "@/pages/settings-page/clerk-identity.js";
+import { Identity } from "@/pages/settings-page/identity.js";
+import type { ProfileIdentityProps } from "@/pages/settings-page/profile-identity.types.js";
+import { useProfileIdentity } from "@/pages/settings-page/use-profile-identity.js";
 import { isClerkEnabled } from "@/shared/config";
 import { Button, BottomSheet, TextField } from "@/shared/ui";
-
-import { ClerkIdentity } from "./clerk-identity.js";
-import { Identity } from "./identity.js";
-import type { ProfileIdentityProps } from "./profile-identity.types.js";
-import { useProfileIdentity } from "./use-profile-identity.js";
 
 export function ProfileIdentity(props: ProfileIdentityProps) {
   const { name } = props;
@@ -68,4 +67,4 @@ export function ProfileIdentity(props: ProfileIdentityProps) {
     </>
   );
 }
-export { ProfileExit } from "./profile-exit.js";
+export { ProfileExit } from "@/pages/settings-page/profile-exit.js";

@@ -1,6 +1,10 @@
 import type { z } from "zod";
 
-import type { wardrobeGapSchema, productSchema, discoverGapsResponseSchema } from "./gaps.js";
+import type {
+  wardrobeGapSchema,
+  productSchema,
+  discoverGapsResponseSchema,
+} from "@/contracts/discover/gaps.js";
 
 export type Product = z.infer<typeof productSchema>;
 

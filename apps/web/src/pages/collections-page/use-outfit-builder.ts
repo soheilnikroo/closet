@@ -6,9 +6,8 @@ import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router";
 
+import type { OutfitBuilderProps } from "@/pages/collections-page/outfit-builder.types.js";
 import { useApiClient } from "@/shared/hooks";
-
-import type { OutfitBuilderProps } from "./outfit-builder.types.js";
 
 export function useOutfitBuilder({ collections, target, onSaved }: OutfitBuilderProps) {
   const { t, i18n } = useTranslation();

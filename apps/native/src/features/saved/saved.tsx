@@ -1,10 +1,10 @@
 import { garmentName, toggleOutfitPiece } from "@closet/shared/wardrobe";
 import { ScrollView, Text, Pressable, View } from "react-native";
 
-import { s } from "../../shared/ui/theme";
-import { Art, Action, Field, Sheet } from "../../shared/ui/ui";
-import type { SavedProps } from "./saved.types";
-import { useSaved } from "./use-saved";
+import type { SavedProps } from "@/features/saved/saved.types";
+import { useSaved } from "@/features/saved/use-saved";
+import { s } from "@/shared/ui/theme";
+import { Art, Action, Field, Sheet } from "@/shared/ui/ui";
 
 export function Saved(props: SavedProps) {
   const { items, collections } = props;
@@ -30,10 +30,10 @@ export function Saved(props: SavedProps) {
 
   return (
     <ScrollView contentContainerStyle={s.body}>
-      {selected ? (
+      {selected && (
         <Action label={c.collections.back} tone="plain" press={() => setSelected(undefined)} />
-      ) : null}
-      {error ? <Text accessibilityRole="alert">{error}</Text> : null}
+      )}
+      {error && <Text accessibilityRole="alert">{error}</Text>}
       <Action
         label={c.studio.build}
         disabled={offline || busy}
@@ -42,7 +42,7 @@ export function Saved(props: SavedProps) {
           setError("");
         }}
       />
-      {selected ? (
+      {selected && (
         <>
           <Text style={s.title}>{selected.name}</Text>
           {looks.map((look) => (
@@ -61,7 +61,9 @@ export function Saved(props: SavedProps) {
             </View>
           ))}
         </>
-      ) : collections.length ? (
+      )}
+      {!selected &&
+        collections.length > 0 &&
         collections.map((collection) => (
           <Action
             label={collection.name}
@@ -70,11 +72,9 @@ export function Saved(props: SavedProps) {
             disabled={busy}
             press={() => void open(collection)}
           />
-        ))
-      ) : (
-        <Text style={s.copy}>{c.collections.first}</Text>
-      )}
-      {builder ? (
+        ))}
+      {!selected && collections.length === 0 && <Text style={s.copy}>{c.collections.first}</Text>}
+      {builder && (
         <Sheet
           title={c.studio.build}
           close={() => {
@@ -92,7 +92,7 @@ export function Saved(props: SavedProps) {
             />
           }
         >
-          {error ? <Text>{error}</Text> : null}
+          {error && <Text>{error}</Text>}
           <Field label={c.studio.outfit} value={name} change={setName} max={100} />
           <Text style={s.copy}>{c.studio.pickHint}</Text>
           <View style={s.grid}>
@@ -110,7 +110,7 @@ export function Saved(props: SavedProps) {
             ))}
           </View>
         </Sheet>
-      ) : null}
+      )}
     </ScrollView>
   );
 }

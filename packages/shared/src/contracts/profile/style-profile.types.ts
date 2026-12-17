@@ -4,7 +4,7 @@ import type {
   styleProfileSchema,
   updateStyleProfileRequestSchema,
   styleProfileResponseSchema,
-} from "./style-profile.js";
+} from "@/contracts/profile/style-profile.js";
 
 export type StyleProfile = z.infer<typeof styleProfileSchema>;
 

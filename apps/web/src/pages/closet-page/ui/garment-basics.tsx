@@ -1,8 +1,7 @@
+import type { ClosetManualWizardSectionProps } from "@/pages/closet-page/ui/closet-manual-wizard.types.js";
 import { TextField } from "@/shared/ui";
 import { GarmentArt } from "@/shared/ui/garment-art.js";
 import { PhotoGuide } from "@/shared/ui/photo-guide.js";
-
-import type { ClosetManualWizardSectionProps } from "./closet-manual-wizard.types.js";
 
 export function GarmentBasics({ state }: ClosetManualWizardSectionProps) {
   const {
@@ -38,14 +37,14 @@ export function GarmentBasics({ state }: ClosetManualWizardSectionProps) {
             className="h-full"
           />
         </div>
-        {!detection && (editing || review) ? (
+        {!detection && (editing || review) && (
           <>
-            {guide ? (
+            {guide && (
               <PhotoGuide
                 onPick={(files) => setPhotoFile(files[0])}
                 onClose={() => setGuide(false)}
               />
-            ) : null}
+            )}
             <button className="photo-pick" type="button" onClick={() => setGuide(true)}>
               <svg
                 viewBox="0 0 24 24"
@@ -62,7 +61,7 @@ export function GarmentBasics({ state }: ClosetManualWizardSectionProps) {
               {t(preview || item?.imageUrl ? "studio.replace" : "studio.photo")}
             </button>
           </>
-        ) : null}
+        )}
       </div>
       <div>
         <button
@@ -82,7 +81,7 @@ export function GarmentBasics({ state }: ClosetManualWizardSectionProps) {
             <path d="m5 7 5 5 5-5" />
           </svg>
         </button>
-        {editing || review ? (
+        {(editing || review) && (
           <TextField
             label={t("closet.name")}
             maxLength={160}
@@ -90,7 +89,7 @@ export function GarmentBasics({ state }: ClosetManualWizardSectionProps) {
             dir="auto"
             onChange={(event) => setCustomName(event.target.value)}
           />
-        ) : null}
+        )}
       </div>
     </div>
   );

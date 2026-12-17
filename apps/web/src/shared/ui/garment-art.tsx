@@ -1,8 +1,7 @@
 import { useGarmentImage } from "@/shared/hooks/use-garment-image.js";
 import { clothingColor } from "@/shared/lib/clothing-color.js";
-
-import type { Props } from "./garment-art.types.js";
-import { drawings, equivalent, shapes } from "./garment-art.utils.js";
+import type { Props } from "@/shared/ui/garment-art.types.js";
+import { drawings, equivalent, shapes } from "@/shared/ui/garment-art.utils.js";
 export function GarmentArt({ slot, category, color = "green", imageUrl, className = "" }: Props) {
   const { source, observe } = useGarmentImage(imageUrl);
   if (source) {
@@ -37,7 +36,7 @@ export function GarmentArt({ slot, category, color = "green", imageUrl, classNam
         strokeWidth="1.3"
         strokeLinejoin="round"
       />
-      {drawing ? (
+      {drawing && (
         <path
           d={drawing[1]}
           fill="none"
@@ -50,7 +49,7 @@ export function GarmentArt({ slot, category, color = "green", imageUrl, classNam
           strokeLinejoin="round"
           strokeOpacity=".42"
         />
-      ) : null}
+      )}
     </svg>
   );
 }

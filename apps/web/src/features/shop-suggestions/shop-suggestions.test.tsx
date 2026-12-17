@@ -2,11 +2,10 @@ import { screen } from "@testing-library/react";
 import { I18nextProvider } from "react-i18next";
 import { beforeEach, expect, it, vi } from "vitest";
 
+import { ShopSuggestions } from "@/features/shop-suggestions/shop-suggestions.js";
 import { i18n, initI18n } from "@/shared/i18n/i18n.js";
 import { createMockApiClient } from "@/shared/testing/mock-api.js";
 import { renderWithState as render } from "@/shared/testing/render-with-state.js";
-
-import { ShopSuggestions } from "./shop-suggestions.js";
 const api = createMockApiClient();
 vi.mock("@/shared/hooks/use-api-client.js", () => ({ useApiClient: () => api }));
 beforeEach(async () => {

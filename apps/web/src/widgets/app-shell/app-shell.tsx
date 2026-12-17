@@ -10,13 +10,23 @@ import {
   TopAppBar,
 } from "@/shared/ui";
 import type { AppShellProps } from "@/widgets/app-shell/app-shell.types.js";
-
-import { useAppShell } from "./use-app-shell.js";
-import { ViewerMenu } from "./viewer-menu.js";
+import { useAppShell } from "@/widgets/app-shell/use-app-shell.js";
+import { ViewerMenu } from "@/widgets/app-shell/viewer-menu.js";
 
 export function AppShell({ title, children, onRefresh, action }: AppShellProps) {
   const { t } = useTranslation();
   const { pathname, main, pull, toggleStylist } = useAppShell(onRefresh);
+  const releaseLabel = pull.ready ? t("refresh.release") : "";
+  const pullLabel = pull.refreshing ? t("refresh.refreshing") : releaseLabel;
+  let refreshStatus = "";
+  if (pull.refreshing) {
+    refreshStatus = t("refresh.refreshing");
+  } else if (pull.result === "success") {
+    refreshStatus = t("refresh.done");
+  } else if (pull.result === "error") {
+    refreshStatus = t("refresh.error");
+  }
+  const showStylist = pathname === "/today" || pathname === "/suggestions";
   const destinations = [
     {
       to: "/today",
@@ -76,7 +86,7 @@ export function AppShell({ title, children, onRefresh, action }: AppShellProps) 
         title={title}
         trailing={
           action ??
-          (pathname === "/today" || pathname === "/suggestions" ? (
+          (showStylist && (
             <div className="flex items-center gap-3">
               <Button variant="tonal" size="sm" onClick={toggleStylist}>
                 <svg
@@ -93,7 +103,7 @@ export function AppShell({ title, children, onRefresh, action }: AppShellProps) 
                 {t(pathname === "/suggestions" ? "challenge.back" : "experience.askStylist")}
               </Button>
             </div>
-          ) : null)
+          ))
         }
       />
 
@@ -107,7 +117,7 @@ export function AppShell({ title, children, onRefresh, action }: AppShellProps) 
           paddingBottom: "calc(4.5rem + env(safe-area-inset-bottom, 0px) + 0.75rem)",
         }}
       >
-        {onRefresh && (pull.distance > 0 || pull.refreshing) ? (
+        {onRefresh && (pull.distance > 0 || pull.refreshing) && (
           <div
             className="pointer-events-none fixed inset-x-0 top-[calc(4rem+env(safe-area-inset-top,0px))] z-40 mx-auto flex w-fit items-center gap-2 rounded-full bg-surface-container-lowest px-4 py-3 text-primary shadow-elevation-2"
             style={{ transform: `translateY(${Math.max(4, pull.distance / 2)}px)` }}
@@ -123,24 +133,14 @@ export function AppShell({ title, children, onRefresh, action }: AppShellProps) 
             >
               ↻
             </span>
-            <span className="md-label-medium">
-              {t(pull.refreshing ? "refresh.refreshing" : pull.ready ? "refresh.release" : "")}
-            </span>
+            <span className="md-label-medium">{pullLabel}</span>
           </div>
-        ) : null}
+        )}
         {children}
-        {onRefresh ? (
+        {onRefresh && (
           <div className="sr-only focus-within:not-sr-only">
             <p role="status" className="md-body-small text-on-surface-variant">
-              {t(
-                pull.refreshing
-                  ? "refresh.refreshing"
-                  : pull.result === "success"
-                    ? "refresh.done"
-                    : pull.result === "error"
-                      ? "refresh.error"
-                      : "",
-              )}
+              {refreshStatus}
             </p>
             <Button
               variant="tonal"
@@ -153,7 +153,7 @@ export function AppShell({ title, children, onRefresh, action }: AppShellProps) 
               {t("refresh.button")}
             </Button>
           </div>
-        ) : null}
+        )}
       </main>
 
       <NavigationBar className="closet-nav" items={destinations} />

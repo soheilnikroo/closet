@@ -2,9 +2,9 @@ import { fitPreferenceSchema } from "@closet/shared";
 import { MANUAL_SEASONS } from "@closet/shared/wardrobe";
 import { View, Text } from "react-native";
 
-import { s } from "../../shared/ui/theme";
-import { Action, Field } from "../../shared/ui/ui";
-import type { PieceEditorSectionProps } from "./piece-editor.types";
+import type { PieceEditorSectionProps } from "@/features/editor/piece-editor.types";
+import { s } from "@/shared/ui/theme";
+import { Action, Field } from "@/shared/ui/ui";
 
 export function EditorAttributes({ state }: PieceEditorSectionProps) {
   const { c, size, setSize, material, setMaterial, guide, seasons, chooseSeason, fit, setFit } =

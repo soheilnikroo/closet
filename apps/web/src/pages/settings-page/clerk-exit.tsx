@@ -1,8 +1,7 @@
 import { useTranslation } from "react-i18next";
 
+import { useClerkExit } from "@/pages/settings-page/use-clerk-exit.js";
 import { Button } from "@/shared/ui";
-
-import { useClerkExit } from "./use-clerk-exit.js";
 
 export function ClerkExit() {
   const { t } = useTranslation();
@@ -12,7 +11,7 @@ export function ClerkExit() {
       <Button disabled={busy} variant="text" onClick={signOut}>
         {t("welcomeAuth.leave")}
       </Button>
-      {error ? <p role="alert">{t("common.error")}</p> : null}
+      {error && <p role="alert">{t("common.error")}</p>}
     </>
   );
 }

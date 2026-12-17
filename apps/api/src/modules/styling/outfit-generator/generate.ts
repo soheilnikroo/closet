@@ -25,23 +25,15 @@ export function generateOutfitCandidates(input: GeneratorInput): OutfitCandidate
   }
 
   const needsOuterwear = Boolean(input.weather && input.weather.feelsLike <= 14);
+  const outerOptions =
+    needsOuterwear && outerwear.length > 0 ? outerwear : [undefined, ...outerwear.slice(0, 2)];
+  const accessoryOptions = [undefined, ...accessories.slice(0, 2)];
   const candidates: OutfitCandidate[] = [];
 
   for (const top of [...tops, ...onePieces]) {
     for (const bottom of top.slot === "one_piece" ? [undefined] : bottoms) {
       for (const shoe of shoes) {
-        const outerOptions: Array<ClothingItem | undefined> = needsOuterwear
-          ? outerwear.length > 0
-            ? outerwear
-            : [undefined]
-          : [undefined, ...outerwear.slice(0, 2)];
-
         for (const outer of outerOptions) {
-          const accessoryOptions: Array<ClothingItem | undefined> = [
-            undefined,
-            ...accessories.slice(0, 2),
-          ];
-
           for (const accessory of accessoryOptions) {
             const ids = [top.id, bottom?.id, shoe.id, outer?.id, accessory?.id].filter(
               (id): id is string => Boolean(id),

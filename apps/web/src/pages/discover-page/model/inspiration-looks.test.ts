@@ -1,7 +1,7 @@
 import type { Product } from "@closet/shared";
 import { describe, expect, it } from "vitest";
 
-import { buildInspirationLooks } from "./inspiration-looks.js";
+import { buildInspirationLooks } from "@/pages/discover-page/model/inspiration-looks.js";
 const piece = (id: string, categorySlug: string): Product => ({
   id,
   categorySlug,

@@ -1,10 +1,9 @@
 import { useTranslation } from "react-i18next";
 import { NavLink } from "react-router";
 
+import type { AuthWelcomeProps } from "@/features/auth-welcome/auth-welcome.types.js";
 import { LocaleSwitcher } from "@/features/locale-switcher";
 import { ClosetBrand } from "@/shared/ui/closet-brand.js";
-
-import type { AuthWelcomeProps } from "./auth-welcome.types.js";
 
 export function AuthWelcome({ signup, children }: AuthWelcomeProps) {
   const { t } = useTranslation();
@@ -28,4 +27,4 @@ export function AuthWelcome({ signup, children }: AuthWelcomeProps) {
   );
 }
 
-export { DemoWelcome } from "./demo-welcome.js";
+export { DemoWelcome } from "@/features/auth-welcome/demo-welcome.js";

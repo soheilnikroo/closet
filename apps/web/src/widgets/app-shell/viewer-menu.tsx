@@ -1,7 +1,7 @@
 import { useTranslation } from "react-i18next";
 import { NavLink } from "react-router";
 
-import type { ViewerMenuProps } from "./viewer-menu.types.js";
+import type { ViewerMenuProps } from "@/widgets/app-shell/viewer-menu.types.js";
 export function ViewerMenu({ destinations, pathname }: ViewerMenuProps) {
   const { t } = useTranslation();
   return (

@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
+import { createApiClient } from "@/shared/lib/api-client/create-api-client.js";
 import {
   clearSnapshots,
   readSnapshot,
@@ -8,8 +9,6 @@ import {
   writeSnapshot,
 } from "@/shared/lib/offline/snapshot-cache.js";
 import { createMockApiClient } from "@/shared/testing/mock-api.js";
-
-import { createApiClient } from "./create-api-client.js";
 const account = "offline-test";
 const scope = snapshotScope("", account);
 const fixture = createMockApiClient();

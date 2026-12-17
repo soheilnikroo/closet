@@ -3,8 +3,7 @@ import { useEffect, useRef, useState } from "react";
 
 import { completeStuckSignUp } from "@/features/auth-gate/complete-stuck-signup.js";
 import { isSatisfiedIncompleteSignUp } from "@/features/auth-gate/is-satisfied-incomplete-signup.js";
-
-import type { SignUpContinueGuardProps } from "./sign-up-continue-guard.types.js";
+import type { SignUpContinueGuardProps } from "@/pages/sign-up-page/sign-up-continue-guard.types.js";
 
 export function useSignUpContinueGuard({ fallbackRedirectUrl }: SignUpContinueGuardProps) {
   const { isLoaded, signUp } = useSignUp();

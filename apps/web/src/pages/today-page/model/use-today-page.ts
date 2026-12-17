@@ -3,11 +3,10 @@ import type { Occasion, Recommendation, TodayResponse } from "@closet/shared";
 import { useEffect, useRef, useState, useTransition } from "react";
 import { useTranslation } from "react-i18next";
 
+import type { Celebration, PendingBatch } from "@/pages/today-page/model/use-today-page.types.js";
 import type { TodayViewMode } from "@/pages/today-page/today-page.types.js";
 import { useApiClient } from "@/shared/hooks";
 import type { CelebrationKind } from "@/shared/ui";
-
-import type { Celebration, PendingBatch } from "./use-today-page.types.js";
 
 export function useTodayPage() {
   const { t, i18n } = useTranslation();
@@ -17,7 +16,10 @@ export function useTodayPage() {
       api
         .cached("/v1/users/me", (payload) => meResponseSchema.parse(payload))
         ?.user.displayName?.trim() ?? "";
-    return name.toLowerCase() === "my closet" ? "" : (name.split(/\s+/)[0] ?? "");
+    if (name.toLowerCase() === "my closet") {
+      return "";
+    }
+    return name.split(/\s+/)[0] ?? "";
   });
   const [data, setData] = useState<TodayResponse | null>(
     () => api.cached("/v1/styling/today", (payload) => todayResponseSchema.parse(payload)) ?? null,
@@ -131,11 +133,12 @@ export function useTodayPage() {
         occasionSlug: selectedOccasion ?? undefined,
       })
       .then((result) => {
-        setData((current) =>
-          current && current.primary?.id === id
-            ? { ...current, alternatives: [result.primary, ...result.alternatives] }
-            : current,
-        );
+        setData((current) => {
+          if (current && current.primary?.id === id) {
+            return { ...current, alternatives: [result.primary, ...result.alternatives] };
+          }
+          return current;
+        });
         return true;
       })
       .catch(() => {
@@ -151,9 +154,10 @@ export function useTodayPage() {
   function advance() {
     setData((current) => {
       const next = current?.alternatives[0];
-      return current && next
-        ? { ...current, primary: next, alternatives: current.alternatives.slice(1) }
-        : current;
+      if (current && next) {
+        return { ...current, primary: next, alternatives: current.alternatives.slice(1) };
+      }
+      return current;
     });
     // Once the last card becomes visible, prepare just one batch behind it.
     const next = data?.alternatives[0];
@@ -200,14 +204,16 @@ export function useTodayPage() {
 
   const primary = data?.primary ?? null;
   const weather = data?.weather ?? null;
-  const viewMode: TodayViewMode =
-    !data && !error
-      ? "loading"
-      : data?.message
-        ? "message"
-        : !isPending && !primary
-          ? "empty"
-          : "outfit";
+  let viewMode: TodayViewMode;
+  if (!data && !error) {
+    viewMode = "loading";
+  } else if (data?.message) {
+    viewMode = "message";
+  } else if (!isPending && !primary) {
+    viewMode = "empty";
+  } else {
+    viewMode = "outfit";
+  }
 
   return {
     t,

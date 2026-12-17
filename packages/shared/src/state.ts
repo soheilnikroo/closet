@@ -1,4 +1,4 @@
-import type { ApiClient } from "./client.js";
+import type { ApiClient } from "@/client.js";
 import {
   clothingCategoriesResponseSchema,
   clothingItemsResponseSchema,
@@ -7,8 +7,8 @@ import {
   styleProfileResponseSchema,
   shopOffersResponseSchema,
   type ShopCategory,
-} from "./index.js";
-import type { ClosetSearch, ClosetState } from "./state.types.js";
+} from "@/index.js";
+import type { ClosetSearch, ClosetState } from "@/state.types.js";
 
 export function createClosetState(set: (change: Partial<ClosetSearch>) => void): ClosetState {
   return {
@@ -64,7 +64,7 @@ export function offersQuery(api: ApiClient, category: ShopCategory) {
   };
 }
 
-export type { ClosetState } from "./state.types.js";
+export type { ClosetState } from "@/state.types.js";
 
 export function itemsQuery(api: ApiClient) {
   return {

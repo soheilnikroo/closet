@@ -12,16 +12,15 @@ import {
 import { categoryAudience } from "@/infrastructure/database/seeds/clothing-categories.js";
 import { mapClothingItem } from "@/modules/wardrobe/clothing-mapper.js";
 import { SAMPLE_CATALOG_ITEMS } from "@/modules/wardrobe/sample-catalog.js";
+import type { WardrobeService } from "@/modules/wardrobe/wardrobe-service.types.js";
+import type { WardrobeServiceDeps } from "@/modules/wardrobe/wardrobe-service.types.js";
+import { mapMedia, attachPhoto } from "@/modules/wardrobe/wardrobe-service.utils.js";
 import {
   mediaNotReady,
   mediaProcessingFailed,
   notFound,
   validationError,
 } from "@/shared/errors/index.js";
-
-import type { WardrobeService } from "./wardrobe-service.types.js";
-import type { WardrobeServiceDeps } from "./wardrobe-service.types.js";
-import { mapMedia, attachPhoto } from "./wardrobe-service.utils.js";
 
 export function createWardrobeService(deps: WardrobeServiceDeps): WardrobeService {
   const { db, storage, queue, ai } = deps;
@@ -360,11 +359,7 @@ export function createWardrobeService(deps: WardrobeServiceDeps): WardrobeServic
 
     async uploadMedia(userId, file) {
       const id = crypto.randomUUID();
-      const extension = file.mimeType.includes("png")
-        ? "png"
-        : file.mimeType.includes("webp")
-          ? "webp"
-          : "jpg";
+      const extension = photoExtension(file.mimeType);
       const storageKey = `${userId}/${id}.${extension}`;
       await storage.putObject(storageKey, file.bytes, file.mimeType);
 
@@ -557,4 +552,14 @@ export function createWardrobeService(deps: WardrobeServiceDeps): WardrobeServic
   };
 }
 
-export type { WardrobeService } from "./wardrobe-service.types.js";
+export type { WardrobeService } from "@/modules/wardrobe/wardrobe-service.types.js";
+
+function photoExtension(mimeType: string) {
+  if (mimeType.includes("png")) {
+    return "png";
+  }
+  if (mimeType.includes("webp")) {
+    return "webp";
+  }
+  return "jpg";
+}

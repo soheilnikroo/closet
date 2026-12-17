@@ -1,8 +1,7 @@
+import type { InspirationLooksProps } from "@/pages/discover-page/ui/inspiration-looks.types.js";
+import { LookShop } from "@/pages/discover-page/ui/look-shop.js";
+import { useInspirationLooks } from "@/pages/discover-page/ui/use-inspiration-looks.js";
 import { BottomSheet, Button } from "@/shared/ui";
-
-import type { InspirationLooksProps } from "./inspiration-looks.types.js";
-import { LookShop } from "./look-shop.js";
-import { useInspirationLooks } from "./use-inspiration-looks.js";
 
 export function InspirationLooks(props: InspirationLooksProps) {
   const { query } = props;
@@ -44,8 +43,8 @@ export function InspirationLooks(props: InspirationLooksProps) {
       <p role="alert" className="text-error empty:hidden">
         {error}
       </p>
-      {query && !visible.length ? <p role="status">{t("studio.empty")}</p> : null}
-      {!query && onlySaved && !visible.length ? <p>{t("experience.noSaved")}</p> : null}
+      {query && !visible.length && <p role="status">{t("studio.empty")}</p>}
+      {!query && onlySaved && !visible.length && <p>{t("experience.noSaved")}</p>}
       <div className="inspiration-grid">
         {visible.map((look) => (
           <article className="inspiration-card relative" key={look.id}>
@@ -101,7 +100,7 @@ export function InspirationLooks(props: InspirationLooksProps) {
           </article>
         ))}
       </div>
-      {selected ? (
+      {selected && (
         <BottomSheet open title={t("inspiration.details")} onClose={() => setSelectedId(null)}>
           <LookShop pieces={selected.pieces} />
           <Button
@@ -116,7 +115,7 @@ export function InspirationLooks(props: InspirationLooksProps) {
             {t("inspiration.tryMine")}
           </Button>
         </BottomSheet>
-      ) : null}
+      )}
     </section>
   );
 }

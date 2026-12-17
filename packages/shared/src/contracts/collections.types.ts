@@ -7,7 +7,7 @@ import type {
   collectionSchema,
   collectionDetailSchema,
   manualOutfitSchema,
-} from "./collections.js";
+} from "@/contracts/collections.js";
 
 export type OutfitCollection = z.infer<typeof collectionSchema>;
 

@@ -1,8 +1,7 @@
 import { z } from "zod";
 
+import { mapWeatherCode } from "@/infrastructure/weather/open-meteo.utils.js";
 import type { WeatherClient, WeatherFetchResult } from "@/infrastructure/weather/types.js";
-
-import { mapWeatherCode } from "./open-meteo.utils.js";
 
 const openMeteoResponseSchema = z.object({
   current: z

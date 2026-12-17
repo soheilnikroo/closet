@@ -28,7 +28,7 @@ export function Fab({
       {...props}
     >
       <span className="relative z-10 text-base font-medium tracking-tight">{children}</span>
-      {extended ? <span className="md-label-large relative z-10">{label}</span> : null}
+      {extended && <span className="md-label-large relative z-10">{label}</span>}
     </motion.button>
   );
 }

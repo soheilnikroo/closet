@@ -1,6 +1,6 @@
 import type { Config } from "@react-router/dev/config";
 
-import { rebuildPwaServiceWorker } from "./scripts/fix-pwa-precache.mjs";
+import { rebuildPwaServiceWorker } from "#config/scripts/fix-pwa-precache.mjs";
 
 export default {
   ssr: false,

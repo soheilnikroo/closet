@@ -3,7 +3,7 @@ import type {
   clothingCategoriesTable,
   clothingItemsTable,
   mediaAssetsTable,
-} from "./wardrobe.js";
+} from "@/infrastructure/database/schema/wardrobe.js";
 
 export type WardrobeRow = typeof wardrobesTable.$inferSelect;
 

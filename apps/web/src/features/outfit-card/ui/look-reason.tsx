@@ -2,7 +2,7 @@ import { lookExplanation } from "@closet/shared/wardrobe";
 import { useEffect, useId, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 
-import type { LookReasonProps } from "./look-reason.types.js";
+import type { LookReasonProps } from "@/features/outfit-card/ui/look-reason.types.js";
 
 export function LookReason({ look, disabled }: LookReasonProps) {
   const [open, setOpen] = useState(false);
@@ -64,11 +64,11 @@ export function LookReason({ look, disabled }: LookReasonProps) {
           <path d="m5 12 5-5 5 5" />
         </svg>
       </button>
-      {open && !disabled ? (
+      {open && !disabled && (
         <p dir="auto" role="status" id={id}>
           {lookExplanation(look, i18n.language)}
         </p>
-      ) : null}
+      )}
     </div>
   );
 }

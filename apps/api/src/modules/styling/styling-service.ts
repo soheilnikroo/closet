@@ -24,11 +24,13 @@ import {
   outfitSignature,
   type OutfitCandidate,
 } from "@/modules/styling/outfit-generator/index.js";
+import type { StylingService } from "@/modules/styling/styling-service.types.js";
+import type { StylingServiceDeps } from "@/modules/styling/styling-service.types.js";
+import {
+  missingClothesMessage,
+  templateExplanation,
+} from "@/modules/styling/styling-service.utils.js";
 import { HttpError, notFound, wardrobeTooLimited } from "@/shared/errors/index.js";
-
-import type { StylingService } from "./styling-service.types.js";
-import type { StylingServiceDeps } from "./styling-service.types.js";
-import { missingClothesMessage, templateExplanation } from "./styling-service.utils.js";
 
 export function createStylingService(deps: StylingServiceDeps): StylingService {
   const { db, wardrobeService, profileService, weatherService, ai } = deps;
@@ -382,12 +384,8 @@ export function createStylingService(deps: StylingServiceDeps): StylingService {
     },
 
     createRecommendations(userId, input) {
-      const type = input.regenerate
-        ? "daily"
-        : input.occasionId || input.occasionSlug
-          ? "occasion"
-          : "daily";
-      return buildRecommendations(userId, input, type === "occasion" ? "occasion" : "daily");
+      const byOccasion = !input.regenerate && (input.occasionId || input.occasionSlug);
+      return buildRecommendations(userId, input, byOccasion ? "occasion" : "daily");
     },
 
     async submitFeedback(userId, recommendationId, input) {
@@ -517,7 +515,10 @@ export function createStylingService(deps: StylingServiceDeps): StylingService {
           "chat",
           intent.preferredStyles.flatMap((style) => {
             const parsed = styleTagSchema.safeParse(style);
-            return parsed.success ? [parsed.data] : [];
+            if (parsed.success) {
+              return [parsed.data];
+            }
+            return [];
           }),
         );
         recommendations = [built.primary, ...built.alternatives].slice(0, 2);
@@ -528,14 +529,18 @@ export function createStylingService(deps: StylingServiceDeps): StylingService {
         recommendations = [];
       }
 
-      const reply =
-        recommendations.length > 0
-          ? locale === "fa-IR"
-            ? `بر اساس کمد شما، این ترکیب‌ها را پیشنهاد می‌کنم.`
-            : `Based on your wardrobe, here are combinations that fit your request.`
-          : locale === "fa-IR"
-            ? `هنوز لباس کافی برای این درخواست ندارید. یک لباس یک‌تکه یا یک بالاپوش و شلوار را با کفش امتحان کنید.`
-            : `Your wardrobe is still too limited for that request. Try a one-piece or a top and bottom with shoes.`;
+      let reply: string;
+      if (recommendations.length > 0) {
+        if (locale === "fa-IR") {
+          reply = `بر اساس کمد شما، این ترکیب‌ها را پیشنهاد می‌کنم.`;
+        } else {
+          reply = `Based on your wardrobe, here are combinations that fit your request.`;
+        }
+      } else if (locale === "fa-IR") {
+        reply = `هنوز لباس کافی برای این درخواست ندارید. یک لباس یک‌تکه یا یک بالاپوش و شلوار را با کفش امتحان کنید.`;
+      } else {
+        reply = `Your wardrobe is still too limited for that request. Try a one-piece or a top and bottom with shoes.`;
+      }
 
       return {
         reply,
@@ -551,4 +556,4 @@ export function createStylingService(deps: StylingServiceDeps): StylingService {
   };
 }
 
-export type { StylingService } from "./styling-service.types.js";
+export type { StylingService } from "@/modules/styling/styling-service.types.js";

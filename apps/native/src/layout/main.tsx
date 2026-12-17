@@ -1,15 +1,15 @@
 import { Stack } from "expo-router";
 import { ActivityIndicator, Pressable, Text, View } from "react-native";
 
-import { Profile } from "../features/account/profile";
-import { PieceEditor } from "../features/editor/piece-editor";
-import { GarmentSheet } from "../shared/ui/garment-sheet";
-import { green, paper, s } from "../shared/ui/theme";
-import { Action } from "../shared/ui/ui";
-import { useReduceMotion } from "../shared/ui/use-reduce-motion";
-import type { MainProps } from "./main.types";
-import { ScreenContext } from "./screen-context";
-import { useMain } from "./use-main";
+import { Profile } from "@/features/account/profile";
+import { PieceEditor } from "@/features/editor/piece-editor";
+import type { MainProps } from "@/layout/main.types";
+import { ScreenContext } from "@/layout/screen-context";
+import { useMain } from "@/layout/use-main";
+import { GarmentSheet } from "@/shared/ui/garment-sheet";
+import { green, paper, s } from "@/shared/ui/theme";
+import { Action } from "@/shared/ui/ui";
+import { useReduceMotion } from "@/shared/ui/use-reduce-motion";
 
 export function Main(props: MainProps) {
   const state = useMain(props);
@@ -40,40 +40,38 @@ export function Main(props: MainProps) {
   if (!data) {
     return (
       <View style={[s.body, { flex: 1, justifyContent: "center" }]}>
-        {error ? (
+        {error && (
           <>
             <Text accessibilityRole="alert">{error}</Text>
             <Action label={c.experience.retry} press={() => setRetry(retry + 1)} />
             <Action label={fa ? "خروج" : "Sign out"} tone="plain" press={logout} />
           </>
-        ) : (
-          <ActivityIndicator color={green} />
         )}
+        {!error && <ActivityIndicator color={green} />}
       </View>
     );
   }
 
   return (
     <View style={s.page}>
-      {offline ? (
+      {offline && (
         <Text
           accessibilityRole="alert"
           style={[s.label, { backgroundColor: "#fff0d4", padding: 10 }]}
         >
           {c.pwa.offlineBrowsing}
         </Text>
-      ) : null}
-      {error ? (
+      )}
+      {error && (
         <Pressable onPress={() => setError("")}>
           <Text accessibilityRole="alert" style={[s.label, { color: "#a12e21", padding: 10 }]}>
             {error}
           </Text>
         </Pressable>
-      ) : null}
+      )}
 
-      {setup ? (
-        <Profile setup name={name} setName={setName} run={run} done={setupDone} />
-      ) : (
+      {setup && <Profile setup name={name} setName={setName} run={run} done={setupDone} />}
+      {!setup && (
         <ScreenContext value={{ ...state, data }}>
           <Stack
             screenOptions={{
@@ -84,22 +82,22 @@ export function Main(props: MainProps) {
           />
         </ScreenContext>
       )}
-      {editor ? (
+      {editor && (
         <PieceEditor
           item={editor === "new" ? undefined : editor}
           categories={data.categories}
           close={() => setEditor(null)}
           saved={editorSaved}
         />
-      ) : null}
-      {inspect && look ? (
+      )}
+      {inspect && look && (
         <GarmentSheet
           item={inspect}
           close={() => setInspect(null)}
           actionLabel={c.deck.swap}
           onAction={swap}
         />
-      ) : null}
+      )}
     </View>
   );
 }

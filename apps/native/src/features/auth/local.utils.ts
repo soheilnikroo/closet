@@ -1,4 +1,4 @@
-import type { Profile } from "./local.types";
+import type { Profile } from "@/features/auth/local.types";
 
 function isProfile(value: unknown): value is Profile {
   return (

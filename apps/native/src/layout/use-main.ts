@@ -6,10 +6,10 @@ import { useQueryClient } from "@tanstack/react-query";
 import { useRouter } from "expo-router";
 import { useCallback, useEffect, useRef, useState } from "react";
 
-import { useSession } from "../shared/session/session";
-import type { MainProps } from "./main.types";
-import type { WorkspaceData } from "./use-main.types";
-import type { Page, Run } from "./workspace.types";
+import type { MainProps } from "@/layout/main.types";
+import type { WorkspaceData } from "@/layout/use-main.types";
+import type { Page, Run } from "@/layout/workspace.types";
+import { useSession } from "@/shared/session/session";
 
 export function useMain({ local, demo }: MainProps) {
   const { store, api, session, c, lang, offline, fa } = useSession();

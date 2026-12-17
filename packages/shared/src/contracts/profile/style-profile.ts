@@ -36,4 +36,4 @@ export type {
   StyleProfile,
   UpdateStyleProfileRequest,
   StyleProfileResponse,
-} from "./style-profile.types.js";
+} from "@/contracts/profile/style-profile.types.js";

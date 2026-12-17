@@ -1,6 +1,6 @@
-import { useScreen } from "../../layout/screen-context";
-import { ScreenFrame } from "../../layout/screen-frame";
-import { Profile } from "./profile";
+import { Profile } from "@/features/account/profile";
+import { useScreen } from "@/layout/screen-context";
+import { ScreenFrame } from "@/layout/screen-frame";
 export function ProfileScreen() {
   const { name, setName, run, profileSaved } = useScreen();
   return (

@@ -2,23 +2,25 @@ import { type ClothingItem, type WeatherSnapshot } from "@closet/shared";
 
 import { type OutfitCandidate } from "@/modules/styling/outfit-generator/index.js";
 
+const garmentLabels = {
+  "fa-IR": {
+    top: "یک بالاتنه مثل پیراهن یا تی‌شرت",
+    bottom: "یک پایین‌تنه مثل شلوار یا دامن",
+    shoes: "یک جفت کفش",
+  },
+  "en-GB": {
+    top: "a top (shirt or T-shirt)",
+    bottom: "a bottom (trousers, jeans or a skirt)",
+    shoes: "a pair of shoes",
+  },
+};
+
 export function missingClothesMessage(
   items: ClothingItem[],
   locale: "en-GB" | "fa-IR",
 ): string | null {
   const slots = new Set(items.filter((item) => item.status === "active").map((item) => item.slot));
-  const labels =
-    locale === "fa-IR"
-      ? {
-          top: "یک بالاتنه مثل پیراهن یا تی‌شرت",
-          bottom: "یک پایین‌تنه مثل شلوار یا دامن",
-          shoes: "یک جفت کفش",
-        }
-      : {
-          top: "a top (shirt or T-shirt)",
-          bottom: "a bottom (trousers, jeans or a skirt)",
-          shoes: "a pair of shoes",
-        };
+  const labels = garmentLabels[locale];
   if (!slots.has("one_piece") && !slots.has("top") && !slots.has("bottom")) {
     const shoes = slots.has("shoes");
     if (locale === "fa-IR") {
@@ -32,9 +34,10 @@ export function missingClothesMessage(
   if (!missing.length) {
     return null;
   }
-  return locale === "fa-IR"
-    ? `برای پیشنهاد یک ست کامل، ${missing.join(" و ")} به کمدت اضافه کن.`
-    : `Add ${missing.join(" and ")} to your closet so we can put together an outfit.`;
+  if (locale === "fa-IR") {
+    return `برای پیشنهاد یک ست کامل، ${missing.join(" و ")} به کمدت اضافه کن.`;
+  }
+  return `Add ${missing.join(" and ")} to your closet so we can put together an outfit.`;
 }
 
 export function templateExplanation(

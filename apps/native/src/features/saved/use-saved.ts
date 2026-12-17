@@ -1,8 +1,8 @@
 import type { ClothingItem, OutfitCollection, Recommendation } from "@closet/shared";
 import { useState } from "react";
 
-import { useSession } from "../../shared/session/session";
-import type { SavedProps } from "./saved.types";
+import type { SavedProps } from "@/features/saved/saved.types";
+import { useSession } from "@/shared/session/session";
 
 export function useSaved({ collections, refresh }: SavedProps) {
   const { c, api, lang, offline } = useSession();

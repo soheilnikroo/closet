@@ -1,1 +1,1 @@
-export { ClosetScreen as default } from "../features/closet/closet-screen";
+export { ClosetScreen as default } from "@/features/closet/closet-screen";

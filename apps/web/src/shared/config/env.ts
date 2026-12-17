@@ -1,6 +1,6 @@
 import { z } from "zod";
 
-import type { WebEnv } from "./env.types.js";
+import type { WebEnv } from "@/shared/config/env.types.js";
 
 export const webEnvSchema = z.object({
   VITE_CLERK_PUBLISHABLE_KEY: z.string().min(1),
@@ -26,7 +26,10 @@ export function getWebEnv(source: Record<string, string | undefined> = import.me
 
 export function getOptionalClerkPublishableKey(): string | null {
   const value = import.meta.env["VITE_CLERK_PUBLISHABLE_KEY"];
-  return typeof value === "string" && value.length > 0 ? value : null;
+  if (typeof value === "string" && value.length > 0) {
+    return value;
+  }
+  return null;
 }
 
 /**
@@ -41,4 +44,4 @@ export function getApiBaseUrl(): string {
   return "";
 }
 
-export type { WebEnv } from "./env.types.js";
+export type { WebEnv } from "@/shared/config/env.types.js";

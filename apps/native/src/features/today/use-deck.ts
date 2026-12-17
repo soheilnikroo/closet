@@ -12,9 +12,9 @@ import {
 } from "react-native-reanimated";
 import { scheduleOnRN } from "react-native-worklets";
 
-import { useSession } from "../../shared/session/session";
-import { useReduceMotion } from "../../shared/ui/use-reduce-motion";
-import type { DeckDecision, DeckProps } from "./deck.types";
+import type { DeckDecision, DeckProps } from "@/features/today/deck.types";
+import { useSession } from "@/shared/session/session";
+import { useReduceMotion } from "@/shared/ui/use-reduce-motion";
 
 export function useDeck({ look, disabled, advance }: DeckProps) {
   const { c, lang } = useSession();

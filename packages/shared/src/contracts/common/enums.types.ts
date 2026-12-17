@@ -14,7 +14,7 @@ import type {
   recommendationTypeSchema,
   aiJobTypeSchema,
   aiJobStatusSchema,
-} from "./enums.js";
+} from "@/contracts/common/enums.js";
 
 export type StyleTag = z.infer<typeof styleTagSchema>;
 

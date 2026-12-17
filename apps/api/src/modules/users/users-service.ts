@@ -2,8 +2,7 @@ import { eq } from "drizzle-orm";
 
 import { usersTable, type Database } from "@/infrastructure/database/index.js";
 import { mapUserRowToUser } from "@/modules/users/user-mapper.js";
-
-import type { UsersService } from "./users-service.types.js";
+import type { UsersService } from "@/modules/users/users-service.types.js";
 
 export function createUsersService(db: Database): UsersService {
   return {
@@ -15,7 +14,10 @@ export function createUsersService(db: Database): UsersService {
         .limit(1);
 
       const row = rows[0];
-      return row ? mapUserRowToUser(row) : null;
+      if (row) {
+        return mapUserRowToUser(row);
+      }
+      return null;
     },
 
     async upsertFromClerk(input) {
@@ -79,4 +81,4 @@ export function createUsersService(db: Database): UsersService {
   };
 }
 
-export type { UpsertUserInput, UsersService } from "./users-service.types.js";
+export type { UpsertUserInput, UsersService } from "@/modules/users/users-service.types.js";

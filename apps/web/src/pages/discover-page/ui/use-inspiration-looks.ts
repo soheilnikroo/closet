@@ -4,10 +4,9 @@ import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router";
 
 import { buildInspirationLooks } from "@/pages/discover-page/model/inspiration-looks.js";
-
-import { matchesCatalog } from "../model/matches-catalog.js";
-import type { InspirationLooksProps } from "./inspiration-looks.types.js";
-import { useSavedIdeas } from "./use-saved-ideas.js";
+import { matchesCatalog } from "@/pages/discover-page/model/matches-catalog.js";
+import type { InspirationLooksProps } from "@/pages/discover-page/ui/inspiration-looks.types.js";
+import { useSavedIdeas } from "@/pages/discover-page/ui/use-saved-ideas.js";
 
 export function useInspirationLooks({ products, query }: InspirationLooksProps) {
   const { t, i18n } = useTranslation();

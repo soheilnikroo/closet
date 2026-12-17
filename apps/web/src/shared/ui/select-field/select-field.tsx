@@ -1,5 +1,5 @@
-import type { SelectFieldProps } from "./select-field.types.js";
-import { useSelectField } from "./use-select-field.js";
+import type { SelectFieldProps } from "@/shared/ui/select-field/select-field.types.js";
+import { useSelectField } from "@/shared/ui/select-field/use-select-field.js";
 
 /** Select-only combobox. Options stay in the scroll flow so sheets cannot clip a popup. */
 export function SelectField(props: SelectFieldProps) {

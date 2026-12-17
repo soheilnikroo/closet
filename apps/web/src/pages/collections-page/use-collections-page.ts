@@ -43,19 +43,21 @@ export function useCollectionsPage() {
       : undefined;
     setOutfits(saved?.outfits ?? null);
     setSelected(saved?.collection ?? null);
-    const request = collectionId
-      ? api.getCollection(collectionId).then((result) => {
-          if (active) {
-            setSelected(result.collection);
-            setOutfits(result.outfits);
-          }
-        })
-      : api.listCollections().then((result) => {
-          if (active) {
-            setCollections(result.collections);
-          }
-        });
-    void request.catch(() => {
+    async function load() {
+      if (collectionId) {
+        const result = await api.getCollection(collectionId);
+        if (active) {
+          setSelected(result.collection);
+          setOutfits(result.outfits);
+        }
+        return;
+      }
+      const result = await api.listCollections();
+      if (active) {
+        setCollections(result.collections);
+      }
+    }
+    void load().catch(() => {
       if (active) {
         setError(t("common.error"));
       }

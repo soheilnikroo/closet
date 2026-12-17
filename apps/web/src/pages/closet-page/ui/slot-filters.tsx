@@ -2,10 +2,9 @@ import { useState } from "react";
 import { useTranslation } from "react-i18next";
 
 import { CLOSET_SLOTS, MANUAL_SEASONS } from "@/pages/closet-page/closet-page.constants.js";
+import type { SlotFiltersProps, Filters } from "@/pages/closet-page/ui/slot-filters.types.js";
 import { clothingColor } from "@/shared/lib/clothing-color.js";
 import { BottomSheet, Button } from "@/shared/ui";
-
-import type { SlotFiltersProps, Filters } from "./slot-filters.types.js";
 
 export function SlotFilters({ items, filters, onApply }: SlotFiltersProps) {
   const { t, i18n } = useTranslation();
@@ -33,7 +32,7 @@ export function SlotFilters({ items, filters, onApply }: SlotFiltersProps) {
                 setDraft({ ...draft, [key]: draft?.[key] === value ? undefined : value })
               }
             >
-              {key === "color" ? <i style={{ backgroundColor: clothingColor(value) }} /> : null}
+              {key === "color" && <i style={{ backgroundColor: clothingColor(value) }} />}
               <bdi>{name(value)}</bdi>
             </button>
           ))}
@@ -56,7 +55,7 @@ export function SlotFilters({ items, filters, onApply }: SlotFiltersProps) {
           <circle cx="16" cy="17" r="2" />
         </svg>
         {t("studio.filters")}
-        {active ? " · " + active.toLocaleString(i18n.language) : null}
+        {active > 0 && " · " + active.toLocaleString(i18n.language)}
       </button>
       <BottomSheet title={t("studio.filters")} open={!!draft} onClose={() => setDraft(null)}>
         <div className="closet-facets">

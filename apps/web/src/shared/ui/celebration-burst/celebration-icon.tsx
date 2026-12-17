@@ -6,7 +6,7 @@ import type { CelebrationIconProps } from "@/shared/ui/celebration-burst/celebra
 export function CelebrationIcon({ isLike }: CelebrationIconProps) {
   return (
     <svg viewBox="0 0 48 48" className="size-11" aria-hidden>
-      {isLike ? (
+      {isLike && (
         <motion.path
           d="M24 38s-12-7.5-12-16a7 7 0 0 1 12-4 7 7 0 0 1 12 4c0 8.5-12 16-12 16Z"
           fill="var(--md-sys-color-primary)"
@@ -15,7 +15,8 @@ export function CelebrationIcon({ isLike }: CelebrationIconProps) {
           transition={softSpring}
           style={{ transformOrigin: "24px 24px" }}
         />
-      ) : (
+      )}
+      {!isLike && (
         <motion.path
           d="M14 25.5 21 32.5 34 16.5"
           fill="none"

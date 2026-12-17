@@ -8,8 +8,7 @@ import {
   SSO_CALLBACK_TIMEOUT_MS,
 } from "@/features/auth-gate/sso-callback-panel.constants.js";
 import type { SsoCallbackPanelProps } from "@/features/auth-gate/sso-callback-panel.types.js";
-
-import { runRedirectCallback } from "./sso-callback-panel.utils.js";
+import { runRedirectCallback } from "@/features/auth-gate/sso-callback-panel.utils.js";
 
 export function useSsoCallbackPanel({ fallbackRedirectUrl }: SsoCallbackPanelProps) {
   const { t } = useTranslation();

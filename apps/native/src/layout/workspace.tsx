@@ -1,11 +1,11 @@
 import { QueryClientProvider } from "@tanstack/react-query";
 import { SafeAreaView } from "react-native-safe-area-context";
 
-import { SessionContext } from "../shared/session/session";
-import { s } from "../shared/ui/theme";
-import { Main } from "./main";
-import { useWorkspace } from "./use-workspace";
-import type { WorkspaceProps } from "./workspace.types";
+import { Main } from "@/layout/main";
+import { useWorkspace } from "@/layout/use-workspace";
+import type { WorkspaceProps } from "@/layout/workspace.types";
+import { SessionContext } from "@/shared/session/session";
+import { s } from "@/shared/ui/theme";
 
 export function Workspace(props: WorkspaceProps) {
   const { local, demo } = props;
@@ -21,4 +21,4 @@ export function Workspace(props: WorkspaceProps) {
     </QueryClientProvider>
   );
 }
-export type { Run } from "./workspace.types";
+export type { Run } from "@/layout/workspace.types";

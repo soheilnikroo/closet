@@ -1,10 +1,10 @@
 import { ActivityIndicator, Text, View } from "react-native";
 
-import { green, s } from "../shared/ui/theme";
-import { Action, Sheet } from "../shared/ui/ui";
-import { useScreen } from "./screen-context";
-import type { ScreenFrameProps } from "./screen-context.types";
-import { WorkspaceTabs } from "./workspace-tabs";
+import { useScreen } from "@/layout/screen-context";
+import type { ScreenFrameProps } from "@/layout/screen-context.types";
+import { WorkspaceTabs } from "@/layout/workspace-tabs";
+import { green, s } from "@/shared/ui/theme";
+import { Action, Sheet } from "@/shared/ui/ui";
 
 export function ScreenFrame({ page, children }: ScreenFrameProps) {
   const { c, look, navigate, tabs, setMenu, menu, offline, busy, setEditor, advance, toast } =
@@ -12,27 +12,25 @@ export function ScreenFrame({ page, children }: ScreenFrameProps) {
   const deck = page === "today" && !!look;
   return (
     <View style={s.flex}>
-      {busy && !deck ? <ActivityIndicator color={green} /> : null}
+      {busy && !deck && <ActivityIndicator color={green} />}
       <View style={s.top}>
-        {deck ? (
-          <Action tone="soft" label={c.deck.menu} icon="☰" press={() => setMenu(true)} />
-        ) : null}
+        {deck && <Action tone="soft" label={c.deck.menu} icon="☰" press={() => setMenu(true)} />}
         <Text accessibilityRole="header" style={s.title}>
           {page === "today" ? c.brand : tabs.find(([id]) => id === page)?.[1]}
         </Text>
-        {page === "closet" ? (
+        {page === "closet" && (
           <Action label={c.closet.add} disabled={offline} press={() => setEditor("new")} />
-        ) : null}
-        {deck ? (
+        )}
+        {deck && (
           <Action
             label={c.deck.wear}
             tone="soft"
             disabled={offline || busy}
             press={() => advance("worn")}
           />
-        ) : null}
+        )}
       </View>
-      {toast ? (
+      {toast && (
         <Text
           accessibilityLiveRegion="polite"
           pointerEvents="none"
@@ -52,14 +50,14 @@ export function ScreenFrame({ page, children }: ScreenFrameProps) {
         >
           {toast}
         </Text>
-      ) : null}
+      )}
       {children}
-      {!deck ? <WorkspaceTabs page={page} navigate={navigate} tabs={tabs} /> : null}
-      {menu && deck ? (
+      {!deck && <WorkspaceTabs page={page} navigate={navigate} tabs={tabs} />}
+      {menu && deck && (
         <Sheet title={c.brand} close={() => setMenu(false)}>
           <WorkspaceTabs page={page} navigate={navigate} tabs={tabs} vertical />
         </Sheet>
-      ) : null}
+      )}
     </View>
   );
 }

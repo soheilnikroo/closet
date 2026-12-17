@@ -1,7 +1,7 @@
 import { useTranslation } from "react-i18next";
 
-import { AuthRecoveryCard } from "./auth-recovery-card.js";
-import { useAuthRecovery } from "./use-auth-recovery.js";
+import { AuthRecoveryCard } from "@/features/auth-gate/auth-recovery-card.js";
+import { useAuthRecovery } from "@/features/auth-gate/use-auth-recovery.js";
 
 /**
  * Shown when a prior Google OAuth attempt is stuck. Offers email/password paths

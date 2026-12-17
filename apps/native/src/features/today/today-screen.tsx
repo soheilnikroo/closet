@@ -1,10 +1,10 @@
 import { ScrollView, Text } from "react-native";
 
-import { useScreen } from "../../layout/screen-context";
-import { ScreenFrame } from "../../layout/screen-frame";
-import { s } from "../../shared/ui/theme";
-import { Action } from "../../shared/ui/ui";
-import { Deck } from "./deck";
+import { Deck } from "@/features/today/deck";
+import { useScreen } from "@/layout/screen-context";
+import { ScreenFrame } from "@/layout/screen-frame";
+import { s } from "@/shared/ui/theme";
+import { Action } from "@/shared/ui/ui";
 export function TodayScreen() {
   const {
     c,
@@ -21,7 +21,7 @@ export function TodayScreen() {
   } = useScreen();
   return (
     <ScreenFrame page="today">
-      {look ? (
+      {look && (
         <Deck
           look={look}
           next={data.looks[index + 1]}
@@ -29,16 +29,17 @@ export function TodayScreen() {
           onPick={setInspect}
           advance={advance}
         />
-      ) : (
+      )}
+      {!look && (
         <ScrollView contentContainerStyle={s.body}>
           <Text style={s.h}>{data.looks.length ? c.today.tryAnother : c.today.emptyTitle}</Text>
-          {data.items.length >= 3 ? (
+          {data.items.length >= 3 && (
             <Action disabled={offline} label={c.today.regenerate} press={regenerate} />
-          ) : null}
+          )}
           <Action label={c.closet.add} disabled={offline} press={addFromToday} />
-          {!data.items.length ? (
+          {!data.items.length && (
             <Action disabled={offline} label={c.closet.useSample} tone="soft" press={seed} />
-          ) : null}
+          )}
         </ScrollView>
       )}
     </ScreenFrame>

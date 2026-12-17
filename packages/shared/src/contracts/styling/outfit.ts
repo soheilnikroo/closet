@@ -105,4 +105,4 @@ export type {
   ReplaceItemResponse,
   Occasion,
   OccasionsResponse,
-} from "./outfit.types.js";
+} from "@/contracts/styling/outfit.types.js";

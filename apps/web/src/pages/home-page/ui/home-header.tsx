@@ -23,11 +23,11 @@ export function HomeHeader({ brand, clerkEnabled }: HomeHeaderProps) {
       </motion.p>
       <div className="flex items-center gap-3">
         <LocaleSwitcher />
-        {clerkEnabled && !offline ? (
+        {clerkEnabled && !offline && (
           <SignedIn>
             <UserAuthControls />
           </SignedIn>
-        ) : null}
+        )}
       </div>
     </header>
   );

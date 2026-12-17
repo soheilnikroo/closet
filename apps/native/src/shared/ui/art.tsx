@@ -2,9 +2,9 @@ import { clothingColor } from "@closet/shared/wardrobe";
 import { Image } from "expo-image";
 import { Text, View } from "react-native";
 
-import type { ArtProps } from "./art.types";
-import { s } from "./theme";
-import { useArtSource } from "./use-art-source";
+import type { ArtProps } from "@/shared/ui/art.types";
+import { s } from "@/shared/ui/theme";
+import { useArtSource } from "@/shared/ui/use-art-source";
 
 export function Art({ uri, color, height = 132, category }: ArtProps) {
   const { source, onError } = useArtSource(uri);
@@ -21,7 +21,7 @@ export function Art({ uri, color, height = 132, category }: ArtProps) {
             borderColor: "#0001",
           }}
         />
-        {category ? <Text style={s.label}>{category}</Text> : null}
+        {category && <Text style={s.label}>{category}</Text>}
       </View>
     );
   }

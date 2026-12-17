@@ -2,8 +2,7 @@ import { useLayoutEffect, useRef } from "react";
 import { useLocation, useNavigate } from "react-router";
 
 import { usePullRefresh } from "@/shared/hooks/use-pull-refresh.js";
-
-import type { AppShellProps } from "./app-shell.types.js";
+import type { AppShellProps } from "@/widgets/app-shell/app-shell.types.js";
 
 const scrollPositions = new Map<string, number>();
 export function useAppShell(onRefresh: AppShellProps["onRefresh"]) {

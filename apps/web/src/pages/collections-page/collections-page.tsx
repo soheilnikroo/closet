@@ -3,13 +3,12 @@ import { ViewTransition } from "react";
 import { Link } from "react-router";
 
 import { CollectionForm } from "@/features/collection-picker/collection-form.js";
+import { CollectionList } from "@/pages/collections-page/collection-list.js";
+import { OutfitBuilder } from "@/pages/collections-page/outfit-builder.js";
+import { SavedOutfits } from "@/pages/collections-page/saved-outfits.js";
+import { useCollectionsPage } from "@/pages/collections-page/use-collections-page.js";
 import { BottomSheet, Button } from "@/shared/ui";
 import { AppShell } from "@/widgets/app-shell";
-
-import { CollectionList } from "./collection-list.js";
-import { OutfitBuilder } from "./outfit-builder.js";
-import { SavedOutfits } from "./saved-outfits.js";
-import { useCollectionsPage } from "./use-collections-page.js";
 
 export function CollectionsPage() {
   const {
@@ -46,7 +45,7 @@ export function CollectionsPage() {
         </Button>
       }
     >
-      {building ? (
+      {building && (
         <OutfitBuilder
           collections={current ? [current] : (collections ?? [])}
           target={current?.id}
@@ -60,9 +59,9 @@ export function CollectionsPage() {
             }
           }}
         />
-      ) : null}
+      )}
       <div className="space-y-4">
-        {collectionId ? (
+        {collectionId && (
           <Link
             to="/collections"
             className="inline-flex min-h-11 items-center gap-2 text-sm text-primary"
@@ -72,23 +71,23 @@ export function CollectionsPage() {
             </span>
             {t("collections.back")}
           </Link>
-        ) : null}
-        {error ? (
+        )}
+        {error && (
           <div role="alert" className="rounded-xl bg-error-container p-4 text-on-error-container">
             {error}
             <Button variant="text" onClick={() => setRevision(revision + 1)}>
               {t("collections.retry")}
             </Button>
           </div>
-        ) : null}
-        {current ? (
+        )}
+        {current && (
           <ViewTransition name={`collection-${current.id}`}>
             <section>
               <h2 className="text-2xl font-semibold break-words">{current.name}</h2>
-              {current.description ? (
+              {current.description && (
                 <p className="mt-1 text-sm text-on-surface-variant">{current.description}</p>
-              ) : null}
-              {current.occasion || current.season !== "any" ? (
+              )}
+              {(current.occasion || current.season !== "any") && (
                 <p className="mt-1 text-sm">
                   {[
                     current.occasion,
@@ -97,10 +96,10 @@ export function CollectionsPage() {
                     .filter(Boolean)
                     .join(" · ")}
                 </p>
-              ) : null}
+              )}
             </section>
           </ViewTransition>
-        ) : null}
+        )}
         <Button
           fullWidth
           onClick={() => setBuilding(true)}
@@ -109,13 +108,10 @@ export function CollectionsPage() {
           <span aria-hidden="true">＋</span>
           {t("studio.build")}
         </Button>
-        {collectionId ? (
-          <SavedOutfits outfits={outfits} error={error} />
-        ) : (
-          <CollectionList collections={collections} error={error} />
-        )}
+        {collectionId && <SavedOutfits outfits={outfits} error={error} />}
+        {!collectionId && <CollectionList collections={collections} error={error} />}
       </div>
-      {editing ? (
+      {editing && (
         <BottomSheet
           open
           title={t(collectionId ? "collections.edit" : "collections.new")}
@@ -139,7 +135,7 @@ export function CollectionsPage() {
             />
           </div>
         </BottomSheet>
-      ) : null}
+      )}
     </AppShell>
   );
 }

@@ -1,9 +1,8 @@
 import { useTranslation } from "react-i18next";
 
 import { ShopResults } from "@/features/shop-suggestions/shop-suggestions.js";
-
-import type { ListingProps } from "./listing.types.js";
-import { useListing } from "./use-listing.js";
+import type { ListingProps } from "@/pages/discover-page/ui/listing.types.js";
+import { useListing } from "@/pages/discover-page/ui/use-listing.js";
 
 export function Listing({ product }: ListingProps) {
   const { t } = useTranslation();
@@ -34,12 +33,12 @@ export function Listing({ product }: ListingProps) {
       <button type="button" className="similar-shop" aria-expanded={open} onClick={toggle}>
         {t("studio.suggest")}
       </button>
-      {open ? (
+      {open && (
         <>
           <p className="mb-2 text-sm">{t("studio.related")}</p>
           <ShopResults category={category} />
         </>
-      ) : null}
+      )}
     </div>
   );
 }

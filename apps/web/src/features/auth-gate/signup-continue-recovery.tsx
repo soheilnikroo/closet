@@ -1,7 +1,7 @@
 import { useTranslation } from "react-i18next";
 
-import { AuthRecoveryCard } from "./auth-recovery-card.js";
-import { useAuthRecovery } from "./use-auth-recovery.js";
+import { AuthRecoveryCard } from "@/features/auth-gate/auth-recovery-card.js";
+import { useAuthRecovery } from "@/features/auth-gate/use-auth-recovery.js";
 
 /** Escape hatch when Clerk continue loops with no remaining fields. */
 export function SignUpContinueRecovery() {

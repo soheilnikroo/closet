@@ -1,10 +1,10 @@
 import { View, Text, ScrollView } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
-import { Workspace } from "../../layout/workspace";
-import { s } from "../../shared/ui/theme";
-import { Action, Field } from "../../shared/ui/ui";
-import { useLocal } from "./use-local";
+import { useLocal } from "@/features/auth/use-local";
+import { Workspace } from "@/layout/workspace";
+import { s } from "@/shared/ui/theme";
+import { Action, Field } from "@/shared/ui/ui";
 
 export function Local() {
   const {

@@ -11,11 +11,10 @@ import type { FastifyInstance } from "fastify";
 import { z } from "zod";
 
 import { ensureUserFromClerkId } from "@/modules/users/ensure-user.js";
+import type { ProfileRoutesDeps } from "@/modules/users/profile-routes.types.js";
 import { mapUserRowToUser } from "@/modules/users/user-mapper.js";
 import { getAuthFromRequest } from "@/shared/auth/index.js";
 import { validationError } from "@/shared/errors/index.js";
-
-import type { ProfileRoutesDeps } from "./profile-routes.types.js";
 
 export async function registerProfileRoutes(
   app: FastifyInstance,
@@ -87,4 +86,4 @@ export async function registerProfileRoutes(
   });
 }
 
-export type { ProfileRoutesDeps } from "./profile-routes.types.js";
+export type { ProfileRoutesDeps } from "@/modules/users/profile-routes.types.js";

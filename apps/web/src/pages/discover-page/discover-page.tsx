@@ -1,16 +1,15 @@
 import * as motion from "motion/react-m";
 
 import { ShopSuggestions } from "@/features/shop-suggestions/shop-suggestions.js";
+import { CatalogSearch } from "@/pages/discover-page/ui/catalog-search.js";
 import { GapList } from "@/pages/discover-page/ui/gap-list.js";
 import { InspirationLooks } from "@/pages/discover-page/ui/inspiration-looks.js";
 import { ProductIdeas } from "@/pages/discover-page/ui/product-ideas.js";
+import { useDiscoverPage } from "@/pages/discover-page/use-discover-page.js";
 import { fadeUp, Match } from "@/shared/lib";
 import { Button, Card, EmptyState } from "@/shared/ui";
 import { PageSkeleton } from "@/shared/ui/page-skeleton.js";
 import { AppShell } from "@/widgets/app-shell";
-
-import { CatalogSearch } from "./ui/catalog-search.js";
-import { useDiscoverPage } from "./use-discover-page.js";
 
 export function DiscoverPage() {
   const { page, query, setQuery, shop, setShop, live, category, navigate } = useDiscoverPage();
@@ -36,33 +35,30 @@ export function DiscoverPage() {
             {page.t(live ? "shopping.shop" : "challenge.pieces")}
           </Button>
         </div>
-        {page.products.length || (shop && live) ? (
+        {(page.products.length > 0 || (shop && live)) && (
           <CatalogSearch query={query} setQuery={setQuery} />
-        ) : null}
-        {shop ? (
-          live ? (
-            <ShopSuggestions
-              query={query}
-              compact
-              initialCategory={category.success ? category.data : "basics"}
-            />
-          ) : (
-            <ProductIdeas products={page.products} query={query} />
-          )
-        ) : (
+        )}
+        {shop && live && (
+          <ShopSuggestions
+            query={query}
+            compact
+            initialCategory={category.success ? category.data : "basics"}
+          />
+        )}
+        {shop && !live && <ProductIdeas products={page.products} query={query} />}
+        {!shop && (
           <>
             <InspirationLooks products={page.products} query={query} />
             <Match
               value={page.viewMode}
               cases={{
-                empty:
-                  page.products.length > 0 ? null : (
-                    <EmptyState
-                      variant="balanced"
-                      title={page.t("discover.noGapsTitle")}
-                      description={page.t("discover.noGapsBody")}
-                    />
-                  ),
+                empty: page.products.length === 0 && (
+                  <EmptyState
+                    variant="balanced"
+                    title={page.t("discover.noGapsTitle")}
+                    description={page.t("discover.noGapsBody")}
+                  />
+                ),
                 gaps: (
                   <details>
                     <summary className="min-h-12 cursor-pointer content-center text-sm">
@@ -83,14 +79,14 @@ export function DiscoverPage() {
                 loading: <PageSkeleton variant="discover" label={page.t("experience.loading")} />,
               }}
             />
-            {live && page.products.length ? (
+            {live && page.products.length > 0 && (
               <details>
                 <summary className="min-h-12 cursor-pointer content-center text-sm">
                   {page.t("inspiration.individual")}
                 </summary>
                 <ProductIdeas products={page.products} query={query} />
               </details>
-            ) : null}
+            )}
           </>
         )}
       </motion.div>

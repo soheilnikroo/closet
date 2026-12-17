@@ -8,7 +8,10 @@ import {
   type KeyboardEvent,
 } from "react";
 
-import type { SelectFieldProps, SelectOptionProps } from "./select-field.types.js";
+import type {
+  SelectFieldProps,
+  SelectOptionProps,
+} from "@/shared/ui/select-field/select-field.types.js";
 
 export function useSelectField({ value, onValueChange, children }: SelectFieldProps) {
   const id = useId();

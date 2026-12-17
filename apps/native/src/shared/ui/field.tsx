@@ -1,7 +1,7 @@
 import { Text, TextInput, View } from "react-native";
 
-import type { FieldProps } from "./field.types";
-import { s } from "./theme";
+import type { FieldProps } from "@/shared/ui/field.types";
+import { s } from "@/shared/ui/theme";
 
 export function Field({ label, value, change, max = 120, placeholder, hint }: FieldProps) {
   return (
@@ -17,7 +17,7 @@ export function Field({ label, value, change, max = 120, placeholder, hint }: Fi
         maxLength={max}
         onChangeText={change}
       />
-      {hint ? <Text style={[s.copy, { fontSize: 13, lineHeight: 19 }]}>{hint}</Text> : null}
+      {!!hint && <Text style={[s.copy, { fontSize: 13, lineHeight: 19 }]}>{hint}</Text>}
     </View>
   );
 }

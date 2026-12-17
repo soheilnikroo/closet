@@ -10,4 +10,4 @@ export const citySchema = z.object({
   timezone: z.string().min(1),
 });
 
-export type { City } from "./city.types.js";
+export type { City } from "@/contracts/profile/city.types.js";

@@ -18,4 +18,4 @@ export function OfflineStatus() {
   );
 }
 
-export { OfflineBoundary } from "./offline-boundary.js";
+export { OfflineBoundary } from "@/features/pwa-reload-prompt/offline-boundary.js";

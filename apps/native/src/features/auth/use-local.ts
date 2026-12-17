@@ -2,10 +2,10 @@ import { resources } from "@closet/shared/copy";
 import { randomUUID } from "expo-crypto";
 import { useMemo, useState } from "react";
 
-import { language } from "../../shared/session/language";
-import { storage } from "../../shared/session/storage";
-import type { Profile } from "./local.types";
-import { readProfiles } from "./local.utils";
+import type { Profile } from "@/features/auth/local.types";
+import { readProfiles } from "@/features/auth/local.utils";
+import { language } from "@/shared/session/language";
+import { storage } from "@/shared/session/storage";
 
 export function useLocal() {
   const [lang, setLang] = useState(language);

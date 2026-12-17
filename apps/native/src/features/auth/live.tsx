@@ -1,8 +1,8 @@
 import { ClerkProvider } from "@clerk/expo";
 import { tokenCache } from "@clerk/expo/token-cache";
 
-import { Gate } from "./gate";
-import type { LiveProps } from "./live.types";
+import { Gate } from "@/features/auth/gate";
+import type { LiveProps } from "@/features/auth/live.types";
 
 export default function Live({ publishableKey }: LiveProps) {
   return (

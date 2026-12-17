@@ -1,10 +1,9 @@
 import { useTranslation } from "react-i18next";
 
+import type { PieceDetailsProps } from "@/features/outfit-card/ui/piece-details.types.js";
 import { garmentName } from "@/shared/lib/garment-name.js";
 import { BottomSheet, Button } from "@/shared/ui";
 import { GarmentSummary } from "@/shared/ui/garment-summary.js";
-
-import type { PieceDetailsProps } from "./piece-details.types.js";
 
 export function PieceDetails({ entry, onClose, onReplace, busy }: PieceDetailsProps) {
   const { t, i18n } = useTranslation();
@@ -14,7 +13,7 @@ export function PieceDetails({ entry, onClose, onReplace, busy }: PieceDetailsPr
     <BottomSheet open title={name} onClose={onClose}>
       <div className="piece-details">
         <GarmentSummary item={item} slot={entry.role} />
-        {onReplace ? (
+        {onReplace && (
           <Button
             fullWidth
             size="lg"
@@ -39,7 +38,7 @@ export function PieceDetails({ entry, onClose, onReplace, busy }: PieceDetailsPr
             </svg>
             {t("deck.swap")}
           </Button>
-        ) : null}
+        )}
       </div>
     </BottomSheet>
   );

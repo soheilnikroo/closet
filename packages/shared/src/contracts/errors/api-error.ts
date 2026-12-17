@@ -22,4 +22,4 @@ export const apiErrorSchema = z.object({
   }),
 });
 
-export type { ApiErrorCode, ApiError } from "./api-error.types.js";
+export type { ApiErrorCode, ApiError } from "@/contracts/errors/api-error.types.js";

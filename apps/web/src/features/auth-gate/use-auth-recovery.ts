@@ -2,8 +2,8 @@ import { useClerk } from "@clerk/clerk-react";
 import { useState } from "react";
 import { useNavigate } from "react-router";
 
-import { resetClerkAuthAttempts } from "./reset-clerk-auth-attempts.js";
-import { SIGN_IN_PATH, SIGN_UP_PATH } from "./sso-callback-panel.constants.js";
+import { resetClerkAuthAttempts } from "@/features/auth-gate/reset-clerk-auth-attempts.js";
+import { SIGN_IN_PATH, SIGN_UP_PATH } from "@/features/auth-gate/sso-callback-panel.constants.js";
 
 export function useAuthRecovery() {
   const navigate = useNavigate();

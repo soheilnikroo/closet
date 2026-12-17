@@ -1,4 +1,4 @@
-import { usePerformanceDiagnostics } from "./use-performance-diagnostics.js";
+import { usePerformanceDiagnostics } from "@/features/performance-diagnostics/use-performance-diagnostics.js";
 
 export function PerformanceDiagnostics() {
   const state = usePerformanceDiagnostics();
@@ -6,6 +6,14 @@ export function PerformanceDiagnostics() {
     return null;
   }
   const { metrics } = state;
+  function measurement(name: string) {
+    const metric = metrics[name];
+    if (!metric) {
+      return "Awaiting browser measurement";
+    }
+    const value = name === "CLS" ? metric.value.toFixed(3) : metric.value.toFixed(0) + " ms";
+    return value + " · " + metric.rating;
+  }
 
   return (
     <aside
@@ -17,11 +25,7 @@ export function PerformanceDiagnostics() {
         {["LCP", "INP", "CLS", "FCP", "TTFB"].map((name) => (
           <div key={name} className="flex gap-2">
             <dt>{name}</dt>
-            <dd>
-              {metrics[name]
-                ? `${metrics[name].value.toFixed(name === "CLS" ? 3 : 0)}${name === "CLS" ? "" : " ms"} · ${metrics[name].rating}`
-                : "Awaiting browser measurement"}
-            </dd>
+            <dd>{measurement(name)}</dd>
           </div>
         ))}
       </dl>

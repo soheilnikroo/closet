@@ -1,13 +1,12 @@
+import { EverydaySettings } from "@/pages/settings-page/everyday-settings.js";
+import { PreviewSettings } from "@/pages/settings-page/preview-settings.js";
 import { ProfileExit, ProfileIdentity } from "@/pages/settings-page/profile-identity.js";
+import { StyleSettings } from "@/pages/settings-page/style-settings.js";
+import { useSettingsPage } from "@/pages/settings-page/use-settings-page.js";
 import { isClerkEnabled } from "@/shared/config";
 import { Button } from "@/shared/ui";
 import { PageSkeleton } from "@/shared/ui/page-skeleton.js";
 import { AppShell } from "@/widgets/app-shell";
-
-import { EverydaySettings } from "./everyday-settings.js";
-import { PreviewSettings } from "./preview-settings.js";
-import { StyleSettings } from "./style-settings.js";
-import { useSettingsPage } from "./use-settings-page.js";
 
 export function SettingsPage() {
   const state = useSettingsPage();
@@ -27,26 +26,24 @@ export function SettingsPage() {
     editing,
     name,
   } = state;
+  const ready = Boolean(profile && style && preferences);
   return (
     <AppShell title={t("experience.settings")}>
       <div className="settings-layout">
         <ProfileIdentity name={name} onChange={setDisplayName} />
-        {profile && !profile.onboardingCompleted ? (
+        {profile && !profile.onboardingCompleted && (
           <Button variant="tonal" fullWidth onClick={() => navigate("/onboarding")}>
             {t("welcomeAuth.setup")}
           </Button>
-        ) : null}
+        )}
         <p role="alert" className="text-sm text-error empty:hidden">
-          {editing ? null : error}
+          {!editing && error}
         </p>
-        {error && (!profile || !style || !preferences) ? (
+        {error && (!profile || !style || !preferences) && (
           <Button onClick={() => setRevision(revision + 1)}>{t("experience.retry")}</Button>
-        ) : null}
-        {!profile || !style || !preferences ? (
-          error ? null : (
-            <PageSkeleton variant="profile" label={t("experience.loading")} />
-          )
-        ) : (
+        )}
+        {!ready && !error && <PageSkeleton variant="profile" label={t("experience.loading")} />}
+        {ready && (
           <>
             <EverydaySettings state={state} />
 
@@ -56,9 +53,9 @@ export function SettingsPage() {
           </>
         )}
         <p role="status" className="text-sm text-primary empty:hidden">
-          {message ? t(`experience.${message}`) : null}
+          {message && t(`experience.${message}`)}
         </p>
-        {!isClerkEnabled() ? (
+        {!isClerkEnabled() && (
           <details className="settings-group">
             <summary>{t("experience.demo")}</summary>
             <div className="space-y-3 pt-4">
@@ -68,7 +65,7 @@ export function SettingsPage() {
               </Button>
             </div>
           </details>
-        ) : null}
+        )}
         <div className="profile-exit">
           <ProfileExit />
         </div>

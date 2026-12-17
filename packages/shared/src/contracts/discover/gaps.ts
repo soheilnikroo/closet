@@ -33,4 +33,8 @@ export const discoverGapsResponseSchema = z.object({
   itemCount: z.number().int().nonnegative(),
 });
 
-export type { Product, WardrobeGap, DiscoverGapsResponse } from "./gaps.types.js";
+export type {
+  Product,
+  WardrobeGap,
+  DiscoverGapsResponse,
+} from "@/contracts/discover/gaps.types.js";

@@ -1,9 +1,8 @@
 import type { ClothingItem, StyleProfile, WeatherSnapshot } from "@closet/shared";
 
 import { SCORE_WEIGHTS } from "@/modules/styling/outfit-generator/candidate.utils.js";
+import type { ScoreInput } from "@/modules/styling/outfit-generator/score.types.js";
 import { type OutfitCandidate } from "@/modules/styling/outfit-generator/types.js";
-
-import type { ScoreInput } from "./score.types.js";
 
 const NEUTRALS = new Set([
   "black",
@@ -49,7 +48,10 @@ function styleScore(items: ClothingItem[], preferredStyles: string[]): number {
   }
   const tags = new Set<string>(items.flatMap((item) => item.styleTags));
   const hits = preferredStyles.filter((style) => tags.has(style));
-  return hits.length > 0 ? Math.min(1, 0.5 + hits.length * 0.25) : 0.35;
+  if (hits.length > 0) {
+    return Math.min(1, 0.5 + hits.length * 0.25);
+  }
+  return 0.35;
 }
 
 function colorScore(items: ClothingItem[], styleProfile: StyleProfile): number {
@@ -82,10 +84,16 @@ function weatherScore(items: ClothingItem[], weather: WeatherSnapshot | null): n
   const raining = weather.precipitationProbability >= 50;
 
   if (temp <= 10) {
-    return warmth >= 3 || hasOuterwear ? 0.95 : 0.35;
+    if (warmth >= 3 || hasOuterwear) {
+      return 0.95;
+    }
+    return 0.35;
   }
   if (temp >= 28) {
-    return warmth <= 2 && !hasOuterwear ? 0.95 : 0.4;
+    if (warmth <= 2 && !hasOuterwear) {
+      return 0.95;
+    }
+    return 0.4;
   }
   if (raining && !hasOuterwear) {
     return 0.55;

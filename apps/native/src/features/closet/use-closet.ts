@@ -4,8 +4,8 @@ import { useState } from "react";
 import { useWindowDimensions } from "react-native";
 import { useStore } from "zustand";
 
-import { useSession } from "../../shared/session/session";
-import type { ClosetProps } from "./closet.types";
+import type { ClosetProps } from "@/features/closet/closet.types";
+import { useSession } from "@/shared/session/session";
 
 export function useCloset({ items, categories }: ClosetProps) {
   const { lang, c, store } = useSession();
@@ -15,15 +15,14 @@ export function useCloset({ items, categories }: ClosetProps) {
 
   function categoryLabel(item: ClothingItem) {
     const category = categories.find((cat) => cat.id === item.categoryId);
-    return category
-      ? lang === "fa-IR"
-        ? category.nameFa
-        : category.name
-      : c.closet.slots[item.slot];
+    if (!category) {
+      return c.closet.slots[item.slot];
+    }
+    return lang === "fa-IR" ? category.nameFa : category.name;
   }
 
   const width = useWindowDimensions().width;
-  const columns = width >= 700 ? 4 : width >= 510 ? 3 : 2;
+  const columns = closetColumns(width);
   const translations: Record<string, string> = {
     ...c.closet.slots,
     ...c.closet.colors,
@@ -50,4 +49,14 @@ export function useCloset({ items, categories }: ClosetProps) {
     columns,
     results,
   };
+}
+
+function closetColumns(width: number) {
+  if (width >= 700) {
+    return 4;
+  }
+  if (width >= 510) {
+    return 3;
+  }
+  return 2;
 }

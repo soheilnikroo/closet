@@ -3,6 +3,10 @@
   "version": "0.0.0",
   "private": true,
   "type": "module",
+  "imports": {
+    "#config/*": "./*",
+    "#styles/*": "./src/app/styles/*"
+  },
   "scripts": {
     "dev": "react-router dev",
     "build": "react-router build",

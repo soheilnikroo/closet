@@ -2,9 +2,8 @@ import { preferencesSchema } from "@closet/shared";
 import { toggleSavedIdea } from "@closet/shared/state";
 import { expect, it, vi } from "vitest";
 
+import { newClosetStore } from "@/shared/hooks/use-closet-store.js";
 import { createMockApiClient } from "@/shared/testing/mock-api.js";
-
-import { newClosetStore } from "./use-closet-store.js";
 
 it("keeps searches and filters private to each account and clears both together", () => {
   const first = newClosetStore();

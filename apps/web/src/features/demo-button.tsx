@@ -1,6 +1,5 @@
+import { useDemoButton } from "@/features/use-demo-button.js";
 import { Button } from "@/shared/ui";
-
-import { useDemoButton } from "./use-demo-button.js";
 
 export function DemoButton() {
   const { t, busy, error, startDemo } = useDemoButton();

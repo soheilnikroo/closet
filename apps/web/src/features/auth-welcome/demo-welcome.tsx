@@ -1,12 +1,11 @@
 import { NavLink } from "react-router";
 
+import { AuthWelcome } from "@/features/auth-welcome/auth-welcome.js";
+import type { DemoWelcomeProps } from "@/features/auth-welcome/demo-welcome.types.js";
+import { useDemoWelcome } from "@/features/auth-welcome/use-demo-welcome.js";
 import { guestId } from "@/shared/lib/demo-session.js";
 import { Button, TextField } from "@/shared/ui";
 import { ClosetMark } from "@/shared/ui/closet-brand.js";
-
-import { AuthWelcome } from "./auth-welcome.js";
-import type { DemoWelcomeProps } from "./demo-welcome.types.js";
-import { useDemoWelcome } from "./use-demo-welcome.js";
 
 export function DemoWelcome(props: DemoWelcomeProps) {
   const { signup } = props;
@@ -17,7 +16,7 @@ export function DemoWelcome(props: DemoWelcomeProps) {
     <AuthWelcome signup={signup}>
       <h1>{t(signup ? "welcomeAuth.join" : "welcomeAuth.back")}</h1>
       <p className="account-hint">{t(signup ? "welcomeAuth.joinHint" : "welcomeAuth.backHint")}</p>
-      {signup ? (
+      {signup && (
         <form
           onSubmit={(event) => {
             event.preventDefault();
@@ -39,7 +38,8 @@ export function DemoWelcome(props: DemoWelcomeProps) {
             {t(busy ? "welcomeAuth.opening" : "welcomeAuth.create")}
           </Button>
         </form>
-      ) : (
+      )}
+      {!signup && (
         <div className="account-list">
           {profiles.map((entry) => (
             <button

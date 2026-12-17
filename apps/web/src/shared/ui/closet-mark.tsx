@@ -1,4 +1,4 @@
-import type { ClosetMarkProps } from "./closet-mark.types.js";
+import type { ClosetMarkProps } from "@/shared/ui/closet-mark.types.js";
 
 /** Original Closet mark: an open wardrobe framing a hanger. */
 export function ClosetMark({ animated = false }: ClosetMarkProps) {

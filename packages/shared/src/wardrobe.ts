@@ -1,5 +1,5 @@
-import type { ClothingItem, ClothingCategory, Product, Recommendation, Season } from "./index.js";
-import type { Filters, ClothingPreference, CategoryGroup } from "./wardrobe.types.js";
+import type { ClothingItem, ClothingCategory, Product, Recommendation, Season } from "@/index.js";
+import type { Filters, ClothingPreference, CategoryGroup } from "@/wardrobe.types.js";
 
 const sampleNames = new Map([
   ["White oversized shirt", "پیراهن سفید آزاد"],
@@ -21,9 +21,10 @@ export function isSampleName(item: ClothingItem) {
 }
 
 export function garmentName(item: ClothingItem, language: string) {
-  return item.sourceType === "sample_catalog" && language.startsWith("fa")
-    ? (sampleNames.get(item.name) ?? item.name)
-    : item.name;
+  if (item.sourceType === "sample_catalog" && language.startsWith("fa")) {
+    return sampleNames.get(item.name) ?? item.name;
+  }
+  return item.name;
 }
 const NAMED_COLORS: Record<string, string> = {
   white: "#f4f7f2",
@@ -254,7 +255,10 @@ export function filterCloset(
 }
 export function toggleOutfitPiece(current: ClothingItem[], item: ClothingItem) {
   const rest = current.filter((p) => p.slot !== item.slot && !conflictingLayers(p.slot, item.slot));
-  return current.some((p) => p.id === item.id) ? rest : [...rest, item];
+  if (current.some((p) => p.id === item.id)) {
+    return rest;
+  }
+  return [...rest, item];
 }
 export function photoAllowed(type: string, size: number) {
   return (
@@ -311,7 +315,10 @@ export function categoryChoices(
   const bySlug = new Map(eligible.map((c) => [c.slug, c]));
   const slugs = [...common.slice(0, 3), ...featured[preference], ...common.slice(3)];
   const popular = slugs.flatMap((slug) => bySlug.get(slug) ?? []);
-  return popular.length ? popular : eligible.slice(0, 18);
+  if (popular.length) {
+    return popular;
+  }
+  return eligible.slice(0, 18);
 }
 export function cardDetails(
   item: ClothingItem,
@@ -381,16 +388,25 @@ export function pieceGuide(category: Pick<ClothingCategory, "slot" | "slug">, on
     return ["cotton", "linen", "polyester", "viscose", "silk"];
   };
   const options = sizes();
+  let example = options[1] ?? oneSize;
+  if (options[0] === "W28") {
+    example = "W30 L32";
+  } else if (options === alpha) {
+    example = "M";
+  }
   return {
     sizes: options,
     materials: materials(),
-    example: options[0] === "W28" ? "W30 L32" : options === alpha ? "M" : (options[1] ?? oneSize),
+    example,
   };
 }
 
 export function materialLabel(value: string | null | undefined, labels: Record<string, string>) {
   const key = value?.trim().toLowerCase() ?? "";
-  return Object.keys(labels).includes(key) ? (labels[key] ?? "") : (value ?? "");
+  if (Object.keys(labels).includes(key)) {
+    return labels[key] ?? "";
+  }
+  return value ?? "";
 }
 
 export function materialValue(input: string | null | undefined, labels: Record<string, string>) {
@@ -472,16 +488,18 @@ export function lookExplanation(look: Recommendation, lang: string) {
   const layer = look.outfit.items.find(({ item }) => item?.slot === "outerwear")?.item;
   const fa = lang.startsWith("fa");
   if (layer) {
-    return fa
-      ? `«${garmentName(layer, lang)}» این ست را برای هوای خنک‌تر مناسب می‌کند.`
-      : `The ${garmentName(layer, lang)} adds warmth for cooler weather.`;
+    if (fa) {
+      return `«${garmentName(layer, lang)}» این ست را برای هوای خنک‌تر مناسب می‌کند.`;
+    }
+    return `The ${garmentName(layer, lang)} adds warmth for cooler weather.`;
   }
-  return fa
-    ? "برای هماهنگی بیشتر، رنگ کفش را در یکی از اکسسوری‌ها تکرار کنید."
-    : "Repeat the shoe colour in one accessory to tie the look together.";
+  if (fa) {
+    return "برای هماهنگی بیشتر، رنگ کفش را در یکی از اکسسوری‌ها تکرار کنید.";
+  }
+  return "Repeat the shoe colour in one accessory to tie the look together.";
 }
 
-export type { Filters, ClothingPreference, CategoryGroup } from "./wardrobe.types.js";
+export type { Filters, ClothingPreference, CategoryGroup } from "@/wardrobe.types.js";
 
 export function toggleSeason(current: Season[], next: Season): Season[] {
   if (next === "all_season") {
@@ -491,5 +509,8 @@ export function toggleSeason(current: Season[], next: Season): Season[] {
   if (!current.includes(next)) {
     return [...others, next];
   }
-  return others.length ? others : ["all_season"];
+  if (others.length) {
+    return others;
+  }
+  return ["all_season"];
 }

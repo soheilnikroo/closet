@@ -1,10 +1,9 @@
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 
+import type { DemoWelcomeProps } from "@/features/auth-welcome/demo-welcome.types.js";
 import { buildSignInHref, buildSignUpHref } from "@/shared/config";
 import { createDemoProfile, demoProfiles, openDemoProfile } from "@/shared/lib/demo-session.js";
-
-import type { DemoWelcomeProps } from "./demo-welcome.types.js";
 
 export function useDemoWelcome({ signup, redirectTo }: DemoWelcomeProps) {
   const { t, i18n } = useTranslation();
@@ -39,8 +38,7 @@ export function useDemoWelcome({ signup, redirectTo }: DemoWelcomeProps) {
     }
   }
 
-  const other = signup
-    ? buildSignInHref(redirectTo === "/onboarding" ? "/today" : redirectTo)
-    : buildSignUpHref(redirectTo);
+  const signInTarget = redirectTo === "/onboarding" ? "/today" : redirectTo;
+  const other = signup ? buildSignInHref(signInTarget) : buildSignUpHref(redirectTo);
   return { t, i18n, profiles, name, setName, busy, error, setError, enter, other };
 }

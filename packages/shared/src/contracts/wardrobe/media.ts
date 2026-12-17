@@ -78,4 +78,4 @@ export type {
   ConfirmMediaRequest,
   ConfirmMediaResponse,
   SampleCatalogResponse,
-} from "./media.types.js";
+} from "@/contracts/wardrobe/media.types.js";

@@ -2,8 +2,7 @@ import { useTranslation } from "react-i18next";
 
 import { clothingColor } from "@/shared/lib/clothing-color.js";
 import { GarmentArt } from "@/shared/ui/garment-art.js";
-
-import type { GarmentSummaryProps } from "./garment-summary.types.js";
+import type { GarmentSummaryProps } from "@/shared/ui/garment-summary.types.js";
 
 export function GarmentSummary({ item, slot }: GarmentSummaryProps) {
   const { t } = useTranslation();
@@ -33,24 +32,24 @@ export function GarmentSummary({ item, slot }: GarmentSummaryProps) {
           className="h-full"
         />
       </div>
-      {details.length ? (
+      {details.length > 0 && (
         <dl>
           {details.map(([label, value]) => (
             <div key={label}>
               <dt>{label}</dt>
               <dd>
-                {label === t("deck.colour") && item ? (
+                {label === t("deck.colour") && item && (
                   <i
                     aria-hidden="true"
                     style={{ backgroundColor: clothingColor(item.primaryColor) }}
                   />
-                ) : null}
+                )}
                 <bdi>{value}</bdi>
               </dd>
             </div>
           ))}
         </dl>
-      ) : null}
+      )}
     </>
   );
 }

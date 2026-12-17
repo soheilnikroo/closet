@@ -1,6 +1,6 @@
 import { useTranslation } from "react-i18next";
 
-import type { CatalogSearchProps } from "./catalog-search.types.js";
+import type { CatalogSearchProps } from "@/pages/discover-page/ui/catalog-search.types.js";
 export function CatalogSearch({ query, setQuery }: CatalogSearchProps) {
   const { t } = useTranslation();
   return (

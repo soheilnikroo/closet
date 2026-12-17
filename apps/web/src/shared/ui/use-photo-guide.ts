@@ -1,7 +1,7 @@
 import { photoAllowed } from "@closet/shared/wardrobe";
 import { useRef, useState } from "react";
 
-import type { PhotoGuideProps } from "./photo-guide.types.js";
+import type { PhotoGuideProps } from "@/shared/ui/photo-guide.types.js";
 
 export function usePhotoGuide({ onPick, onClose }: PhotoGuideProps) {
   const camera = useRef<HTMLInputElement>(null);

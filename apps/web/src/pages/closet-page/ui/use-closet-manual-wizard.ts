@@ -31,7 +31,10 @@ export function useClosetManualWizard({
   const materials = resources[fa ? "fa-IR" : "en-GB"].translation.deck.materials;
 
   function categoryName(category: ClothingCategory) {
-    return fa ? category.nameFa : category.name;
+    if (fa) {
+      return category.nameFa;
+    }
+    return category.name;
   }
 
   const source = item ?? detection;
@@ -65,7 +68,13 @@ export function useClosetManualWizard({
 
   function autoName(type: string, colour: string) {
     const value = t("closet.colors." + colour.toLowerCase(), colour);
-    return !colour ? type : fa ? type + " " + value : value + " " + type.toLowerCase();
+    if (!colour) {
+      return type;
+    }
+    if (fa) {
+      return type + " " + value;
+    }
+    return value + " " + type.toLowerCase();
   }
 
   const [seasons, setSeasons] = useState<Season[]>(
@@ -74,18 +83,19 @@ export function useClosetManualWizard({
 
   const [labels, setLabels] = useState(source?.labels ?? []);
   const [draft, setDraft] = useState("");
-  const [details, setDetails] = useState<UpdateClothingItemRequest>(() =>
-    source
-      ? {
-          fit: source.fit,
-          formality: source.formality,
-          warmthLevel: source.warmthLevel,
-          material: materialLabel(source.material, materials),
-          brand: source.brand,
-          size: source.size,
-        }
-      : {},
-  );
+  const [details, setDetails] = useState<UpdateClothingItemRequest>(() => {
+    if (source) {
+      return {
+        fit: source.fit,
+        formality: source.formality,
+        warmthLevel: source.warmthLevel,
+        material: materialLabel(source.material, materials),
+        brand: source.brand,
+        size: source.size,
+      };
+    }
+    return {};
+  });
 
   function withDraft() {
     const value = draft.trim();
@@ -112,7 +122,8 @@ export function useClosetManualWizard({
     }
   }
 
-  const step = choosing || !category ? 1 : review ? 3 : 2;
+  const detailsStep = review ? 3 : 2;
+  const step = choosing || !category ? 1 : detailsStep;
   const heading = useRef<HTMLHeadingElement>(null);
 
   useEffect(() => {

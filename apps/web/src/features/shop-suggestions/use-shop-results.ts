@@ -3,9 +3,8 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 
+import type { ShopResultsProps } from "@/features/shop-suggestions/shop-results.types.js";
 import { useApiClient } from "@/shared/hooks";
-
-import type { ShopResultsProps } from "./shop-results.types.js";
 
 export function useShopResults({ category, query = "" }: ShopResultsProps) {
   const api = useApiClient();

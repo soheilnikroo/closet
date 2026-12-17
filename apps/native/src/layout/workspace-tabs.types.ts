@@ -1,4 +1,4 @@
-import type { Page } from "./workspace.types";
+import type { Page } from "@/layout/workspace.types";
 export type WorkspaceTabsProps = {
   page: Page;
   tabs: [Page, string][];

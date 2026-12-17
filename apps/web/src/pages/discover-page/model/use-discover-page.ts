@@ -2,9 +2,8 @@ import { discoverQuery } from "@closet/shared/state";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 
+import type { DiscoverViewMode } from "@/pages/discover-page/model/use-discover-page.types.js";
 import { useApiClient } from "@/shared/hooks";
-
-import type { DiscoverViewMode } from "./use-discover-page.types.js";
 
 export function useDiscoverPage() {
   const { t, i18n } = useTranslation();
@@ -17,8 +16,14 @@ export function useDiscoverPage() {
   }
 
   const gaps = data?.gaps ?? [];
-  const viewMode: DiscoverViewMode =
-    !data && !error ? "loading" : data && gaps.length === 0 ? "empty" : "gaps";
+  let viewMode: DiscoverViewMode;
+  if (!data && !error) {
+    viewMode = "loading";
+  } else if (data && gaps.length === 0) {
+    viewMode = "empty";
+  } else {
+    viewMode = "gaps";
+  }
 
   return {
     t,
@@ -32,4 +37,4 @@ export function useDiscoverPage() {
   };
 }
 
-export type { DiscoverViewMode } from "./use-discover-page.types.js";
+export type { DiscoverViewMode } from "@/pages/discover-page/model/use-discover-page.types.js";

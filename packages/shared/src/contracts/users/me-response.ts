@@ -6,4 +6,4 @@ export const meResponseSchema = z.object({
   user: userSchema,
 });
 
-export type { MeResponse } from "./me-response.types.js";
+export type { MeResponse } from "@/contracts/users/me-response.types.js";

@@ -1,12 +1,12 @@
 import { FlatList, View, Text } from "react-native";
 
-import { GarmentSheet } from "../../shared/ui/garment-sheet";
-import { s } from "../../shared/ui/theme";
-import { Action, Field } from "../../shared/ui/ui";
-import { ClosetFilters } from "./closet-filters";
-import type { ClosetProps } from "./closet.types";
-import { GarmentTile } from "./garment-tile";
-import { useCloset } from "./use-closet";
+import { ClosetFilters } from "@/features/closet/closet-filters";
+import type { ClosetProps } from "@/features/closet/closet.types";
+import { GarmentTile } from "@/features/closet/garment-tile";
+import { useCloset } from "@/features/closet/use-closet";
+import { GarmentSheet } from "@/shared/ui/garment-sheet";
+import { s } from "@/shared/ui/theme";
+import { Action, Field } from "@/shared/ui/ui";
 
 export function Closet(props: ClosetProps) {
   const { items, edit } = props;
@@ -49,22 +49,22 @@ export function Closet(props: ClosetProps) {
         ListEmptyComponent={
           <View style={s.body}>
             <Text style={s.h}>{items.length ? c.studio.empty : c.closet.emptyTitle}</Text>
-            {items.length ? <Action label={c.studio.reset} press={clear} /> : null}
+            {items.length > 0 && <Action label={c.studio.reset} press={clear} />}
           </View>
         }
         renderItem={({ item }) => (
           <GarmentTile item={item} columns={columns} label={categoryLabel(item)} open={setDetail} />
         )}
       />
-      {open ? (
+      {open && (
         <ClosetFilters
           filters={filters}
           setFilters={setFilters}
           close={() => setOpen(false)}
           brands={brands}
         />
-      ) : null}
-      {detail ? (
+      )}
+      {detail && (
         <GarmentSheet
           item={detail}
           category={categoryLabel(detail)}
@@ -75,7 +75,7 @@ export function Closet(props: ClosetProps) {
             edit(detail);
           }}
         />
-      ) : null}
+      )}
     </>
   );
 }

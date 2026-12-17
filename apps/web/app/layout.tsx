@@ -1,6 +1,6 @@
 import { Links, Meta, Scripts, ScrollRestoration } from "react-router";
 
-import type { LayoutProps } from "./layout.types.js";
+import type { LayoutProps } from "~/app/layout.types.js";
 
 export function Layout({ children }: LayoutProps) {
   return (

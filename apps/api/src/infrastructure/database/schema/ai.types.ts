@@ -1,3 +1,3 @@
-import type { aiProcessingJobsTable } from "./ai.js";
+import type { aiProcessingJobsTable } from "@/infrastructure/database/schema/ai.js";
 
 export type AiProcessingJobRow = typeof aiProcessingJobsTable.$inferSelect;

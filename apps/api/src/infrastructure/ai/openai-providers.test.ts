@@ -12,20 +12,17 @@ describe("openai providers", () => {
     "turns %s failures into a safe retryable error",
     async (failure) => {
       const secret = "private-upstream-key";
-      const response =
-        failure === "authorization"
-          ? { ok: false, status: 401, text: async () => secret }
-          : {
-              ok: true,
-              json: async () => ({
-                choices: [{ message: { content: failure === "invalid-json" ? "not json" : "{}" } }],
-              }),
-            };
       const fetcher = vi.fn();
       if (failure === "network") {
         fetcher.mockRejectedValue(new Error(secret));
+      } else if (failure === "authorization") {
+        fetcher.mockResolvedValue({ ok: false, status: 401, text: async () => secret });
       } else {
-        fetcher.mockResolvedValue(response);
+        const content = failure === "invalid-json" ? "not json" : "{}";
+        fetcher.mockResolvedValue({
+          ok: true,
+          json: async () => ({ choices: [{ message: { content } }] }),
+        });
       }
       vi.stubGlobal("fetch", fetcher);
       const providers = createOpenAiProviders(

@@ -1,6 +1,6 @@
 import { File } from "expo-file-system";
 
-import type { LocalPhotoPart } from "./photo.types";
+import type { LocalPhotoPart } from "@/features/editor/photo.types";
 export async function prepareForm(uri: string) {
   const form = new FormData();
   // React Native serializes the enumerable URI field of a multipart part.

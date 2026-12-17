@@ -1,11 +1,11 @@
 import { CLOSET_SLOTS, MANUAL_SEASONS, type Filters } from "@closet/shared/wardrobe";
 import { Text, View } from "react-native";
 
-import { useSession } from "../../shared/session/session";
-import { Swatches } from "../../shared/ui/swatches";
-import { s } from "../../shared/ui/theme";
-import { Action, Sheet } from "../../shared/ui/ui";
-import type { ClosetFiltersProps } from "./closet-filters.types";
+import type { ClosetFiltersProps } from "@/features/closet/closet-filters.types";
+import { useSession } from "@/shared/session/session";
+import { Swatches } from "@/shared/ui/swatches";
+import { s } from "@/shared/ui/theme";
+import { Action, Sheet } from "@/shared/ui/ui";
 
 const sortOptions: NonNullable<Filters["sort"]>[] = ["new", "az", "unused"];
 export function ClosetFilters({ filters, setFilters, close, brands }: ClosetFiltersProps) {
@@ -52,7 +52,7 @@ export function ClosetFilters({ filters, setFilters, close, brands }: ClosetFilt
           setFilters({ ...filters, color: filters.color === color ? undefined : color })
         }
       />
-      {brands.length ? (
+      {brands.length > 0 && (
         <>
           <Text style={s.h}>{c.experience.brand}</Text>
           <View style={s.row}>
@@ -68,7 +68,7 @@ export function ClosetFilters({ filters, setFilters, close, brands }: ClosetFilt
             ))}
           </View>
         </>
-      ) : null}
+      )}
       <Text style={s.h}>{c.studio.order}</Text>
       <View style={s.row}>
         {sortOptions.map((sort) => (

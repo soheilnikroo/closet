@@ -37,7 +37,7 @@ export function ClothingStep({ busy, t, onUpload, onSample, onSkip }: ClothingSt
             {t("onboarding.uploadPhotos")}
           </span>
         </button>
-        {guide ? <PhotoGuide onPick={onUpload} onClose={() => setGuide(false)} /> : null}
+        {guide && <PhotoGuide onPick={onUpload} onClose={() => setGuide(false)} />}
         <Button fullWidth variant="tonal" disabled={busy} onClick={onSample}>
           {t("onboarding.useSample")}
         </Button>

@@ -7,5 +7,5 @@ export type PieceEditorProps = {
   close: () => void;
 };
 
-import type { usePieceEditor } from "./use-piece-editor";
+import type { usePieceEditor } from "@/features/editor/use-piece-editor";
 export type PieceEditorSectionProps = { state: ReturnType<typeof usePieceEditor> };

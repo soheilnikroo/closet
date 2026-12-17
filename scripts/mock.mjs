@@ -14,7 +14,8 @@ if (process.env.NODE_ENV === "production") {
   throw new Error("Mock servers are local only");
 }
 const port = testing ? 55433 : 55432;
-const web = testing ? 5174 : Number(process.env.WEB_PORT || (mode === "preview" ? 4173 : 5173));
+const defaultWebPort = mode === "preview" ? 4173 : 5173;
+const web = testing ? 5174 : Number(process.env.WEB_PORT || defaultWebPort);
 const api = testing ? 18081 : Number(process.env.API_PORT || 18080);
 const origin = "http://127.0.0.1:";
 // Fail before launching anything if another preview or test server owns a port.
@@ -94,15 +95,11 @@ function run(...args) {
     throw new Error("Stopping");
   }
   return new Promise((ok, fail) => {
+    const options = { env, stdio: "inherit", detached: true };
     const child =
       args[0] === "api"
-        ? spawn(process.execPath, ["dist/server.js"], {
-            cwd: resolve("apps/api"),
-            env,
-            stdio: "inherit",
-            detached: true,
-          })
-        : spawn("pnpm", args, { env, stdio: "inherit", detached: true });
+        ? spawn(process.execPath, ["dist/server.js"], { ...options, cwd: resolve("apps/api") })
+        : spawn("pnpm", args, options);
     active.add(child);
     child.once("error", fail);
     child.once("exit", (code) => {

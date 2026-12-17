@@ -1,15 +1,15 @@
 import { View, Text } from "react-native";
 
-import { s } from "../../shared/ui/theme";
-import { Art, Action } from "../../shared/ui/ui";
-import type { PieceEditorSectionProps } from "./piece-editor.types";
+import type { PieceEditorSectionProps } from "@/features/editor/piece-editor.types";
+import { s } from "@/shared/ui/theme";
+import { Art, Action } from "@/shared/ui/ui";
 
 export function EditorPhoto({ state }: PieceEditorSectionProps) {
   const { c, step, busy, pick } = state;
 
   return (
     <>
-      {step === "photo" ? (
+      {step === "photo" && (
         <>
           <Text style={s.h}>{c.photoGuide.title}</Text>
           <View style={s.card}>
@@ -26,7 +26,7 @@ export function EditorPhoto({ state }: PieceEditorSectionProps) {
             press={() => void pick(false)}
           />
         </>
-      ) : null}
+      )}
     </>
   );
 }

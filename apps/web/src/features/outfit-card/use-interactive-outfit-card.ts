@@ -2,12 +2,11 @@ import type { OutfitItem } from "@closet/shared";
 import { useEffect, useState, useTransition } from "react";
 import { useTranslation } from "react-i18next";
 
+import type { InteractiveOutfitCardProps } from "@/features/outfit-card/interactive-outfit-card.types.js";
 import { saveFavourite } from "@/features/outfit-card/model/save-favourite.js";
 import { useLookOverlay } from "@/features/outfit-card/model/use-look-overlay.js";
+import type { OutfitSwap } from "@/features/outfit-card/use-interactive-outfit-card.types.js";
 import { useApiClient } from "@/shared/hooks";
-
-import type { InteractiveOutfitCardProps } from "./interactive-outfit-card.types.js";
-import type { OutfitSwap } from "./use-interactive-outfit-card.types.js";
 
 export function useInteractiveOutfitCard(props: InteractiveOutfitCardProps) {
   const api = useApiClient();

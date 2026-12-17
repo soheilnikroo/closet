@@ -42,10 +42,10 @@ export function AnimatedScene({ variant, className, label }: AnimatedSceneProps)
           transition={softSpring}
         />
 
-        {variant === "closetEmpty" ? <ClosetEmptyScene {...motionProps} /> : null}
-        {variant === "welcome" ? <WelcomeScene {...motionProps} /> : null}
-        {variant === "balanced" ? <BalancedScene {...motionProps} /> : null}
-        {variant === "stylist" ? <StylistScene {...motionProps} /> : null}
+        {variant === "closetEmpty" && <ClosetEmptyScene {...motionProps} />}
+        {variant === "welcome" && <WelcomeScene {...motionProps} />}
+        {variant === "balanced" && <BalancedScene {...motionProps} />}
+        {variant === "stylist" && <StylistScene {...motionProps} />}
       </svg>
     </div>
   );

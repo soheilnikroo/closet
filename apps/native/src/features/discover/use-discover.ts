@@ -6,8 +6,8 @@ import { useQuery, useQueryClient, useMutation } from "@tanstack/react-query";
 import { useState } from "react";
 import { Linking } from "react-native";
 
-import { useSession } from "../../shared/session/session";
-import type { SelectedLook } from "./use-discover.types";
+import type { SelectedLook } from "@/features/discover/use-discover.types";
+import { useSession } from "@/shared/session/session";
 
 export function useDiscover() {
   const { api, c, fa, lang, offline } = useSession();

@@ -1,7 +1,7 @@
 import { animate, useMotionValue, useIsPresent, useReducedMotion } from "motion/react";
 import { useLayoutEffect, useEffectEvent, useRef, type PointerEvent } from "react";
 
-import type { SheetDragStart } from "./use-sheet-panel.types.js";
+import type { SheetDragStart } from "@/shared/ui/bottom-sheet/use-sheet-panel.types.js";
 
 export function useSheetPanel(onClose: () => void, fullScreen = false) {
   const open = useIsPresent();

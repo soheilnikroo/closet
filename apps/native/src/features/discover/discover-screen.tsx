@@ -1,6 +1,6 @@
-import { useScreen } from "../../layout/screen-context";
-import { ScreenFrame } from "../../layout/screen-frame";
-import { Discover } from "./discover";
+import { Discover } from "@/features/discover/discover";
+import { useScreen } from "@/layout/screen-context";
+import { ScreenFrame } from "@/layout/screen-frame";
 export function DiscoverScreen() {
   const { data } = useScreen();
   return (

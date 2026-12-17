@@ -1,6 +1,6 @@
 import { expect, it, vi } from "vitest";
 
-import { completeStuckSignUp } from "./complete-stuck-signup.js";
+import { completeStuckSignUp } from "@/features/auth-gate/complete-stuck-signup.js";
 
 it("leaves outstanding signup requirements to the user", async () => {
   const clerk = { setActive: vi.fn() };

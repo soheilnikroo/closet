@@ -3,8 +3,7 @@ import { z } from "zod";
 import { getApiBaseUrl, resolvePostAuthRedirect } from "@/shared/config";
 import { persistLocale } from "@/shared/i18n/i18n.js";
 import { createApiClient } from "@/shared/lib/api-client/index.js";
-
-import type { DemoProfile } from "./demo-session.types.js";
+import type { DemoProfile } from "@/shared/lib/demo-session.types.js";
 
 const profilesKey = "closet.demo.profiles.v1";
 const activeKey = "closet.demo.active.v1";
@@ -79,4 +78,4 @@ export function leaveDemoProfile() {
   window.location.replace("/sign-in");
 }
 
-export type { DemoProfile } from "./demo-session.types.js";
+export type { DemoProfile } from "@/shared/lib/demo-session.types.js";

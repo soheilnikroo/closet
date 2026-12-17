@@ -3,12 +3,11 @@ import { lookExplanation } from "@closet/shared/wardrobe";
 import { Link } from "react-router";
 
 import { CollectionPicker } from "@/features/collection-picker/collection-picker.js";
+import type { InteractiveOutfitCardProps } from "@/features/outfit-card/interactive-outfit-card.types.js";
 import { OutfitCard } from "@/features/outfit-card/outfit-card.js";
+import { useInteractiveOutfitCard } from "@/features/outfit-card/use-interactive-outfit-card.js";
 import { BottomSheet, Button } from "@/shared/ui";
 import { Skeleton } from "@/shared/ui/skeleton.js";
-
-import type { InteractiveOutfitCardProps } from "./interactive-outfit-card.types.js";
-import { useInteractiveOutfitCard } from "./use-interactive-outfit-card.js";
 
 export function InteractiveOutfitCard(props: InteractiveOutfitCardProps) {
   const {
@@ -39,7 +38,7 @@ export function InteractiveOutfitCard(props: InteractiveOutfitCardProps) {
 
   return (
     <div className="interactive-look" data-quiet={quiet}>
-      {props.onAdvance ? (
+      {props.onAdvance && (
         <button className="reveal-tools" type="button" aria-label={t("deck.show")} onClick={reveal}>
           <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
             <circle cx="5" cy="12" r="1.8" />
@@ -47,7 +46,7 @@ export function InteractiveOutfitCard(props: InteractiveOutfitCardProps) {
             <circle cx="19" cy="12" r="1.8" />
           </svg>
         </button>
-      ) : null}
+      )}
       <OutfitCard
         next={props.next}
         onAdvance={props.onAdvance}
@@ -62,12 +61,11 @@ export function InteractiveOutfitCard(props: InteractiveOutfitCardProps) {
         onReplace={replace}
         onTryOn={() => preview()}
       />
-      {message || (error && !previewOpen) ? (
+      {(message || (error && !previewOpen)) && (
         <div role={error ? "alert" : "status"} className="look-notice">
           <span>{error || message}</span>
-          {savedId ? (
-            <Link to={"/collections/" + savedId}>{t("collections.view")}</Link>
-          ) : !error && swap && swap.current.id === recommendation.id ? (
+          {savedId && <Link to={"/collections/" + savedId}>{t("collections.view")}</Link>}
+          {!savedId && !error && swap && swap.current.id === recommendation.id && (
             <button
               type="button"
               disabled={pending || choosing}
@@ -78,7 +76,7 @@ export function InteractiveOutfitCard(props: InteractiveOutfitCardProps) {
             >
               {t("deck.undo")}
             </button>
-          ) : null}
+          )}
           <button
             type="button"
             aria-label={t("common.close")}
@@ -90,8 +88,8 @@ export function InteractiveOutfitCard(props: InteractiveOutfitCardProps) {
             ×
           </button>
         </div>
-      ) : null}
-      {collect ? (
+      )}
+      {collect && (
         <CollectionPicker
           recommendation={recommendation}
           action="save"
@@ -102,26 +100,27 @@ export function InteractiveOutfitCard(props: InteractiveOutfitCardProps) {
             setMessage(t("collections.saved", { name }));
           }}
         />
-      ) : null}
+      )}
       <BottomSheet
         open={previewOpen}
         title={t("experience.preview")}
         onClose={() => setPreviewOpen(false)}
       >
         <div className="space-y-4">
-          {image ? (
+          {image && (
             <img
               src={image}
               alt={t("experience.previewAlt")}
               className="mx-auto max-h-[50dvh] w-full rounded-3xl"
             />
-          ) : (
+          )}
+          {!image && (
             <div
               role="status"
               aria-busy={pending}
               aria-label={pending ? t("experience.loading") : undefined}
             >
-              {pending ? <Skeleton className="mx-auto h-[50dvh] w-full rounded-3xl" /> : null}
+              {pending && <Skeleton className="mx-auto h-[50dvh] w-full rounded-3xl" />}
             </div>
           )}
           <p role="alert" className="text-sm text-error empty:hidden">

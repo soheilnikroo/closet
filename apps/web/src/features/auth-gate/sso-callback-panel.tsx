@@ -5,8 +5,7 @@ import { AuthLoading } from "@/features/auth-gate/auth-loading.js";
 import { AuthRecoveryCard } from "@/features/auth-gate/auth-recovery-card.js";
 import { SIGN_IN_PATH } from "@/features/auth-gate/sso-callback-panel.constants.js";
 import type { SsoCallbackPanelProps } from "@/features/auth-gate/sso-callback-panel.types.js";
-
-import { useSsoCallbackPanel } from "./use-sso-callback-panel.js";
+import { useSsoCallbackPanel } from "@/features/auth-gate/use-sso-callback-panel.js";
 
 export function SsoCallbackPanel(props: SsoCallbackPanelProps) {
   const { fallbackRedirectUrl } = props;

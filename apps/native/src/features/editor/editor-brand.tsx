@@ -1,9 +1,9 @@
 import { brands } from "@closet/shared/wardrobe";
 import { Pressable, Text, ScrollView } from "react-native";
 
-import { s } from "../../shared/ui/theme";
-import { Field, PieceIcon } from "../../shared/ui/ui";
-import type { PieceEditorSectionProps } from "./piece-editor.types";
+import type { PieceEditorSectionProps } from "@/features/editor/piece-editor.types";
+import { s } from "@/shared/ui/theme";
+import { Field, PieceIcon } from "@/shared/ui/ui";
 
 export function EditorBrand({ state }: PieceEditorSectionProps) {
   const { c, brand, setBrand } = state;

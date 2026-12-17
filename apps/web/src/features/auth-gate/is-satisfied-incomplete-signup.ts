@@ -1,4 +1,4 @@
-import type { SignUpLike } from "./is-satisfied-incomplete-signup.types.js";
+import type { SignUpLike } from "@/features/auth-gate/is-satisfied-incomplete-signup.types.js";
 
 /**
  * Email verified + password set, but Clerk still reports `missing_requirements`

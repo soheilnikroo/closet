@@ -3,7 +3,7 @@ import { createClosetState, type ClosetState } from "@closet/shared/state";
 import { createContext, useContext } from "react";
 import { createStore } from "zustand";
 
-import type { SessionContextValue } from "./session.types";
+import type { SessionContextValue } from "@/shared/session/session.types";
 
 export function newClosetStore() {
   return createStore<ClosetState>()(createClosetState);
@@ -17,4 +17,4 @@ export function useSession() {
   return { ...context, c: resources[context.lang].translation, fa: context.lang === "fa-IR" };
 }
 
-export type { Language, Session } from "./session.types";
+export type { Language, Session } from "@/shared/session/session.types";

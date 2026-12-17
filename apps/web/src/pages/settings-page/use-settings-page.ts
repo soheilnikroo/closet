@@ -13,11 +13,10 @@ import { useEffect, useState, useTransition } from "react";
 import { useTranslation } from "react-i18next";
 import { z } from "zod";
 
+import type { SettingsSnapshot } from "@/pages/settings-page/use-settings-page.types.js";
 import { useApiClient } from "@/shared/hooks";
 import { useAppNavigate } from "@/shared/hooks/use-app-navigate.js";
 import { changeLocale } from "@/shared/i18n";
-
-import type { SettingsSnapshot } from "./use-settings-page.types.js";
 
 export function useSettingsPage() {
   const { t, i18n } = useTranslation();

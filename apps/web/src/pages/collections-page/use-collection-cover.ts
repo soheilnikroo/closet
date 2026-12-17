@@ -13,5 +13,8 @@ export function useCollectionCover({ id, count }: OutfitCollection) {
     queryFn: () => api.getCollection(id),
     select: (result) => result.outfits[0]?.outfit.items.slice(0, 3),
   });
-  return count ? (data ?? []) : [];
+  if (count) {
+    return data ?? [];
+  }
+  return [];
 }

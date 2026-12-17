@@ -75,16 +75,7 @@ export function createMockLlmProvider(): LlmProvider {
     model: "mock-llm-v1",
     async parseStylistIntent(message, _locale) {
       const lower = message.toLowerCase();
-      const occasionSlug =
-        lower.includes("university") || lower.includes("دانشگاه")
-          ? "university"
-          : lower.includes("work") || lower.includes("کار")
-            ? "work"
-            : lower.includes("party") || lower.includes("مهمانی")
-              ? "party"
-              : lower.includes("formal") || lower.includes("رسمی")
-                ? "formal_event"
-                : null;
+      const occasionSlug = detectOccasion(lower);
 
       const preferredStyles: string[] = [];
       if (lower.includes("minimal") || lower.includes("مینیمال")) {
@@ -158,4 +149,20 @@ export function createMockAiProviders(): AiProviders {
     vision: createMockVisionProvider(),
     llm: createMockLlmProvider(),
   };
+}
+
+function detectOccasion(lower: string) {
+  if (lower.includes("university") || lower.includes("دانشگاه")) {
+    return "university";
+  }
+  if (lower.includes("work") || lower.includes("کار")) {
+    return "work";
+  }
+  if (lower.includes("party") || lower.includes("مهمانی")) {
+    return "party";
+  }
+  if (lower.includes("formal") || lower.includes("رسمی")) {
+    return "formal_event";
+  }
+  return null;
 }

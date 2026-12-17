@@ -2,8 +2,8 @@ import type {
   SessionActivator,
   SignUpReader,
   CompleteStuckSignUpResult,
-} from "./complete-stuck-signup.types.js";
-import { withTimeout } from "./complete-stuck-signup.utils.js";
+} from "@/features/auth-gate/complete-stuck-signup.types.js";
+import { withTimeout } from "@/features/auth-gate/complete-stuck-signup.utils.js";
 
 const COMPLETE_TIMEOUT_MS = 4_000;
 

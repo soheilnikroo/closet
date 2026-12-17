@@ -2,9 +2,8 @@ import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router";
 
+import type { GuidedStylistProps } from "@/features/guided-stylist/guided-stylist.types.js";
 import { useStylistChat } from "@/features/stylist-chat-sheet/model/use-stylist-chat.js";
-
-import type { GuidedStylistProps } from "./guided-stylist.types.js";
 
 export function useGuidedStylist({ inspiration = "" }: GuidedStylistProps) {
   const { t, i18n } = useTranslation();
@@ -21,6 +20,12 @@ export function useGuidedStylist({ inspiration = "" }: GuidedStylistProps) {
   }, [step]);
 
   const recommendation = chat.recommendations[index];
+  let resultMessage = chat.reply || t("guided.noLooks");
+  if (chat.error) {
+    resultMessage = t("guided.retryHint");
+  } else if (chat.recommendations.length > 0) {
+    resultMessage = t("guided.finished");
+  }
 
   function generate(style: string) {
     setMood(style);
@@ -44,6 +49,7 @@ export function useGuidedStylist({ inspiration = "" }: GuidedStylistProps) {
     setIndex,
     heading,
     recommendation,
+    resultMessage,
     generate,
   };
 }

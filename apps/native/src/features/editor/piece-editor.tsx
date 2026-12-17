@@ -1,14 +1,14 @@
 import { View, Text } from "react-native";
 
-import { Swatches } from "../../shared/ui/swatches";
-import { s } from "../../shared/ui/theme";
-import { Art, Action, Field, Sheet } from "../../shared/ui/ui";
-import { EditorAttributes } from "./editor-attributes";
-import { EditorBrand } from "./editor-brand";
-import { EditorCategory } from "./editor-category";
-import { EditorPhoto } from "./editor-photo";
-import type { PieceEditorProps } from "./piece-editor.types";
-import { usePieceEditor } from "./use-piece-editor";
+import { EditorAttributes } from "@/features/editor/editor-attributes";
+import { EditorBrand } from "@/features/editor/editor-brand";
+import { EditorCategory } from "@/features/editor/editor-category";
+import { EditorPhoto } from "@/features/editor/editor-photo";
+import type { PieceEditorProps } from "@/features/editor/piece-editor.types";
+import { usePieceEditor } from "@/features/editor/use-piece-editor";
+import { Swatches } from "@/shared/ui/swatches";
+import { s } from "@/shared/ui/theme";
+import { Art, Action, Field, Sheet } from "@/shared/ui/ui";
 
 export function PieceEditor(props: PieceEditorProps) {
   const state = usePieceEditor(props);
@@ -45,34 +45,35 @@ export function PieceEditor(props: PieceEditorProps) {
       footer={
         <>
           <Action label={c.closet.back} tone="soft" disabled={busy} press={back} />
-          {step === "review" ? (
+          {step === "review" && (
             <Action
               label={item ? c.closet.save : c.closet.confirm}
               press={() => void commit()}
               disabled={!name.trim() || !color || !type || busy}
             />
-          ) : step === "color" ? (
+          )}
+          {step === "color" && (
             <Action label={c.studio.next} disabled={!color} press={() => setStep("review")} />
-          ) : null}
+          )}
         </>
       }
     >
-      {error ? (
+      {error && (
         <Text accessibilityRole="alert" style={s.copy}>
           {error}
         </Text>
-      ) : null}
-      {step === "start" ? (
+      )}
+      {step === "start" && (
         <>
           <Art uri="/catalog/piece-5.webp" height={220} />
           <Text style={s.h}>{c.studio.start}</Text>
           <Action label={c.closet.photo} press={() => setStep("photo")} />
           <Action label={c.closet.manual} tone="soft" press={() => setStep("type")} />
         </>
-      ) : null}
+      )}
       <EditorPhoto state={state} />
       <EditorCategory state={state} />
-      {step === "color" ? (
+      {step === "color" && (
         <>
           <Text style={s.h}>{c.closet.colorQuestion}</Text>
           <Text style={s.copy}>{c.studio.colourHint}</Text>
@@ -80,8 +81,8 @@ export function PieceEditor(props: PieceEditorProps) {
           <Text style={s.h}>{colors[color] ?? color}</Text>
           <Swatches color={color} choose={setColor} />
         </>
-      ) : null}
-      {step === "review" ? (
+      )}
+      {step === "review" && (
         <>
           <Art uri={photo || item?.imageUrl} color={color} category={typeName} height={164} />
           <View style={s.row}>
@@ -99,7 +100,7 @@ export function PieceEditor(props: PieceEditorProps) {
           <Field label={c.closet.name} value={name} change={setCustom} max={160} />
           <EditorBrand state={state} />
           <EditorAttributes state={state} />
-          {item ? (
+          {item && (
             <>
               <Action
                 tone="danger"
@@ -113,13 +114,13 @@ export function PieceEditor(props: PieceEditorProps) {
                   }
                 }}
               />
-              {confirm ? (
+              {confirm && (
                 <Action tone="plain" label={c.profileEdit.cancel} press={() => setConfirm(false)} />
-              ) : null}
+              )}
             </>
-          ) : null}
+          )}
         </>
-      ) : null}
+      )}
     </Sheet>
   );
 }

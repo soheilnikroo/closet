@@ -1,6 +1,6 @@
 import { z } from "zod";
 
-import type { Env } from "./env.types.js";
+import type { Env } from "@/shared/config/env.types.js";
 
 export const envSchema = z.object({
   NODE_ENV: z.enum(["development", "test", "production"]).default("development"),
@@ -49,4 +49,4 @@ export function hasS3Config(env: Env): boolean {
   return Boolean(env.S3_ENDPOINT && env.S3_BUCKET && env.S3_ACCESS_KEY && env.S3_SECRET_KEY);
 }
 
-export type { Env } from "./env.types.js";
+export type { Env } from "@/shared/config/env.types.js";

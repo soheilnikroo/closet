@@ -27,7 +27,7 @@ export function OutfitActions({
         </svg>
         <span dir="auto">{t("deck.dislike")}</span>
       </button>
-      {challenge ? (
+      {challenge && (
         <button
           type="button"
           className="wear-look"
@@ -43,7 +43,8 @@ export function OutfitActions({
           </svg>
           <span dir="auto">{t(logged ? "challenge.logged" : "challenge.log")}</span>
         </button>
-      ) : (
+      )}
+      {!challenge && (
         <button
           type="button"
           className="wear-look"

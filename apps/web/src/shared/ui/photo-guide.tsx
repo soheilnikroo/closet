@@ -1,9 +1,8 @@
 import { useTranslation } from "react-i18next";
 
 import { BottomSheet, Button } from "@/shared/ui";
-
-import type { PhotoGuideProps } from "./photo-guide.types.js";
-import { usePhotoGuide } from "./use-photo-guide.js";
+import type { PhotoGuideProps } from "@/shared/ui/photo-guide.types.js";
+import { usePhotoGuide } from "@/shared/ui/use-photo-guide.js";
 
 export function PhotoGuide({ onPick, onClose }: PhotoGuideProps) {
   const { t } = useTranslation();
@@ -32,11 +31,11 @@ export function PhotoGuide({ onPick, onClose }: PhotoGuideProps) {
             </li>
           ))}
         </ol>
-        {invalid ? (
+        {invalid && (
           <p role="alert" className="text-error">
             {t("studio.invalid")}
           </p>
-        ) : null}
+        )}
         <input
           ref={gallery}
           hidden

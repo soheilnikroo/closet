@@ -15,7 +15,7 @@ export function TopAppBar({ title, leading, trailing, className }: TopAppBarProp
       )}
       style={{ height: "calc(var(--md-comp-top-app-bar-height) + env(safe-area-inset-top, 0px))" }}
     >
-      {leading ? <div className="flex w-12 shrink-0 justify-start ps-1">{leading}</div> : null}
+      {!!leading && <div className="flex w-12 shrink-0 justify-start ps-1">{leading}</div>}
       <h1 className="flex-1 truncate font-display text-xl font-semibold tracking-tight text-primary">
         <ClosetBrand label={title} />
       </h1>

@@ -1,10 +1,10 @@
 import type { StyleTag } from "@closet/shared";
 import { ScrollView, Text, View } from "react-native";
 
-import { s } from "../../shared/ui/theme";
-import { Action, Field, ClothingChoices } from "../../shared/ui/ui";
-import type { ProfileProps } from "./profile.types";
-import { useProfile } from "./use-profile";
+import type { ProfileProps } from "@/features/account/profile.types";
+import { useProfile } from "@/features/account/use-profile";
+import { s } from "@/shared/ui/theme";
+import { Action, Field, ClothingChoices } from "@/shared/ui/ui";
 
 export function Profile(props: ProfileProps) {
   const { setup = false, name, setName } = props;
@@ -32,7 +32,7 @@ export function Profile(props: ProfileProps) {
 
   return (
     <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={s.body}>
-      {!setup ? (
+      {!setup && (
         <>
           <Field value={name} change={setName} label={fa ? "نام" : "Display name"} />
           <Action
@@ -41,8 +41,8 @@ export function Profile(props: ProfileProps) {
             press={() => setLang(fa ? "en-GB" : "fa-IR")}
           />
         </>
-      ) : null}
-      {!setup || step === 0 ? (
+      )}
+      {(!setup || step === 0) && (
         <>
           <ClothingChoices value={preference} choose={setPreference} />
           <Text style={s.h}>{c.onboarding.stylesTitle}</Text>
@@ -68,8 +68,8 @@ export function Profile(props: ProfileProps) {
             ))}
           </View>
         </>
-      ) : null}
-      {!setup || step === 1 ? (
+      )}
+      {(!setup || step === 1) && (
         <>
           <Field label={c.onboarding.cityTitle} value={search} change={setSearch} />
           <View style={s.row}>
@@ -83,29 +83,27 @@ export function Profile(props: ProfileProps) {
             ))}
           </View>
         </>
-      ) : null}
-      {failed ? <Text style={s.copy}>{c.common.error}</Text> : null}
-      {setup ? (
-        step === 2 ? (
-          <>
-            <Text style={s.h}>{c.onboarding.clothingTitle}</Text>
-            <Action label={c.closet["useSample"]} disabled={!ready} press={() => save(true)} />
-            <Action
-              label={c.onboarding.addLater}
-              tone="soft"
-              disabled={!ready}
-              press={() => save()}
-            />
-          </>
-        ) : (
-          <Action label={c.studio.next} disabled={!ready} press={() => setStep(step + 1)} />
-        )
-      ) : (
-        <Action disabled={!ready || offline} label={c.closet.save} press={() => save()} />
       )}
-      {setup && step > 0 ? (
+      {failed && <Text style={s.copy}>{c.common.error}</Text>}
+      {setup && step === 2 && (
+        <>
+          <Text style={s.h}>{c.onboarding.clothingTitle}</Text>
+          <Action label={c.closet["useSample"]} disabled={!ready} press={() => save(true)} />
+          <Action
+            label={c.onboarding.addLater}
+            tone="soft"
+            disabled={!ready}
+            press={() => save()}
+          />
+        </>
+      )}
+      {setup && step !== 2 && (
+        <Action label={c.studio.next} disabled={!ready} press={() => setStep(step + 1)} />
+      )}
+      {!setup && <Action disabled={!ready || offline} label={c.closet.save} press={() => save()} />}
+      {setup && step > 0 && (
         <Action tone="plain" label={c.closet.back} press={() => setStep(step - 1)} />
-      ) : null}
+      )}
       <Action tone="plain" label={fa ? "خروج" : "Sign out"} press={logout} />
     </ScrollView>
   );

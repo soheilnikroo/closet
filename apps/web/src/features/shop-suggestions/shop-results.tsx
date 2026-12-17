@@ -1,8 +1,7 @@
+import type { ShopResultsProps } from "@/features/shop-suggestions/shop-results.types.js";
+import { useShopResults } from "@/features/shop-suggestions/use-shop-results.js";
 import { Button } from "@/shared/ui";
 import { PageSkeleton } from "@/shared/ui/page-skeleton.js";
-
-import type { ShopResultsProps } from "./shop-results.types.js";
-import { useShopResults } from "./use-shop-results.js";
 
 export function ShopResults(props: ShopResultsProps) {
   const { t, i18n, data, failed, retry, matches, stale } = useShopResults(props);
@@ -13,14 +12,14 @@ export function ShopResults(props: ShopResultsProps) {
 
   return (
     <div className="space-y-4">
-      {data?.checkedAt ? (
+      {data?.checkedAt && (
         <p className="text-xs leading-5 text-on-surface-variant">
           {t(stale ? "shopping.cached" : "shopping.checked", {
             date: new Date(data.checkedAt).toLocaleString(i18n.language),
           })}{" "}
         </p>
-      ) : null}
-      {!data?.offers.length ? (
+      )}
+      {!data?.offers.length && (
         <div className="space-y-3 py-5">
           <p role="status">{t("shopping.unavailable")}</p>
           <Button variant="tonal" onClick={retry}>
@@ -35,13 +34,14 @@ export function ShopResults(props: ShopResultsProps) {
             {t("shopping.visit")} ↗
           </a>
         </div>
-      ) : (
+      )}
+      {data && data.offers.length > 0 && (
         <div className="grid grid-cols-2 gap-x-3 gap-y-6">
-          {!matches.length ? (
+          {!matches.length && (
             <p className="col-span-2" role="status">
               {t("studio.empty")}
             </p>
-          ) : null}
+          )}
           {matches.map((offer) => (
             <article key={offer.id} className="min-w-0 space-y-2">
               <a
@@ -86,18 +86,18 @@ export function ShopResults(props: ShopResultsProps) {
                     <dt>{t("shopping.seller")}</dt>
                     <dd dir="auto">{offer.seller}</dd>
                   </div>
-                  {offer.brand ? (
+                  {offer.brand && (
                     <div>
                       <dt>{t("shopping.brand")}</dt>
                       <dd dir="auto">{offer.brand}</dd>
                     </div>
-                  ) : null}
-                  {offer.variant ? (
+                  )}
+                  {offer.variant && (
                     <div>
                       <dt>{t("shopping.variant")}</dt>
                       <dd dir="auto">{offer.variant}</dd>
                     </div>
-                  ) : null}
+                  )}
                 </dl>
               </details>
             </article>

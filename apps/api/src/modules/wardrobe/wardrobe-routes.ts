@@ -13,11 +13,10 @@ import type { FastifyInstance } from "fastify";
 import { z } from "zod";
 
 import { ensureUserFromClerkId } from "@/modules/users/ensure-user.js";
+import type { WardrobeRoutesDeps } from "@/modules/wardrobe/wardrobe-routes.types.js";
 import { getAuthFromRequest } from "@/shared/auth/index.js";
 import { validationError } from "@/shared/errors/index.js";
 import { idParamSchema, parseParams, parseQuery } from "@/shared/http/index.js";
-
-import type { WardrobeRoutesDeps } from "./wardrobe-routes.types.js";
 
 const itemsQuerySchema = z.object({
   category: z.string().optional(),
@@ -120,11 +119,9 @@ export async function registerWardrobeRoutes(
       filename: file.filename,
     });
 
+    const { mode } = parseQuery(z.object({ mode: z.literal("attach").optional() }), request.query);
     const analyzed =
-      parseQuery(z.object({ mode: z.literal("attach").optional() }), request.query).mode ===
-      "attach"
-        ? media
-        : await deps.wardrobeService.analyzeMedia(user.id, media.id);
+      mode === "attach" ? media : await deps.wardrobeService.analyzeMedia(user.id, media.id);
     return reply.status(201).send(mediaAssetResponseSchema.parse({ media: analyzed }));
   });
 
@@ -175,4 +172,4 @@ export async function registerWardrobeRoutes(
   });
 }
 
-export type { WardrobeRoutesDeps } from "./wardrobe-routes.types.js";
+export type { WardrobeRoutesDeps } from "@/modules/wardrobe/wardrobe-routes.types.js";

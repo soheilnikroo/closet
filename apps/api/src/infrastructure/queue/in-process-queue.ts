@@ -1,4 +1,7 @@
-import type { JobHandler, InProcessJobQueue } from "./in-process-queue.types.js";
+import type {
+  JobHandler,
+  InProcessJobQueue,
+} from "@/infrastructure/queue/in-process-queue.types.js";
 
 export function createInProcessJobQueue(): InProcessJobQueue {
   const handlers = new Map<string, JobHandler>();
@@ -29,4 +32,7 @@ export function createInProcessJobQueue(): InProcessJobQueue {
   };
 }
 
-export type { JobHandler, InProcessJobQueue } from "./in-process-queue.types.js";
+export type {
+  JobHandler,
+  InProcessJobQueue,
+} from "@/infrastructure/queue/in-process-queue.types.js";

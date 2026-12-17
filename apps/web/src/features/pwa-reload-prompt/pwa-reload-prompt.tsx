@@ -1,6 +1,5 @@
+import { usePwaReloadPrompt } from "@/features/pwa-reload-prompt/use-pwa-reload-prompt.js";
 import { Button } from "@/shared/ui";
-
-import { usePwaReloadPrompt } from "./use-pwa-reload-prompt.js";
 
 export function PwaReloadPrompt() {
   const state = usePwaReloadPrompt();

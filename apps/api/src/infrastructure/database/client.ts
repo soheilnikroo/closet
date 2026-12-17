@@ -11,4 +11,4 @@ export function createDatabase(databaseUrl: string) {
   return drizzle(client, { schema });
 }
 
-export type { Database } from "./client.types.js";
+export type { Database } from "@/infrastructure/database/client.types.js";

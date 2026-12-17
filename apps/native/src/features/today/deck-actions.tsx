@@ -1,9 +1,9 @@
 import { Pressable, Text, View } from "react-native";
 
-import { useSession } from "../../shared/session/session";
-import { green, s } from "../../shared/ui/theme";
-import type { DeckActionsProps } from "./deck-actions.types";
-import type { DeckDecision } from "./deck.types";
+import type { DeckActionsProps } from "@/features/today/deck-actions.types";
+import type { DeckDecision } from "@/features/today/deck.types";
+import { useSession } from "@/shared/session/session";
+import { green, s } from "@/shared/ui/theme";
 const decisions: DeckDecision[] = ["dislike", "like"];
 export function DeckActions({ disabled, decide }: DeckActionsProps) {
   const { c } = useSession();

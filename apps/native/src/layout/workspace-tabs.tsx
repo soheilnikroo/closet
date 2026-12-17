@@ -1,7 +1,7 @@
 import { View, Text, Pressable } from "react-native";
 
-import { s, green } from "../shared/ui/theme";
-import type { WorkspaceTabsProps } from "./workspace-tabs.types";
+import type { WorkspaceTabsProps } from "@/layout/workspace-tabs.types";
+import { s, green } from "@/shared/ui/theme";
 export function WorkspaceTabs({ vertical, tabs, page, navigate }: WorkspaceTabsProps) {
   return (
     <View style={vertical ? { gap: 10 } : s.foot}>

@@ -1,9 +1,8 @@
 import type { ClosetItemSheetProps } from "@/pages/closet-page/ui/closet-item-sheet.types.js";
 import { ClosetManualWizard } from "@/pages/closet-page/ui/closet-manual-wizard.js";
+import { useClosetItemSheet } from "@/pages/closet-page/ui/use-closet-item-sheet.js";
 import { BottomSheet, Button } from "@/shared/ui";
 import { GarmentSummary } from "@/shared/ui/garment-summary.js";
-
-import { useClosetItemSheet } from "./use-closet-item-sheet.js";
 
 export function ClosetItemSheet(props: ClosetItemSheetProps) {
   const { item, categories, busy, error, onClose, onSave, onDelete } = props;
@@ -20,12 +19,12 @@ export function ClosetItemSheet(props: ClosetItemSheetProps) {
         }
       }}
     >
-      {error ? (
+      {error && (
         <p role="alert" className="mb-3 text-sm text-error">
           {error}
         </p>
-      ) : null}
-      {mode === "edit" ? (
+      )}
+      {mode === "edit" && (
         <ClosetManualWizard
           item={item}
           categories={categories}
@@ -34,10 +33,11 @@ export function ClosetItemSheet(props: ClosetItemSheetProps) {
           onBack={() => setMode("view")}
           onCreate={onSave}
         />
-      ) : (
+      )}
+      {mode !== "edit" && (
         <div className="piece-details">
           <GarmentSummary item={item} slot={item.slot} />
-          {mode === "delete" ? (
+          {mode === "delete" && (
             <>
               <p className="text-center font-medium">{t("garment.remove")}</p>
               <div className="garment-footer">
@@ -54,7 +54,8 @@ export function ClosetItemSheet(props: ClosetItemSheetProps) {
                 </Button>
               </div>
             </>
-          ) : (
+          )}
+          {mode !== "delete" && (
             <>
               <div className="garment-tags">
                 {[...new Set(more)].map((label) => (

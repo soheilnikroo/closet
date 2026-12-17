@@ -2,9 +2,9 @@ import type { CategoryGroup } from "@closet/shared/wardrobe";
 import { CLOSET_SLOTS } from "@closet/shared/wardrobe";
 import { View, Text, ScrollView } from "react-native";
 
-import { s } from "../../shared/ui/theme";
-import { Art, Action, Field, ClothingChoices } from "../../shared/ui/ui";
-import type { PieceEditorSectionProps } from "./piece-editor.types";
+import type { PieceEditorSectionProps } from "@/features/editor/piece-editor.types";
+import { s } from "@/shared/ui/theme";
+import { Art, Action, Field, ClothingChoices } from "@/shared/ui/ui";
 
 export function EditorCategory({ state }: PieceEditorSectionProps) {
   const {
@@ -27,14 +27,14 @@ export function EditorCategory({ state }: PieceEditorSectionProps) {
 
   return (
     <>
-      {step === "type" ? (
+      {step === "type" && (
         <>
           <Text style={s.h}>{c.closet.typeQuestion}</Text>
           <Text style={s.copy}>{c.studio.typeHint}</Text>
-          {photo ? <Art uri={photo} /> : null}
+          {photo && <Art uri={photo} />}
           <ClothingChoices value={preference} choose={setOverride} />
           <Field label={c.studio.searchType} value={term} change={setTerm} />
-          {!term.trim() ? (
+          {!term.trim() && (
             <ScrollView
               horizontal
               keyboardShouldPersistTaps="handled"
@@ -50,12 +50,11 @@ export function EditorCategory({ state }: PieceEditorSectionProps) {
                 />
               ))}
             </ScrollView>
-          ) : null}
-          {!categories.length ? (
-            <Text>{c.common.error}</Text>
-          ) : !choices.length ? (
+          )}
+          {categories.length === 0 && <Text>{c.common.error}</Text>}
+          {categories.length > 0 && choices.length === 0 && (
             <Text style={s.copy}>{c.studio.noTypes}</Text>
-          ) : null}
+          )}
           <View style={s.grid}>
             {choices.map((cat) => (
               <Action
@@ -70,7 +69,7 @@ export function EditorCategory({ state }: PieceEditorSectionProps) {
             ))}
           </View>
         </>
-      ) : null}
+      )}
     </>
   );
 }

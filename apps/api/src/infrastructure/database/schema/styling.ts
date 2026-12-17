@@ -105,4 +105,8 @@ export const outfitFeedbackTable = pgTable("outfit_feedback", {
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
 });
 
-export type { OccasionRow, OutfitRow, OutfitRecommendationRow } from "./styling.types.js";
+export type {
+  OccasionRow,
+  OutfitRow,
+  OutfitRecommendationRow,
+} from "@/infrastructure/database/schema/styling.types.js";

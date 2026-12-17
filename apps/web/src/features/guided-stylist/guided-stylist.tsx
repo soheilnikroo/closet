@@ -1,10 +1,11 @@
+import type { GuidedStylistProps } from "@/features/guided-stylist/guided-stylist.types.js";
+import { occasions, moods } from "@/features/guided-stylist/guided-stylist.utils.js";
+import { useGuidedStylist } from "@/features/guided-stylist/use-guided-stylist.js";
 import { InteractiveOutfitCard } from "@/features/outfit-card/interactive-outfit-card.js";
 import { Button } from "@/shared/ui";
 import { PageSkeleton } from "@/shared/ui/page-skeleton.js";
 
-import type { GuidedStylistProps } from "./guided-stylist.types.js";
-import { occasions, moods } from "./guided-stylist.utils.js";
-import { useGuidedStylist } from "./use-guided-stylist.js";
+const headings = { occasion: "guided.where", mood: "guided.mood", looks: "guided.ready" };
 
 export function GuidedStylist(props: GuidedStylistProps) {
   const {
@@ -20,6 +21,7 @@ export function GuidedStylist(props: GuidedStylistProps) {
     setIndex,
     heading,
     recommendation,
+    resultMessage,
     generate,
   } = useGuidedStylist(props);
 
@@ -27,12 +29,10 @@ export function GuidedStylist(props: GuidedStylistProps) {
     <div className="guided-stylist" data-step={step}>
       <div className="page-intro">
         <h2 className={step === "looks" ? "sr-only" : ""} ref={heading} tabIndex={-1}>
-          {t(
-            step === "occasion" ? "guided.where" : step === "mood" ? "guided.mood" : "guided.ready",
-          )}
+          {t(headings[step])}
         </h2>
       </div>
-      {step !== "looks" ? (
+      {step !== "looks" && (
         <>
           <p className="text-sm text-on-surface-variant" role="status">
             {t("guided.step", {
@@ -58,22 +58,22 @@ export function GuidedStylist(props: GuidedStylistProps) {
               </Button>
             ))}
           </div>
-          {step === "mood" ? (
+          {step === "mood" && (
             <Button variant="text" onClick={() => setStep("occasion")}>
               {t("guided.back")}
             </Button>
-          ) : null}
+          )}
         </>
-      ) : (
+      )}
+      {step === "looks" && (
         <>
-          {chat.error ? (
+          {chat.error && (
             <p role="alert" className="text-error">
               {chat.error}
             </p>
-          ) : null}
-          {chat.busy ? (
-            <PageSkeleton variant="outfit" label={t("experience.loading")} />
-          ) : recommendation ? (
+          )}
+          {chat.busy && <PageSkeleton variant="outfit" label={t("experience.loading")} />}
+          {!chat.busy && recommendation && (
             <>
               <p className="text-sm text-on-surface-variant">
                 {t("guided.count", {
@@ -87,20 +87,11 @@ export function GuidedStylist(props: GuidedStylistProps) {
                 onAdvance={() => setIndex(index + 1)}
               />
             </>
-          ) : (
+          )}
+          {!chat.busy && !recommendation && (
             <div className="space-y-4 py-6">
-              <p>
-                {chat.reply && !chat.error && !chat.recommendations.length
-                  ? chat.reply
-                  : t(
-                      chat.error
-                        ? "guided.retryHint"
-                        : chat.recommendations.length
-                          ? "guided.finished"
-                          : "guided.noLooks",
-                    )}
-              </p>
-              {!chat.error && !chat.recommendations.length ? (
+              <p>{resultMessage}</p>
+              {!chat.error && !chat.recommendations.length && (
                 <Button
                   fullWidth
                   onClick={() => {
@@ -109,7 +100,8 @@ export function GuidedStylist(props: GuidedStylistProps) {
                 >
                   {t("closet.add")}
                 </Button>
-              ) : (
+              )}
+              {(chat.error || chat.recommendations.length > 0) && (
                 <Button fullWidth disabled={chat.busy} onClick={() => generate(mood)}>
                   {t("guided.more")}
                 </Button>

@@ -5,7 +5,7 @@ import type {
   updateUserProfileRequestSchema,
   userProfileResponseSchema,
   updateMeRequestSchema,
-} from "./user-profile.js";
+} from "@/contracts/profile/user-profile.js";
 
 export type UserProfile = z.infer<typeof userProfileSchema>;
 

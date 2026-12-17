@@ -12,12 +12,11 @@ import {
 } from "@closet/shared";
 import type { FastifyInstance } from "fastify";
 
+import type { StylingRoutesDeps } from "@/modules/styling/styling-routes.types.js";
 import { ensureUserFromClerkId } from "@/modules/users/ensure-user.js";
 import { getAuthFromRequest } from "@/shared/auth/index.js";
 import { validationError } from "@/shared/errors/index.js";
 import { idParamSchema, parseParams } from "@/shared/http/index.js";
-
-import type { StylingRoutesDeps } from "./styling-routes.types.js";
 
 export async function registerStylingRoutes(
   app: FastifyInstance,
@@ -86,4 +85,4 @@ export async function registerStylingRoutes(
   });
 }
 
-export type { StylingRoutesDeps } from "./styling-routes.types.js";
+export type { StylingRoutesDeps } from "@/modules/styling/styling-routes.types.js";

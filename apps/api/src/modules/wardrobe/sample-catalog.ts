@@ -1,4 +1,4 @@
-import type { SampleItem } from "./sample-catalog.types.js";
+import type { SampleItem } from "@/modules/wardrobe/sample-catalog.types.js";
 
 export const SAMPLE_CATALOG_ITEMS: SampleItem[] = [
   {

@@ -2,10 +2,9 @@ import { brands } from "@closet/shared/wardrobe";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 
+import type { BrandFieldProps } from "@/pages/closet-page/ui/brand-field.types.js";
 import { TextField } from "@/shared/ui";
 import { PieceIcon } from "@/shared/ui/piece-icon.js";
-
-import type { BrandFieldProps } from "./brand-field.types.js";
 
 export function BrandField({ value, onChange }: BrandFieldProps) {
   const { t } = useTranslation();
@@ -39,7 +38,7 @@ export function BrandField({ value, onChange }: BrandFieldProps) {
       <span className="brand-tag">
         <PieceIcon name="tag" />
       </span>
-      {matches.length && (focused || !value) ? (
+      {matches.length > 0 && (focused || !value) && (
         <div
           className="brand-list"
           data-open={focused}
@@ -73,7 +72,7 @@ export function BrandField({ value, onChange }: BrandFieldProps) {
             </button>
           ))}
         </div>
-      ) : null}
+      )}
     </div>
   );
 }

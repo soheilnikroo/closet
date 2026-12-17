@@ -17,7 +17,7 @@ export function HomeGuestActions({ demo }: HomeGuestActionsProps) {
         <Button variant="text" onClick={() => navigate("/sign-in")}>
           {t("home.ctaSignIn")}
         </Button>
-        {demo ? <DemoButton /> : null}
+        {demo && <DemoButton />}
       </div>
     </>
   );

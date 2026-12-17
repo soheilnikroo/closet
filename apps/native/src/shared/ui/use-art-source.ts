@@ -3,9 +3,9 @@ import { snapshotScope } from "@closet/shared/snapshots";
 import { useEffect, useState } from "react";
 import { Platform } from "react-native";
 
-import { useSession } from "../session/session";
-import { assets } from "./ui.utils";
-import type { LoadedPhoto } from "./use-art-source.types";
+import { useSession } from "@/shared/session/session";
+import { assets } from "@/shared/ui/ui.utils";
+import type { LoadedPhoto } from "@/shared/ui/use-art-source.types";
 
 export function useArtSource(uri?: string | null) {
   const { url, session, offline } = useSession();
@@ -49,15 +49,24 @@ export function useArtSource(uri?: string | null) {
     };
   }, [privatePhoto, session, uri, key, offline, url]);
   const [failed, setFailed] = useState("");
-  const source =
-    uri && uri !== failed
-      ? (assets[uri] ?? (privatePhoto ? (loaded?.path === uri ? loaded.source : null) : uri))
-      : null;
+  function resolveSource() {
+    if (!uri || uri === failed) {
+      return null;
+    }
+    const asset = assets[uri];
+    if (asset !== undefined) {
+      return asset;
+    }
+    if (!privatePhoto) {
+      return uri;
+    }
+    return loaded?.path === uri ? loaded.source : null;
+  }
 
   function onError() {
     if (!privatePhoto || !offline) {
       setFailed(uri ?? "");
     }
   }
-  return { source, onError };
+  return { source: resolveSource(), onError };
 }

@@ -7,4 +7,4 @@ export function formatJalaliPlaceholder(date: Date): string {
   }).format(date);
 }
 
-export type { JalaliDateParts } from "./jalali.types.js";
+export type { JalaliDateParts } from "@/shared/lib/jalali/jalali.types.js";

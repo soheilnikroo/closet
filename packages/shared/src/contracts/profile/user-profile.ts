@@ -44,4 +44,4 @@ export type {
   UpdateUserProfileRequest,
   UserProfileResponse,
   UpdateMeRequest,
-} from "./user-profile.types.js";
+} from "@/contracts/profile/user-profile.types.js";

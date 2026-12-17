@@ -3,9 +3,8 @@ import { pieceGuide } from "@closet/shared/wardrobe";
 import { useId } from "react";
 import { useTranslation } from "react-i18next";
 
+import type { ClothingDetailsProps } from "@/pages/closet-page/ui/clothing-details.types.js";
 import { TextField } from "@/shared/ui";
-
-import type { ClothingDetailsProps } from "./clothing-details.types.js";
 
 const attributes: ("size" | "material")[] = ["size", "material"];
 

@@ -25,9 +25,8 @@ export function SignUpPage() {
 
   return (
     <ClerkGuestOnly redirectTo={fallbackRedirectUrl}>
-      {isContinue ? (
-        <SignUpContinueGuard fallbackRedirectUrl={fallbackRedirectUrl} />
-      ) : (
+      {isContinue && <SignUpContinueGuard fallbackRedirectUrl={fallbackRedirectUrl} />}
+      {!isContinue && (
         <AuthWelcome signup={true}>
           <SignUp
             appearance={authAppearance}

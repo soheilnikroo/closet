@@ -1,9 +1,8 @@
+import type { OutfitBuilderProps } from "@/pages/collections-page/outfit-builder.types.js";
+import { Piece } from "@/pages/collections-page/piece.js";
+import { useOutfitBuilder } from "@/pages/collections-page/use-outfit-builder.js";
 import { garmentName } from "@/shared/lib/garment-name.js";
 import { BottomSheet, Button, TextField } from "@/shared/ui";
-
-import type { OutfitBuilderProps } from "./outfit-builder.types.js";
-import { Piece } from "./piece.js";
-import { useOutfitBuilder } from "./use-outfit-builder.js";
 
 export function OutfitBuilder(props: OutfitBuilderProps) {
   const { collections, target, onClose } = props;
@@ -30,6 +29,7 @@ export function OutfitBuilder(props: OutfitBuilderProps) {
     save,
   } = useOutfitBuilder(props);
 
+  const actionLabel = review ? "studio.save" : "studio.next";
   return (
     <BottomSheet
       fullScreen
@@ -42,8 +42,8 @@ export function OutfitBuilder(props: OutfitBuilderProps) {
       }}
     >
       <div className="look-builder">
-        {!items && !error ? <p role="status">{t("experience.loading")}</p> : null}
-        {items && slots.length < 2 ? (
+        {!items && !error && <p role="status">{t("experience.loading")}</p>}
+        {items && slots.length < 2 && (
           <div className="studio-intro">
             <p>{t("studio.pickHint")}</p>
             <Button
@@ -55,15 +55,16 @@ export function OutfitBuilder(props: OutfitBuilderProps) {
               {t("closet.add")}
             </Button>
           </div>
-        ) : items ? (
+        )}
+        {items && slots.length >= 2 && (
           <>
-            {!review ? (
+            {!review && (
               <div className="studio-intro">
                 <h3>{t("studio.pick")}</h3>
                 <p>{t("studio.pickHint")}</p>
               </div>
-            ) : null}
-            {picked.length ? (
+            )}
+            {picked.length > 0 && (
               <div className="picked" data-review={review}>
                 {picked.map((item) => (
                   <button
@@ -81,8 +82,8 @@ export function OutfitBuilder(props: OutfitBuilderProps) {
                   </button>
                 ))}
               </div>
-            ) : null}
-            {review ? (
+            )}
+            {review && (
               <fieldset disabled={busy} className="grid gap-4">
                 <TextField
                   label={t("studio.outfit")}
@@ -92,7 +93,7 @@ export function OutfitBuilder(props: OutfitBuilderProps) {
                   maxLength={100}
                   onChange={(event) => setName(event.target.value)}
                 />
-                {!target && collections.length ? (
+                {!target && collections.length > 0 && (
                   <label className="grid gap-2 text-sm">
                     {t("studio.destination")}
                     <select
@@ -107,17 +108,18 @@ export function OutfitBuilder(props: OutfitBuilderProps) {
                       <option value="">{t("studio.newCollection")}</option>
                     </select>
                   </label>
-                ) : null}
-                {!destination ? (
+                )}
+                {!destination && (
                   <TextField
                     label={t("studio.collectionName")}
                     maxLength={80}
                     value={collectionName}
                     onChange={(event) => setCollectionName(event.target.value)}
                   />
-                ) : null}
+                )}
               </fieldset>
-            ) : (
+            )}
+            {!review && (
               <>
                 <div className="option-chips">
                   <button type="button" aria-pressed={!slot} onClick={() => setSlot("")}>
@@ -152,19 +154,19 @@ export function OutfitBuilder(props: OutfitBuilderProps) {
               </>
             )}
           </>
-        ) : null}
-        {error ? (
+        )}
+        {error && (
           <p role="alert" className="text-error">
             {error}
           </p>
-        ) : null}
-        {slots.length >= 2 ? (
+        )}
+        {slots.length >= 2 && (
           <div className="garment-footer">
-            {review ? (
+            {review && (
               <Button variant="text" disabled={busy} onClick={() => setReview(false)}>
                 {t("closet.back")}
               </Button>
-            ) : null}
+            )}
             <Button
               fullWidth
               disabled={
@@ -182,10 +184,10 @@ export function OutfitBuilder(props: OutfitBuilderProps) {
                 }
               }}
             >
-              {t(busy ? "experience.saving" : review ? "studio.save" : "studio.next")}
+              {t(busy ? "experience.saving" : actionLabel)}
             </Button>
           </div>
-        ) : null}
+        )}
       </div>
     </BottomSheet>
   );

@@ -1,4 +1,4 @@
-import type { JobQueue } from "./index.types.js";
+import type { JobQueue } from "@/infrastructure/queue/index.types.js";
 
 export function createStubJobQueue(): JobQueue {
   return {
@@ -14,4 +14,4 @@ export {
   type JobHandler,
 } from "@/infrastructure/queue/in-process-queue.js";
 
-export type { JobQueue } from "./index.types.js";
+export type { JobQueue } from "@/infrastructure/queue/index.types.js";

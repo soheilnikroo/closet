@@ -3,12 +3,12 @@ import { Pressable, View } from "react-native";
 import { GestureDetector } from "react-native-gesture-handler";
 import Animated from "react-native-reanimated";
 
-import { green, s } from "../../shared/ui/theme";
-import { Art } from "../../shared/ui/ui";
-import { DeckActions } from "./deck-actions";
-import type { DeckProps } from "./deck.types";
-import { LookReason } from "./look-reason";
-import { useDeck } from "./use-deck";
+import { DeckActions } from "@/features/today/deck-actions";
+import type { DeckProps } from "@/features/today/deck.types";
+import { LookReason } from "@/features/today/look-reason";
+import { useDeck } from "@/features/today/use-deck";
+import { green, s } from "@/shared/ui/theme";
+import { Art } from "@/shared/ui/ui";
 
 export function Deck(props: DeckProps) {
   const { look, next, disabled, onPick } = props;
@@ -57,41 +57,44 @@ export function Deck(props: DeckProps) {
                   active ? front : behind,
                 ]}
               >
-                {suggestion.outfit.items.map((entry) =>
-                  entry.item ? (
-                    <Pressable
-                      key={entry.clothingItemId}
-                      style={{ width: "45%" }}
-                      disabled={!active || disabled}
-                      accessible={active}
-                      importantForAccessibility={active ? "yes" : "no-hide-descendants"}
-                      accessibilityRole={active ? "button" : undefined}
-                      accessibilityLabel={active ? garmentName(entry.item, lang) : undefined}
-                      onPress={() => {
-                        if (entry.item) {
-                          onPick(entry.item);
-                        }
-                      }}
-                    >
-                      <Art
-                        uri={entry.item.imageUrl}
-                        color={entry.item.primaryColor}
-                        category={c.closet.slots[entry.role]}
-                        height={Math.max(
-                          52,
-                          Math.min(
-                            260,
-                            (height - 250) / Math.ceil(suggestion.outfit.items.length / 2),
-                          ),
-                        )}
-                      />
-                    </Pressable>
-                  ) : null,
-                )}
+                {suggestion.outfit.items.map((entry) => {
+                  if (entry.item) {
+                    return (
+                      <Pressable
+                        key={entry.clothingItemId}
+                        style={{ width: "45%" }}
+                        disabled={!active || disabled}
+                        accessible={active}
+                        importantForAccessibility={active ? "yes" : "no-hide-descendants"}
+                        accessibilityRole={active ? "button" : undefined}
+                        accessibilityLabel={active ? garmentName(entry.item, lang) : undefined}
+                        onPress={() => {
+                          if (entry.item) {
+                            onPick(entry.item);
+                          }
+                        }}
+                      >
+                        <Art
+                          uri={entry.item.imageUrl}
+                          color={entry.item.primaryColor}
+                          category={c.closet.slots[entry.role]}
+                          height={Math.max(
+                            52,
+                            Math.min(
+                              260,
+                              (height - 250) / Math.ceil(suggestion.outfit.items.length / 2),
+                            ),
+                          )}
+                        />
+                      </Pressable>
+                    );
+                  }
+                  return null;
+                })}
               </Animated.View>
             );
           })}
-          {!disabled ? <LookReason key={look.id} look={look} /> : null}
+          {!disabled && <LookReason key={look.id} look={look} />}
           {[1, -1].map((dir) => (
             <Animated.Text
               key={dir}

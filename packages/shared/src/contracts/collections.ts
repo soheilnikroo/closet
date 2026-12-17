@@ -44,4 +44,4 @@ export type {
   SaveCollectionOutfit,
   CollectionDetail,
   ManualOutfit,
-} from "./collections.types.js";
+} from "@/contracts/collections.types.js";

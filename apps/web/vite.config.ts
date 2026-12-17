@@ -7,9 +7,9 @@ import { reactCompilerPreset } from "@vitejs/plugin-react";
 import { defineConfig } from "vite";
 import { VitePWA } from "vite-plugin-pwa";
 
-import { pwaIncludeAssets, pwaManifest } from "./pwa.manifest.ts";
-import tsconfigPaths from "./vite-tsconfig-paths.ts";
-import { apiProxy } from "./vite.proxy.ts";
+import { pwaIncludeAssets, pwaManifest } from "#config/pwa.manifest.ts";
+import tsconfigPaths from "#config/vite-tsconfig-paths.ts";
+import { apiProxy } from "#config/vite.proxy.ts";
 
 const rootEnvDir = path.resolve(import.meta.dirname, "../..");
 

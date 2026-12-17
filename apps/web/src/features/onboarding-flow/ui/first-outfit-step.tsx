@@ -28,7 +28,7 @@ export function FirstOutfitStep({ busy, t, recommendation, onFeedback }: FirstOu
           showNames
           onInspect={setSelected}
         />
-        {selected ? <PieceDetails entry={selected} onClose={() => setSelected(null)} /> : null}
+        {selected && <PieceDetails entry={selected} onClose={() => setSelected(null)} />}
         <div className="setup-feedback">
           <Button variant="tonal" disabled={busy} onClick={() => onFeedback("dislike")}>
             {t("today.dislike")}

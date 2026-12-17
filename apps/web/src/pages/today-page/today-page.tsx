@@ -21,7 +21,7 @@ export function TodayPage() {
       title={page.t("challenge.daily")}
     >
       <motion.div className="today-layout" {...fadeUp}>
-        {page.primary ? (
+        {page.primary && (
           <div className="look-context">
             <OccasionChips
               occasions={page.occasions}
@@ -30,15 +30,16 @@ export function TodayPage() {
               disabled={page.busy}
               onSelect={page.selectOccasion}
             />
-            {page.weather ? <TodayWeatherCard weather={page.weather} /> : null}
+            {page.weather && <TodayWeatherCard weather={page.weather} />}
           </div>
-        ) : page.displayName ? (
+        )}
+        {!page.primary && page.displayName && (
           <h2 className="greeting-line">{page.t("greeting.named", { name: page.displayName })}</h2>
-        ) : null}
-        {page.error ? (
+        )}
+        {page.error && (
           <Card className={page.primary ? "look-notice" : "text-sm text-error"}>
             <p role="alert">{page.error}</p>
-            {!page.primary ? (
+            {!page.primary && (
               <Button
                 variant="text"
                 onClick={() => {
@@ -47,15 +48,15 @@ export function TodayPage() {
               >
                 {page.t("challenge.retry")}
               </Button>
-            ) : null}
+            )}
           </Card>
-        ) : null}
+        )}
 
         <Match
           value={page.viewMode}
           cases={{
             loading: <PageSkeleton variant="outfit" label={page.t("experience.loading")} />,
-            message: page.message ? (
+            message: page.message && (
               <TodayMessageCard
                 message={page.message}
                 regenerateLabel={page.t("closet.add")}
@@ -63,8 +64,8 @@ export function TodayPage() {
                   void navigate("/closet?add=new");
                 }}
               />
-            ) : null,
-            empty: page.error ? null : (
+            ),
+            empty: !page.error && (
               <EmptyState
                 variant="stylist"
                 title={page.t("today.emptyTitle")}
@@ -81,7 +82,7 @@ export function TodayPage() {
                 }
               />
             ),
-            outfit: page.primary ? (
+            outfit: page.primary && (
               <InteractiveOutfitCard
                 recommendation={page.primary}
                 challenge={page.challenge}
@@ -90,7 +91,7 @@ export function TodayPage() {
                 onAdvance={page.advance}
                 onRefill={page.refill}
               />
-            ) : null,
+            ),
           }}
         />
       </motion.div>

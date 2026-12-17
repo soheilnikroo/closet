@@ -20,16 +20,16 @@ export function ClosetPage() {
       onRefresh={page.busy ? undefined : page.reload}
       title={page.t("closet.title")}
       action={
-        page.viewMode !== "empty" ? (
+        page.viewMode !== "empty" && (
           <Button size="sm" onClick={page.addSheet.onOpen}>
             <span aria-hidden="true">＋</span>
             {page.t("closet.add")}
           </Button>
-        ) : null
+        )
       }
     >
       <motion.div className="space-y-4" {...fadeUp}>
-        {page.viewMode !== "empty" && page.viewMode !== "loading" ? (
+        {page.viewMode !== "empty" && page.viewMode !== "loading" && (
           <div className="closet-search">
             <label>
               <svg viewBox="0 0 24 24" aria-hidden="true">
@@ -46,9 +46,9 @@ export function ClosetPage() {
             </label>
             <SlotFilters items={page.items} filters={page.filters} onApply={page.setFilters} />
           </div>
-        ) : null}
+        )}
         <Card className="text-sm text-error empty:hidden">
-          {!page.selected && !page.review && !page.addSheet.open ? page.error : null}
+          {!page.selected && !page.review && !page.addSheet.open && page.error}
         </Card>
 
         <Match
@@ -86,11 +86,10 @@ export function ClosetPage() {
                 items={page.filtered}
                 slotLabel={(item) => {
                   const category = page.categories.find((cat) => cat.id === item.categoryId);
-                  return category
-                    ? page.i18n.language.startsWith("fa")
-                      ? category.nameFa
-                      : category.name
-                    : page.t(`closet.slots.${item.slot}`);
+                  if (!category) {
+                    return page.t(`closet.slots.${item.slot}`);
+                  }
+                  return page.i18n.language.startsWith("fa") ? category.nameFa : category.name;
                 }}
                 onOpen={page.openItem}
               />
@@ -100,7 +99,7 @@ export function ClosetPage() {
       </motion.div>
 
       <AnimatePresence>
-        {page.addSheet.open ? (
+        {page.addSheet.open && (
           <ClosetAddSheet
             open
             busy={page.busy}
@@ -116,7 +115,7 @@ export function ClosetPage() {
             onSample={page.seedSamples}
             onCreate={page.createManual}
           />
-        ) : null}
+        )}
       </AnimatePresence>
 
       <ClosetReviewSheet
@@ -136,7 +135,7 @@ export function ClosetPage() {
       />
 
       <AnimatePresence>
-        {page.selected ? (
+        {page.selected && (
           <ClosetItemSheet
             key={page.selected.id}
             error={page.error}
@@ -147,9 +146,9 @@ export function ClosetPage() {
             onSave={page.saveSelected}
             onDelete={page.removeSelected}
           />
-        ) : null}
+        )}
       </AnimatePresence>
-      {page.notice ? (
+      {page.notice && (
         <div role="status" className="closet-notice">
           <svg
             viewBox="0 0 24 24"
@@ -166,7 +165,7 @@ export function ClosetPage() {
           </svg>
           {page.notice}
         </div>
-      ) : null}
+      )}
     </AppShell>
   );
 }

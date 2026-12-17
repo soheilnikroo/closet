@@ -22,7 +22,7 @@ export function CelebrationBurst({ open, kind = "success", onDone, label }: Cele
 
   return (
     <AnimatePresence>
-      {open ? (
+      {open && (
         <motion.div
           className="pointer-events-none fixed inset-0 z-[60] mx-auto flex max-w-lg items-center justify-center"
           initial={{ opacity: 0 }}
@@ -32,7 +32,7 @@ export function CelebrationBurst({ open, kind = "success", onDone, label }: Cele
           aria-live="polite"
         >
           <div className="relative flex flex-col items-center gap-3">
-            {!reduceMotion ? <CelebrationSparks /> : null}
+            {!reduceMotion && <CelebrationSparks />}
 
             <motion.div
               className="flex size-20 items-center justify-center rounded-full bg-primary-container shadow-elevation-2"
@@ -55,7 +55,7 @@ export function CelebrationBurst({ open, kind = "success", onDone, label }: Cele
             </motion.p>
           </div>
         </motion.div>
-      ) : null}
+      )}
     </AnimatePresence>
   );
 }

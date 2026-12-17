@@ -2,8 +2,8 @@ import type { City, StyleTag } from "@closet/shared";
 import { type ClothingPreference } from "@closet/shared/wardrobe";
 import { useEffect, useState } from "react";
 
-import { useSession } from "../../shared/session/session";
-import type { ProfileProps } from "./profile.types";
+import type { ProfileProps } from "@/features/account/profile.types";
+import { useSession } from "@/shared/session/session";
 
 export function useProfile({ setup = false, name, run, done }: ProfileProps) {
   const { api, c, fa, lang, setLang, session, offline } = useSession();
@@ -46,9 +46,12 @@ export function useProfile({ setup = false, name, run, done }: ProfileProps) {
   const options = selectedCity ? [selectedCity, ...matches.slice(0, 5)] : matches.slice(0, 6);
 
   function toggleStyle(tag: StyleTag) {
-    setStyles((current) =>
-      current.includes(tag) ? current.filter((value) => value !== tag) : [...current, tag],
-    );
+    setStyles((current) => {
+      if (current.includes(tag)) {
+        return current.filter((value) => value !== tag);
+      }
+      return [...current, tag];
+    });
   }
 
   const save = (sample = false) =>

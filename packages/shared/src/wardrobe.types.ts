@@ -1,4 +1,4 @@
-import type { ClothingItem, ClothingCategory, Season, StyleProfile } from "./index.js";
+import type { ClothingItem, ClothingCategory, Season, StyleProfile } from "@/index.js";
 
 export type Filters = {
   slot?: ClothingItem["slot"];

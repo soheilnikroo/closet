@@ -21,7 +21,10 @@ configureSnapshotStorage({
       scope,
       path,
     );
-    return row ? { savedAt: row.saved, payload: JSON.parse(row.json) } : null;
+    if (row) {
+      return { savedAt: row.saved, payload: JSON.parse(row.json) };
+    }
+    return null;
   },
   async write(scope, path, entry, limit) {
     await db.runAsync(
